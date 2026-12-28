@@ -3,6 +3,9 @@ extends Node2D
 const Enemy := preload("res://combat/enemy.gd")
 const Spec := preload("res://data/defenses/spec.gd")
 
+const Evolution := preload("res://data/defenses/evolution.gd")
+const Form := Evolution.Form
+
 signal fired(origin: Vector2, target: Enemy)
 
 const FIRE_INTERVAL := 0.55
@@ -12,6 +15,8 @@ const CRIT_PERIOD := 6
 
 var spec: Spec
 var level := 1
+var form := Form.NONE
+var spin := 0
 var cooldown := 0.0
 var attack_range: float
 var shot_count := 0
@@ -30,10 +35,42 @@ func configure(definition: Spec, point: Vector2) -> void:
     attack_range = spec.distance
 
 
+func can_evolve() -> bool:
+    return spec != null and level == MAX_LEVEL and form == Form.NONE
+
+
+func evolve(branch: int, skills: Array[String]) -> bool:
+    if not can_evolve() or branch not in [0, 1]:
+        return false
+    form = Evolution.PAIRS[spec.kind][branch]
+    sync_modules(skills)
+    return true
+
+
+func title() -> String:
+    return spec.title if form == Form.NONE else Evolution.TITLES[form]
+
+
+func tint() -> Color:
+    return spec.tint if form == Form.NONE else Evolution.COLORS[form]
+
+
+func interval() -> float:
+    if not spec:
+        return FIRE_INTERVAL
+    return spec.interval / ((1.0 + 0.2 * (level - 1)) * (1.0 + spin * 0.25))
+
+
+func power(attack_form: Form = form) -> int:
+    return 6 if attack_form == Form.PLASMA else spec.power + level - 1
+
+
 func sync_modules(skills: Array[String]) -> void:
     haste = 1.25 if "overdrive" in skills else 1.0
     if spec:
         attack_range = spec.distance + (60 if "lens" in skills else 0)
+        if form == Form.PLASMA:
+            attack_range += 80
         if calibration == Calibration.RAPID:
             haste *= 1.35
             attack_range -= 35
@@ -48,7 +85,7 @@ func advance(delta: float, enemies: Array[Enemy]) -> void:
     flash = maxf(0.0, flash - delta)
     if cooldown <= 0.0:
         try_fire(enemies)
-        cooldown = FIRE_INTERVAL if spec == null else spec.interval / (1.0 + 0.2 * (level - 1))
+        cooldown = interval()
 
 
 func critical_volley() -> bool:
@@ -82,7 +119,10 @@ func try_fire(enemies: Array[Enemy]) -> void:
             second = enemy
             next_best = distance
     if nearest == null:
+        spin = 0
         return
+    if form == Form.MINIGUN:
+        spin = mini(4, spin + 1)
     aim = position.direction_to(nearest.position)
     flash = 0.1
     shot_count += 1

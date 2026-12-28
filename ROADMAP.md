@@ -1,6 +1,6 @@
 # Alien Outpost roadmap
 
-**Current milestone** — Playable 0.4.0 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
+**Current milestone** — Playable 0.5.1 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
 
 ## Delivered
 
@@ -15,6 +15,7 @@
 | Arsenal | Expanded to 12 sockets, eight towers, three calibration settings and 12 run modules. Added damage numbers, attack traces and a terrain and material pass |
 | Xenobiology | Added four optional species, persistent samples, three mutation ranks, extra swarm density and an active lure |
 | 0.4.0 | Added critical volleys, chain blasts, sound, recoil, disintegration, automatic salvage visuals and optional camera shake |
+| 0.5.1 | Added two exclusive evolution paths per tower, 3D choice cards, active fields and 16 distinct models |
 
 ## Vertical slice plan
 
@@ -27,7 +28,7 @@ Keep one polished map for the 4–6 week target. Reassess timing after playtests
 | 3. Presentation | Improve attack, destruction and damage animations. Refine ship lighting, silhouettes and effects. Tune combat audio and add English UI | Readability at several resolutions, audio mix and localization pass |
 | 4. PC build | Profile sustained multi-tower runs, check persistence across builds, test a standalone PC export and gather external feedback | Frame-time distribution, save integrity, restart cleanup and playtest notes |
 
-The proposed 0.5 experiment is a pair of mutually exclusive weapon evolutions on a small subset of defenses. Measure how they affect build choices and critical chains before expanding the catalog.
+The proposed 0.5.2 experiment is to test elemental interactions between evolved towers. Compare branch pick rates, attack uptime and boss damage first. Module rarity and run statistics remain planned for 0.5.3.
 
 Resolve the working title before public branding. Consider new maps, a larger tree and Steam integration after validating the slice. Confirm major concept changes with the owner.
 
@@ -41,10 +42,17 @@ Resolve the working title before public branding. Consider new maps, a larger tr
 - Verify that all four panels pause combat and purchases apply once. Confirm research prerequisites, alternative modes, profile reload and one-use salvage recovery.
 - Check both rings, all eight attacks, calibration and temporary module cleanup. Confirm actual armor and HP loss and test a lethal splash.
 - Check legacy profiles, species discovery, changes to future spawns, rewards for larger enemies, lure cooldown and persistence on close.
+- Check both forms per defense, postponed choices, automated upgrades, branch isolation, in-flight shots and field cleanup.
 - Check sixth-volley charge, per-target armor, chain depth, sound, motion, and the 200-enemy chain payout.
 - Test restart after defeat twice, including controls, timers, model cleanup and activated abilities. Run the [load scenarios](README.md#measure-combat-load) in a window and headless.
 
 ## Current prototype checks
+
+Godot 4.8 Standard passed 307 checks including 53 evolution checks. All 12 pads accepted mouse selections at 1280 × 720 and 960 × 540. The evolved 200-target trial on an M3 Pro at 1280 × 720 measured 6.90 ms mean and 7.56 ms p95 over 3,600 steps. Node counts returned to 236 in a window and 218 headless.
+
+In two scripted stress runs starting with all sockets evolved, all modules, rank-two species, maximum density and repeated lures, all-A reached wave 13 and all-B reached wave 12. These artificial starting conditions exercise interactions. They do not measure progression speed or establish a preferred path.
+
+## 0.4.0 checks
 
 On an M3 Pro with the compatibility renderer at 1280 × 720, the 200-enemy scenario measured 4.17 ms mean and 5.40 ms p95 with the ship gun alone. The extra 24-shot burst case measured 4.45 ms mean and 6.27 ms p95. The 3,600-step run with all 12 sockets occupied and 200 zero-speed targets measured 4.73 ms mean and 6.33 ms p95.
 

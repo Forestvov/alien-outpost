@@ -39,6 +39,7 @@ func _ready() -> void:
     hud.pad_requested.connect(_open_pad)
     hud.builder.requested.connect(_build)
     hud.builder.calibrated.connect(_calibrate)
+    hud.builder.evolved.connect(_evolve)
     hud.research_requested.connect(_research)
     hud.pulse_requested.connect(_pulse)
     state.changed.connect(hud.display_run.bind(state))
@@ -228,6 +229,18 @@ func _calibrate(index: int, mode: int) -> void:
         _open_pad(index)
 
 
+func _evolve(index: int, branch: int) -> void:
+    if state.game_over or not hud.builder.visible or hud.builder.slot != index:
+        return
+    if index < 0 or index >= arena.defenses.slots.size():
+        return
+    var tower := arena.defenses.slots[index]
+    if tower and tower.evolve(branch, arena.skills):
+        hud.builder.hide()
+        hud.update_pads(arena.defenses)
+        hud.show_status(tr("Эволюция   •   %s") % tower.title())
+
+
 func _build(index: int, kind: int) -> void:
     if state.game_over or not hud.builder.visible or hud.builder.slot != index:
         return
@@ -242,7 +255,10 @@ func _build(index: int, kind: int) -> void:
     state.changed.emit()
     hud.builder.hide()
     hud.update_pads(sites)
-    hud.show_status(tr("%s   •   Уровень %d") % [sites.slots[index].spec.title, sites.slots[index].level])
+    var tower := sites.slots[index]
+    hud.show_status(tr("%s   •   Уровень %d") % [tower.spec.title, tower.level])
+    if tower.can_evolve():
+        _open_pad(index)
 
 
 func _purchase(upgrade: RunState.Upgrade) -> void:

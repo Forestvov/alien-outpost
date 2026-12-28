@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.1 — Tower evolutions
+
+### Added
+
+- Added 16 level-three forms for the eight defenses, each with a distinct weapon model, attack behavior and effect. The choice panel uses the same procedural geometry as the battlefield.
+- Added delayed cluster bombs, moving targets for seeker discs, a timed laser, persistent damage zones, gravity, freeze and harpoon pulls.
+- Added 53 evolution checks and an evolved 12-tower load test. Added in-engine previews of the choices and combat.
+
+### Changed
+
+- Manual upgrades to level three now open a free choice. Players can postpone with Esc. Gold pad markers identify unclaimed evolutions, including drone upgrades. Calibration stays available after selecting a form.
+- Each tower commits independently until restart. Existing prices, level caps, research profiles and the ship gun are unchanged.
+
 ## 0.4.0 — Combat feedback
 
 ### Added

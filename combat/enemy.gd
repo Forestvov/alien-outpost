@@ -17,6 +17,7 @@ var damage: int
 var attack_timer := 0.0
 var armor := 0
 var slow := 0.0
+var frozen := 0.0
 var age := 0.0
 var size_factor := 1.0
 var rank := 0
@@ -59,6 +60,16 @@ func direct_damage(amount: int, skills: Array[String]) -> int:
     return amount
 
 
+func pull_toward(point: Vector2, distance: float, hull: Vector2) -> void:
+    if spec.kind == Spec.Kind.BOSS or position.is_equal_approx(point):
+        return
+    var next := position.move_toward(point, distance)
+    # A tether cannot drag an attacker through the hull.
+    var closest := Geometry2D.get_closest_point_to_segment(hull, position, next)
+    if closest.distance_squared_to(hull) >= 46.0 * 46.0:
+        position = next
+
+
 func advance(delta: float, reactor: Reactor) -> void:
     age += delta
     flash = maxf(0, flash - delta)
@@ -70,6 +81,14 @@ func advance(delta: float, reactor: Reactor) -> void:
             take_damage(burn_power)
             if hp == 0:
                 return
+    if frozen > 0.0:
+        var paused := minf(delta, frozen)
+        slow = maxf(0.0, slow - paused)
+        frozen -= paused
+        delta -= paused
+        queue_redraw()
+        if delta <= 0.0:
+            return
     skill_timer -= delta
     if skill_timer <= 0.0:
         skill_timer = 3
@@ -116,6 +135,10 @@ func take_damage(amount: int, critical: bool = false, chain_depth: int = 0) -> v
 
 
 func _draw() -> void:
+    if frozen > 0:
+        var center := Vector2(0, -19 * size_factor)
+        draw_circle(center, 24 * size_factor, Color("74dbff54"))
+        draw_arc(center, 24 * size_factor, 0, TAU, 6, Color("c2fbff"), 2.0)
     if spec == null or spec.kind == Spec.Kind.BOSS:
         return
     var y := -49.0 * size_factor

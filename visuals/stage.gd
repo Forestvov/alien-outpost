@@ -99,9 +99,9 @@ func _process(_delta: float) -> void:
 func _draw_gun(tower: Turret) -> void:
     var model := tower.get_node_or_null("Weapon") as MeshInstance3D
     var kind := int(tower.spec.kind) if tower.spec else -1
-    var key := (kind + 1) * 10 + tower.level
+    var key := (kind + 1) * 10 + tower.level + 100 * tower.form
     if not guns.has(key):
-        guns[key] = Models.gun(kind, tower.level)
+        guns[key] = Models.gun(kind, tower.level, false, tower.form)
     if not model:
         model = _instance(tower, guns[key])
         model.name = "Weapon"
@@ -111,7 +111,7 @@ func _draw_gun(tower: Turret) -> void:
     if tower.spec:
         var mount := tower.get_node_or_null("Mount") as MeshInstance3D
         if not mounts.has(key):
-            mounts[key] = Models.gun(kind, tower.level, true)
+            mounts[key] = Models.gun(kind, tower.level, true, tower.form)
         if not mount:
             mount = _instance(tower, mounts[key])
             mount.name = "Mount"

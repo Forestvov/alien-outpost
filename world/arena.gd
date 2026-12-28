@@ -13,10 +13,14 @@ const Chain := preload("res://combat/chain.gd")
 const FX := preload("res://visuals/combat_fx.gd")
 const Cue := preload("res://audio/combat_audio.gd").Cue
 const Feedback := preload("res://combat/feedback.gd")
+const Form := Turret.Form
+const Fields := preload("res://combat/fields.gd")
+const Impacts := preload("res://combat/evolved_impacts.gd")
 const Special := preload("res://combat/special_fire.gd")
 const Fauna := preload("res://progression/fauna.gd")
 signal enemy_killed(boss: bool, bonus: int, sample: bool)
 
+@onready var fields: Fields = $Fields
 var chain := Chain.new()
 @onready var fx: FX = $CombatFX
 var fauna := Fauna.new()
@@ -42,6 +46,8 @@ func _ready() -> void:
     turret.fired.connect(launch)
     fx.collector = reactor.position + Vector2.UP * 47
     chain.detonated.connect(fx.explode)
+    fields.bomb_exploded.connect(func(point: Vector2, radius: float) -> void:
+        fx.explode(point, 0, radius))
 
 
 func reset(attack_range: float, programs: Array[String] = []) -> void:
@@ -54,6 +60,7 @@ func reset(attack_range: float, programs: Array[String] = []) -> void:
     feedback.clear()
     fx.clear()
     chain.pending.clear()
+    fields.clear()
     position = Vector2.ZERO
     effects.clear()
     colors.clear()
@@ -180,9 +187,9 @@ func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
     if gun.shot_count != gun.last_report:
         gun.last_report = gun.shot_count
         fx.muzzle(muzzle, gun.aim, int(gun.spec.kind) if gun.spec else -1,
-            gun.spec.tint if gun.spec else Color("58faff"), gun.critical_volley())
-    if source and source.spec.kind in [Turret.Spec.Kind.ARC, Turret.Spec.Kind.RAIL, Turret.Spec.Kind.FIRE, Turret.Spec.Kind.DISC]:
-        Special.fire(source, muzzle, target, enemies, skills, feedback)
+            gun.tint() if gun.spec else Color("58faff"), gun.critical_volley())
+    if source and Special.instant(source):
+        Special.fire(source, muzzle, target, enemies, skills, feedback, fields)
         return
     var shot := PROJECTILE_SCENE.instantiate() as Projectile
     shot.position = origin
@@ -191,7 +198,8 @@ func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
     shot.critical = gun.critical_volley()
     shot.visual_offset = muzzle - origin + Vector2(0, 16)
     if source and source.spec:
-        shot.tint = source.spec.tint
+        shot.tint = source.tint()
+        shot.form = source.form
     shots.append(shot)
     shot_layer.add_child(shot)
 
@@ -213,6 +221,9 @@ func _area(center: Vector2, radius: float, damage: int, slow: float, exclude: En
 
 func _impact(shot: Projectile) -> void:
     var tower := shot.source
+    var fragments := tower != null and tower.spec.kind in [Turret.Spec.Kind.GUN, Turret.Spec.Kind.SNIPER] and "shrapnel" in skills
+    if shot.form != Form.NONE:
+        Impacts.apply(shot, enemies, skills, fields, feedback, reactor.position)
     if tower and tower.spec and tower.spec.splash > 0.0:
         var spec := tower.spec
         var radius := spec.splash * (1.5 if "fuse" in skills else 1.0)
@@ -221,7 +232,17 @@ func _impact(shot: Projectile) -> void:
             fx.explode(shot.position, 0, radius)
         else:
             _effect(shot.position, radius, 2)
-    elif tower and "shrapnel" in skills:
+    elif shot.form in [Form.BURST, Form.WARHEAD, Form.PLASMA]:
+        var radius := 105.0 if shot.form == Form.WARHEAD else 65.0
+        var splash := 6 if shot.form == Form.WARHEAD else (3 if shot.form == Form.PLASMA else 2)
+        _area(shot.position, radius, splash, 0, shot.target)
+        if fragments:
+            _area(shot.position, 70, 2, 0, shot.target)
+        if shot.form == Form.WARHEAD:
+            fx.explode(shot.position, 0, radius)
+        else:
+            _effect(shot.position, radius, 1 if shot.form == Form.PLASMA else -1)
+    elif fragments:
         _area(shot.position, 70, 2, 0, shot.target)
         _effect(shot.position, 70, -1)
     elif not tower and "blast" in skills:
@@ -237,6 +258,7 @@ func advance(delta: float, damage: int) -> void:
     fx.advance(delta)
     position = fx.offset
     chain.advance(delta, enemies)
+    fields.advance(delta, enemies, reactor.position)
     for i in range(effects.size() - 1, -1, -1):
         effects[i].w += delta * 4.0
         if effects[i].w >= 1.0:
@@ -253,6 +275,8 @@ func advance(delta: float, damage: int) -> void:
         if shot.advance(delta, damage, skills):
             if shot.impact:
                 _impact(shot)
+                if shot.form == Form.SEEKER and Impacts.retarget(shot, enemies, skills):
+                    continue
             shots.remove_at(i)
             shot.free()
     queue_redraw()
@@ -280,7 +304,7 @@ func _draw() -> void:
     if preview >= 0:
         var weapon := turret if preview == Defenses.PADS.size() else defenses.slots[preview]
         if weapon:
-            var color := weapon.spec.tint if weapon.spec else Color("75ffe6")
+            var color := weapon.tint() if weapon.spec else Color("75ffe6")
             draw_circle(weapon.position, weapon.attack_range, Color(color, 0.045))
             draw_arc(weapon.position, weapon.attack_range, 0, TAU, 96, Color(color, 0.7), 1.5, true)
     for i in effects.size():

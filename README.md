@@ -1,8 +1,8 @@
-# Alien Outpost 0.4.0
+# Alien Outpost 0.5.1
 
 A single-player isometric tower defense, roguelite and incremental prototype for PC. Defend a crashed ship, build defenses and recover permanent technology after defeat. The working title may change before release. The original prototype is tagged `v0.2`.
 
-[Battle](docs/battle.png) · [Arsenal](docs/arsenal.png) · [Laboratory](docs/lab.png) · [Research](docs/tree.png) · [Game design and balance](docs/DESIGN.md)
+[Evolution choice](docs/evolution.png) · [Evolved defenses](docs/evolved_battle.png) · [Battle](docs/battle.png) · [Arsenal](docs/arsenal.png) · [Laboratory](docs/lab.png) · [Research](docs/tree.png) · [Game design and balance](docs/DESIGN.md)
 
 The previews are in-engine captures using staged encounters and test profiles.
 
@@ -13,6 +13,10 @@ The previews are in-engine captures using staged encounters and test profiles.
 3. Press F5 to run the project. The current interface is in Russian.
 
 The ship fires automatically. Try a free arc coil on the inner ring and use the lure to draw a pack. After four kills, pick a module. Four adult kills also unlock the first optional species. Enable it in the laboratory for more salvage. A boss arrives every fifth wave.
+
+Upgrade any tower twice. Level three opens two [evolution cards](docs/DESIGN.md#tower-evolutions) with 3D previews. Click one to commit for the rest of the run at no extra cost. Esc postpones the choice. Gold `III +` pads can evolve, including towers upgraded by the drone. The two paths are independent per tower. You can recalibrate after evolving.
+
+For a quick test, place a free machine gun and spend 25 then 40 salvage on its upgrades. Choose the minigun for continuous fire or explosive rounds for tight groups.
 
 Every sixth volley from each weapon deals double direct damage. When all five marks under ship damage turn pink, its next volley is critical. A critical kill sets off a chain of up to three blast generations. Try it on a pack from the lure.
 
@@ -47,6 +51,7 @@ export GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
 "$GODOT" --headless --path . --script res://tests/progression.gd
 "$GODOT" --headless --path . --script res://tests/arsenal.gd
 "$GODOT" --headless --path . --script res://tests/combat_feedback.gd
+"$GODOT" --headless --path . --script res://tests/evolutions.gd
 ```
 
 The suites use isolated profiles. Progression and arsenal checks also write and remove unique test files in the Godot user directory. Each suite exits with a nonzero status on failed checks. Check the output for the final summary and any engine errors. Use a window for visual checks.
@@ -60,13 +65,14 @@ Run these commands separately with the same Godot binary and display settings.
 "$GODOT" --windowed --disable-vsync --path . --script res://tests/combat_load.gd
 "$GODOT" --windowed --disable-vsync --path . --script res://tests/combat_load.gd -- --full-arsenal
 "$GODOT" --windowed --disable-vsync --path . --script res://tests/combat_load.gd -- --chain
+"$GODOT" --windowed --disable-vsync --path . --script res://tests/combat_load.gd -- --evolved
 ```
 
 The first two commands use 50, 100 or 200 moving enemies at high HP. The ship fires normally. A second pass injects 24 additional shots every 30 steps. Each trial warms up for 30 steps and measures the next 180 at a simulated 60 Hz. The headless run repeats each trial five times. The windowed run measures one trial per scenario.
 
 The third command fills all 12 sockets in catalog order and measures 3,600 steps against 200 targets with 100,000 HP each. Their movement speed is zero. Disc knockback still applies.
 
-The final command starts eight chains among 200 stationary targets. After one warmup, it records three trials of 90 frames. Each must award 200 kills and 1,000 salvage, exhaust the damage queue and restore the initial node count on restart. Both special scenarios also support the headless flags above.
+The fourth command starts eight chains among 200 stationary targets. After one warmup, it records three trials of 90 frames. Each must award 200 kills and 1,000 salvage, exhaust the damage queue and restore the initial node count on restart. The last command repeats the 12-tower scenario with level-three towers and a mix of both evolution paths. All three special scenarios support the headless flags above.
 
 Use the headless `tick_mean` and `tick_p95` to compare simulation work, including injected shots. Windowed `frame_mean` and `frame_p95` measure elapsed time between frames, including engine and display overhead. All timings are in microseconds. Check peak projectile counts and the node count after each restart. The script fails if the enemy count, reactor HP or post-reset node count drifts.
 

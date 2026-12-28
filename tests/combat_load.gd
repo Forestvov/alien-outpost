@@ -23,6 +23,8 @@ func _run() -> void:
     print("Display: ", DisplayServer.get_name(), " | Time in microseconds")
     if "--chain" in OS.get_cmdline_user_args():
         await _measure_chain()
+    elif "--evolved" in OS.get_cmdline_user_args():
+        await _measure(200, 0, 1, true, true)
     elif "--full-arsenal" in OS.get_cmdline_user_args():
         await _measure(200, 0, 1, true)
     else:
@@ -32,7 +34,7 @@ func _run() -> void:
     quit(1 if failed else 0)
 
 
-func _measure(count: int, burst: int, repeats: int, full: bool = false) -> void:
+func _measure(count: int, burst: int, repeats: int, full: bool = false, evolved: bool = false) -> void:
     var baseline := get_node_count()
     var steps := 3600 if full else SAMPLES
     var peak := 0
@@ -46,6 +48,14 @@ func _measure(count: int, burst: int, repeats: int, full: bool = false) -> void:
             for pad in game.hud.pads.size():
                 game._open_pad(pad)
                 game._build(pad, pad % game.arena.defenses.OPTIONS.size())
+                if evolved:
+                    for level in 2:
+                        game._open_pad(pad)
+                        game._build(pad, -1)
+                    game._evolve(pad, int(pad in [1, 2, 3, 5, 6, 8]))
+                    if game.arena.defenses.slots[pad].form == 0:
+                        push_error("Missing evolution")
+                        failed = true
             if game.arena.defenses.slots.has(null):
                 push_error("Incomplete arsenal")
                 failed = true

@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://world/arena.gd" id="1"]
 [ext_resource type="PackedScene" path="res://world/reactor.tscn" id="2"]
@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://visuals/combat_fx.gd" id="5"]
 [ext_resource type="Script" path="res://audio/combat_audio.gd" id="6"]
 
+[ext_resource type="Script" path="res://combat/fields.gd" id="7"]
+
 [node name="Arena" type="Node2D"]
 script = ExtResource("1")
 
@@ -16,6 +18,9 @@ script = ExtResource("1")
 position = Vector2(640, 365)
 
 [node name="Turret" parent="." instance=ExtResource("3")]
+
+[node name="Fields" type="Node2D" parent="."]
+script = ExtResource("7")
 
 [node name="CombatFX" type="Node2D" parent="."]
 script = ExtResource("5")

@@ -3,10 +3,13 @@ extends Node2D
 const Enemy := preload("res://combat/enemy.gd")
 const Turret := preload("res://combat/turret.gd")
 
+const Form := Turret.Form
 const SPEED := 620.0
 const HIT_DISTANCE := 16.0
 var target: Enemy
 var source: Turret
+var form := Form.NONE
+var visited: Array[Enemy] = []
 var tint := Color("4cffff")
 var impact := false
 var critical := false
@@ -28,7 +31,7 @@ func advance(delta: float, damage: int, skills: Array[String]) -> bool:
     impact = true
     position = target.position
     if source and source.spec:
-        damage = source.spec.power + source.level - 1
+        damage = source.power(form)
         target.slow = maxf(target.slow, source.spec.chill)
     elif "hunt" in skills and target.hp * 3 <= target.max_hp:
         damage *= 2
@@ -38,6 +41,14 @@ func advance(delta: float, damage: int, skills: Array[String]) -> bool:
 
 func _draw() -> void:
     var point := Vector2(0, -16) + visual_offset * maxf(0, 1.0 - flight / 0.16)
+    if form == Form.SEEKER:
+        draw_arc(point, 10, 0, TAU, 12, tint, 3.0)
+        draw_line(point - Vector2(12, 0), point + Vector2(12, 0), Color.WHITE, 2.0)
+    elif form == Form.PLASMA:
+        draw_circle(point, 16, Color(tint, 0.35))
+        draw_circle(point, 10, tint)
+    elif form == Form.MINIGUN or form == Form.WINCH:
+        draw_line(point, point - source.aim * 16, tint, 3.0)
     if critical:
         draw_circle(point, 12, Color("ff368650"))
         draw_arc(point, 8, 0, TAU, 12, Color("ff86aa"), 2)

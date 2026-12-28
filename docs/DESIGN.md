@@ -49,6 +49,23 @@ Each tower has three levels. A level adds one damage and 20% of the original fir
 
 From level two, a tower can switch freely between standard fire, rapid fire (+35% rate, −35 range) and long range (+75 range, −18% rate). Feedback displays armor absorbed in cyan, HP lost in white and lethal HP loss in gold. Excess damage is discarded. The overlay retains up to 96 hits and 64 beam traces.
 
+### Tower evolutions
+
+Manual promotion to level three opens a choice and pauses the simulation. Esc leaves a functional level-three tower. Drone promotions leave the choice pending without pausing. Each pad can take one free form until restart. Players can build two towers of the same type and choose a different form for each. Calibration remains independent.
+
+| Defense | A | B |
+| --- | --- | --- |
+| Machine gun | Minigun gains 25% fire rate per volley up to double. Missing a target on a firing attempt resets spin | Explosive rounds add 2 splash damage within 65 px |
+| Mortar | Cluster bombs add three 53 px explosions for 3 damage each at 0.20, 0.29 and 0.38 s | Black hole draws targets within 130 px toward the impact at 105 px/s for 1.4 s |
+| Cryo turret | Ice shards hit up to three other enemies within 145 px for 3 damage and 2.4 s of slow | Absolute zero stops movement, attacks and abilities in the blast area for 1 s, reduced to 0.3 s on bosses |
+| Arc coil | Chain lightning reaches six distinct enemies with 205 px jumps | Electric field adds three pulses of 1 damage within 94 px over 1.5 s |
+| Railgun | Laser holds a fixed line for 0.8 s with three extra pulses of 2 damage | Triple shot fires three piercing rays in a fan. Each target takes one direct hit per fan |
+| Flamethrower | Napalm adds a 74 px pool for 2.4 s. It refreshes burn on enemies inside | Plasma cannon replaces the cone with a projectile, +80 range, 6 direct and 3 splash damage within 65 px |
+| Disc launcher | Seeker disc flies between up to five distinct targets with 210 px jumps | Circular saw adds three 2-damage pulses within 64 px at the first contact |
+| Harpoon | Winch draws the target up to 105 px toward the tower and slows it for 2 s | Explosive harpoon deals 6 splash damage within 105 px |
+
+Bosses resist displacement. Pulls cannot cross the hull. Direct hits retain the normal critical cadence. Blast and field damage is secondary. A shot already in flight retains its original form. The original gun level still determines its damage at impact. Field timers use the arena clock and clear on restart.
+
 ### Critical volleys and chains
 
 The ship and each tower count volleys independently. Every sixth volley doubles direct damage after skill bonuses and before armor. A split volley shares its multiplier and muzzle flash. A projectile keeps the critical flag from launch and samples damage at impact. A canceled shot still consumes its volley. Secondary splash, burning, pulse and reflected damage cannot crit. The ship meter turns pink after its fifth volley and clears on the sixth.

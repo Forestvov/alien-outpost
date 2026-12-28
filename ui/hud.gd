@@ -148,9 +148,22 @@ func _choose_pad(index: int) -> void:
 func update_pads(sites: Defenses) -> void:
     for i in pads.size():
         var tower := sites.slots[i]
-        pads[i].text = ("III" if tower.level == 3 else "↑ %d" % tower.level) if tower else "+ %d" % (i + 1)
-        pads[i].tooltip_text = tower.spec.title if tower else "Установить оборону"
-        UI.paint(pads[i], tower.spec.tint if tower else UI.MINT, false)
+        var pad := pads[i]
+        if not tower:
+            pad.text = "+ %d" % (i + 1)
+            pad.tooltip_text = tr("Установить оборону")
+            UI.paint(pad, UI.MINT, false)
+        elif tower.can_evolve():
+            pad.text = "III +"
+            pad.tooltip_text = tr("%s • Выбрать эволюцию") % tower.title()
+            UI.paint(pad, UI.GOLD, true)
+        else:
+            pad.text = "↑ %d" % tower.level
+            pad.tooltip_text = tower.title()
+            if tower.form != Turret.Form.NONE:
+                pad.text = "III A" if tower.form == Turret.Evolution.PAIRS[tower.spec.kind][0] else "III B"
+                pad.tooltip_text += "\n" + tr(Turret.Evolution.DETAILS[tower.form])
+            UI.paint(pad, tower.tint(), false)
 
 
 func show_results(state: RunState, reward: int, saved: bool) -> void:

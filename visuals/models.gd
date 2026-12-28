@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Variants := preload("res://visuals/evolution_models.gd")
 const Geometry := preload("res://visuals/facets.gd")
 const SKIN := [Color("b1fd43"), Color("ff5da8"), Color("ffaa37"), Color("f45372"), Color("40f4ad"), Color("b678fa"), Color("f4dd35"), Color("44aef6")]
 const DARK := Color("1b1933")
@@ -96,9 +97,14 @@ static func alien(kind: int) -> ArrayMesh:
     return g.finish()
 
 
-static func gun(kind: int, level: int, base: bool = false) -> ArrayMesh:
+static func gun(kind: int, level: int, base: bool = false, form: Variants.Form = Variants.Form.NONE) -> ArrayMesh:
     var g := Geometry.new()
     var tint: Color = [GLASS, Color("6cfeb4"), ORANGE, Color("79baff"), Color("c584ff"), GLASS, Color("ff5638"), Color("caff48"), Color("ff89b4")][kind + 1]
+    if form != Variants.Form.NONE:
+        tint = Variants.Evolution.COLORS[form]
+        if not base:
+            Variants.build(g, form, tint)
+            return g.finish()
     if base:
         g.drum(Vector3.ZERO, 21, 16, 20, METAL, 8)
         for i in level:
