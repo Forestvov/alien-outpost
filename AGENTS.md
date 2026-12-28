@@ -6,7 +6,10 @@ Alien Outpost is the working title of a commercial isometric tower defense and s
 
 - The playable baseline is tagged `v0.2`. The 0.3 migration is underway. See [CHANGELOG.md](CHANGELOG.md) for completed work and [ROADMAP.md](ROADMAP.md) for the remaining steps.
 - Use Godot 4.8 Standard and typed GDScript. The current development machine is a MacBook Pro with M3 Pro and 18 GB RAM. The project uses the compatibility renderer, a 1280 × 720 viewport and `canvas_items` stretching.
-- Open `project.godot` and run the project with F5. The entry point is `res://main.tscn`. Its single `Main` node runs `res://scripts/main.gd`. The script creates the HUD, simulates the run and draws the world.
+- Open `project.godot` and run the project with F5. The entry point is `res://main.tscn`. `scripts/main.gd` connects the scenes, coordinates restart and still handles enemies, targeting and projectiles.
+- `world/arena.tscn` owns static ground, spawn coordinates and the reactor instance. `world/reactor.gd` owns HP and emits damage events. Keep the arena at the main scene origin while combat uses the reactor's local position.
+- `run/run_state.gd` owns the current wave, kills, credits, upgrades and defeat state. Use its `price()` and `purchase()` methods. Resolve defeat and wave advancement after processing all shots for the frame.
+- `ui/hud.tscn` displays event-driven stats and emits purchase and restart requests. Connect signals once in `_ready()`. Restart reuses the scenes and clears runtime data.
 - The arena looks isometric. Movement, range checks and hits currently use 2D pixel coordinates. Changing the distance model changes balance.
 
 ## Working agreement

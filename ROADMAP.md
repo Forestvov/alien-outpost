@@ -1,6 +1,6 @@
 # Alien Outpost roadmap
 
-**Status** — Approved and in progress. Steps 1 and 2 are complete. Step 3 covers the HUD, arena, reactor and run state. The week ranges, content counts and performance scenarios below are planning estimates.
+**Status** — Approved and in progress. Steps 1–3 are complete. Step 4 covers enemies, turrets and projectiles. The week ranges, content counts and performance scenarios below are planning estimates.
 
 **Vertical slice goal** — Within 4–6 weeks, a first-time player should be able to read an attack, choose a defense, see how that choice affects survival and want to try a different build. Focus on one polished arena and a short, complete run.
 
@@ -61,7 +61,9 @@ Use the main scene to connect the HUD, run state and arena. The wave director re
 
 ## Migration to 0.3 — weeks 1–2
 
-The local `v0.2` tag preserves the original gameplay. The same 49 assertions produced six failures before step 2 and zero afterwards on Godot 4.8 stable. The windowed checks used a seeded 1280 × 720 frame comparison and simulated button clicks at 960 × 540. The HUD can overlap enemies approaching from the left. Review HUD placement in step 3.
+The local `v0.2` tag preserves the original gameplay. The same 49 assertions produced six failures before step 2 and zero afterwards on Godot 4.8 stable.
+
+Step 3 moved the HUD away from the left spawn path. The expanded suite passed 81 checks. A separate comparison with commit `7305f09` matched run stats, timers and enemy and shot array hashes across 35,195 simulation steps in three seeded scenarios, including upgrades and low frame rates. Windowed checks covered the 1280 × 720 layout and simulated clicks at 960 × 540. During a 120-frame sample, Godot invoked the arena and reactor draw callbacks once each. High-load frame time measurements are still pending.
 
 | Step | Work | Acceptance check |
 | --- | --- | --- |

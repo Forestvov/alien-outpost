@@ -8,7 +8,7 @@ A playable isometric defense prototype for PC. The working title may change befo
 2. Import `project.godot` from this folder.
 3. Press F5 to run the project.
 
-The turret automatically fires at the nearest alien in range. Each kill earns five credits. Use the upper-left buttons to buy damage or range. Protect the reactor for as many waves as possible. After defeat, use the restart button to start a fresh run. The current interface is in Russian.
+The turret automatically fires at the nearest alien in range. Each kill earns five credits. Check reactor health and resources along the top of the screen. Use the bottom-right buttons to upgrade damage or range. Protect the reactor for as many waves as possible. After defeat, use the restart button on the bottom bar to start a fresh run. The current interface is in Russian.
 
 ## Run gameplay checks
 
