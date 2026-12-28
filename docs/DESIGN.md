@@ -2,7 +2,7 @@
 
 ## The decision loop
 
-An emergency gun buys time to inspect six sockets around a wreck. The first manual structure costs nothing. Early choices determine which approach gets covered and which threats reach the hull. Salvage buys immediate firepower. Defeat converts the run into access points for the next expedition.
+An emergency gun buys time to inspect two rings of six sockets around a wreck. The first manual structure costs nothing. The outer ring intercepts packs near the spawn lanes. Inner towers can cover multiple approaches. Spend salvage on additional towers, tower levels or ship damage and range. Use temporary modules to specialize. Increase enemy rewards and risk in the laboratory when defenses can handle more pressure. Defeat converts the run into access points for the next expedition.
 
 The intended tone is absurd frontier science fiction. The top-hatted Crater Director is collecting a parking fee from a wreck. The insurance terminal blames local wildlife. All geometry, characters and interfaces are original procedural work in this repository.
 
@@ -17,13 +17,48 @@ The main gun starts at 1 damage, 310 range and a 0.55 s firing interval. Damage 
 | Shell | Wave 3 | Absorbs the first two points of damage | Use heavy hits and exploit clustering |
 | Crater Director | Every fifth wave | Armored boss with a rush and heavy contact damage | Keep firing through the escort. The next wave waits for the boss to die |
 
+### Laboratory
+
+Each adult kill, including the boss, yields one permanent sample. Samples are thresholds and are never spent. Unlocking a species gives the player the option to add or remove it. Every third scheduled spawn brings an extra enemy from the enabled species in rotation. The three core species remain on their normal schedule.
+
+| Optional species | Lifetime samples | Behavior | Counterplay |
+| --- | ---: | --- | --- |
+| Stitcher | 4 | Restores 2 HP within 150 px every 3 s | Burst down injured groups |
+| Nesting doll | 12 | Splits into two fast 1 HP hatchlings worth 2 salvage each and no samples | Catch the second rush with a flame cone |
+| Spitter | 24 | Stops 150 px out and shoots every 1.6 s | Extend coverage beyond the hull |
+| Skipper | 45 | Jumps up to 54 px every 3 s | Slow it before the jump |
+
+Each optional adult pays 3 additional salvage. Each non-boss species gains access to three reversible mutation ranks at 6, 18 and 36 samples above its discovery threshold. Core species start at threshold zero. Each rank adds 20% of original size, 50% of wave-adjusted HP and 3 salvage. Round HP up once. Changes only affect new spawns.
+
+After the first spawn at 1 s the base interval is `max(0.28, 1.28 × 0.82^(wave − 1))` seconds. Density adds a core enemy every third or second scheduled spawn. The lure attracts six additional enemies from one flank every 18 s on demand. It draws from enabled optional species and defaults to crawlers. These extras can advance the wave quota sooner.
+
+### Arsenal
+
 | Defense | Salvage | Base range | Interval | Impact |
 | --- | ---: | ---: | ---: | --- |
 | Machine gun | 25 | 205 | 0.44 s | 1 damage to one target |
 | Mortar | 40 | 260 | 1.90 s | 3 damage in an 85 px radius |
 | Cryo turret | 30 | 215 | 1.10 s | 1 damage and 60% slow for 2.4 s in a 60 px radius |
+| Arc coil | 42 | 190 | 1.05 s | 2 damage to up to three targets in a chain |
+| Railgun | 55 | 310 | 1.70 s | 4 damage along a 36 px wide line |
+| Flamethrower | 35 | 153 | 0.64 s | 1 damage in a cone and burning for 2.1 s |
+| Disc launcher | 38 | 198 | 0.92 s | 2 damage to up to two targets and knockback against non-bosses |
+| Harpoon | 60 | 390 | 2.25 s | 7 damage to the target with the highest combined HP and armor |
 
 Each tower has three levels. A level adds one damage and 20% of the original fire rate. The first upgrade costs the normal purchase price, the second costs 15 more. Ship upgrades remain independent. Normal kills pay 5 salvage. The director pays 30.
+
+From level two, a tower can switch freely between standard fire, rapid fire (+35% rate, −35 range) and long range (+75 range, −18% rate). Feedback displays armor absorbed in cyan, HP lost in white and lethal HP loss in gold. Excess damage is discarded. The overlay retains up to 96 hits and 64 beam traces.
+
+### Run modules
+
+Earn a pick on the fourth kill and on each wave completion until all 12 modules are accounted for. Pending choices queue. Reopening the panel preserves the offer of up to three distinct unowned modules. At least one general option is offered while available. All picks expire at restart.
+
+| Module IDs | Effect in listed order |
+| --- | --- |
+| `overdrive`, `lens`, `repeater` | +25% fire rate, +60 tower range, second target every third tower shot |
+| `fuse`, `frostbite`, `capacitor` | +50% mortar and cryo radius, +2 direct damage to slowed enemies, two more arc targets and double rail width |
+| `ricochet`, `smelter`, `shrapnel` | Two more disc hits and stronger knockback, triple burn damage, machine gun and harpoon splash |
+| `salvager`, `repair`, `hunter` | +2 salvage per kill, restore 35 hull now and 5 per wave, double direct damage against bosses and mutants |
 
 ## Persistent research
 
@@ -38,13 +73,14 @@ The 24-node starter tree has six branches. The foundation costs 1 point, each mo
 | Automation | Deploy every third wave | Mortar or cryo blueprint | Upgrade a low-level defense each wave |
 | Alien technology | Heal every tenth kill | Hurt slowed enemies or spread slow on death | Boss kills heal and grant extra research |
 
-Example builds to playtest:
+## Builds to playtest
 
 - **Cold front** combines cryo coverage, toxin and the freezing pulse. Test whether slowing a lane gives the ship time to intercept runners.
-- **Salvage crew** combines cheaper purchases with automated upgrades and mortars. Test how early it fills all six sockets.
+- **Salvage crew** combines cheaper purchases with automated upgrades and mortars. Test how early it fills all 12 sockets.
+- **Big game** combines long-range harpoons, the hunter module and increased mutation ranks. Test when attracting additional packs becomes sustainable.
 - **Last hull** combines retaliation, repairs and a backup hull with close-range guns. Test whether taking hits intentionally is viable.
 
-Defeat pays 1 point plus one per two waves reached and one per 20 kills, plus any boss research bonus. Salvage recovery requires the economy capstone during the lost run. The profile stores unlocks, selections, access points and one-use salvage. A live run is never serialized. Closing mid-run forfeits its pending rewards.
+Defeat pays 1 point plus one per two waves reached and one per 20 kills, plus any boss research bonus. Salvage recovery requires the economy capstone during the lost run. The profile stores unlocks, selections, samples, laboratory settings, access points and one-use salvage. A live run is never serialized. Closing mid-run keeps samples and forfeits pending defeat rewards.
 
 ## Prototype limits
 

@@ -31,9 +31,7 @@ func advance(delta: float, damage: int, skills: Array[String]) -> bool:
         target.slow = maxf(target.slow, source.spec.chill)
     elif "hunt" in skills and target.hp * 3 <= target.max_hp:
         damage *= 2
-    if "venom" in skills and target.slow > 0.0:
-        damage += 1
-    target.take_damage(damage)
+    target.take_damage(target.direct_damage(damage, skills))
     return true
 
 

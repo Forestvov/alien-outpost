@@ -6,11 +6,18 @@ const TOWER := preload("res://combat/turret.tscn")
 const OPTIONS := [
     preload("res://data/defenses/gun.tres"),
     preload("res://data/defenses/mortar.tres"),
-    preload("res://data/defenses/cryo.tres")
+    preload("res://data/defenses/cryo.tres"),
+    preload("res://data/defenses/arc.tres"),
+    preload("res://data/defenses/rail.tres"),
+    preload("res://data/defenses/fire.tres"),
+    preload("res://data/defenses/disc.tres"),
+    preload("res://data/defenses/sniper.tres")
 ]
 const PADS := [
     Vector2(405, 365), Vector2(518, 229), Vector2(762, 229),
-    Vector2(875, 365), Vector2(762, 501), Vector2(518, 501)
+    Vector2(875, 365), Vector2(762, 501), Vector2(518, 501),
+    Vector2(302, 209), Vector2(640, 142), Vector2(978, 209),
+    Vector2(978, 519), Vector2(640, 577), Vector2(302, 519)
 ]
 var slots: Array[Turret] = []
 var free_build := true

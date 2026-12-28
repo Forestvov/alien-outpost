@@ -17,6 +17,9 @@ var shot_count := 0
 var split_period := 0
 var aim := Vector2.RIGHT
 var flash := 0.0
+var haste := 1.0
+enum Calibration { STANDARD, RAPID, LONG }
+var calibration := Calibration.STANDARD
 
 
 func configure(definition: Spec, point: Vector2) -> void:
@@ -25,8 +28,21 @@ func configure(definition: Spec, point: Vector2) -> void:
     attack_range = spec.distance
 
 
+func sync_modules(skills: Array[String]) -> void:
+    haste = 1.25 if "overdrive" in skills else 1.0
+    if spec:
+        attack_range = spec.distance + (60 if "lens" in skills else 0)
+        if calibration == Calibration.RAPID:
+            haste *= 1.35
+            attack_range -= 35
+        elif calibration == Calibration.LONG:
+            haste *= 0.82
+            attack_range += 75
+        split_period = 3 if "repeater" in skills else 0
+
+
 func advance(delta: float, enemies: Array[Enemy]) -> void:
-    cooldown -= delta
+    cooldown -= delta * haste
     flash = maxf(0.0, flash - delta)
     if cooldown <= 0.0:
         try_fire(enemies)
@@ -36,10 +52,21 @@ func advance(delta: float, enemies: Array[Enemy]) -> void:
 func try_fire(enemies: Array[Enemy]) -> void:
     var nearest: Enemy
     var second: Enemy
+    var sniper := spec != null and spec.kind == Spec.Kind.SNIPER
+    var strongest := -1
     var best := attack_range * attack_range
     var next_best := best
     for enemy in enemies:
         var distance := position.distance_squared_to(enemy.position)
+        if sniper:
+            if distance < attack_range * attack_range:
+                if enemy.hp + enemy.armor > strongest:
+                    second = nearest
+                    nearest = enemy
+                    strongest = enemy.hp + enemy.armor
+                elif second == null:
+                    second = enemy
+            continue
         if distance < best:
             second = nearest
             next_best = best

@@ -7,6 +7,10 @@ const Hud := preload("res://ui/hud.gd")
 const Research := preload("res://progression/research.gd")
 const Director := preload("res://run/wave_director.gd")
 
+const Modules := preload("res://run/modules.gd")
+var modules := Modules.new()
+var lure_time := 0.0
+var contacts := 0
 var state := RunState.new()
 var research := Research.new()
 var director := Director.new()
@@ -21,10 +25,17 @@ func _ready() -> void:
     if "--no-profile" in OS.get_cmdline_user_args():
         research.path = ""
     research.load_profile()
+    arena.fauna = research.fauna
+    hud.lab_requested.connect(_lab)
+    hud.lab.edited.connect(_save)
+    hud.modules_requested.connect(_pick)
+    hud.pick.picked.connect(_install)
+    hud.lure_requested.connect(_lure)
     hud.upgrade_requested.connect(_purchase)
     hud.restart_requested.connect(_restart)
     hud.pad_requested.connect(_open_pad)
     hud.builder.requested.connect(_build)
+    hud.builder.calibrated.connect(_calibrate)
     hud.research_requested.connect(_research)
     hud.pulse_requested.connect(_pulse)
     state.changed.connect(hud.display_run.bind(state))
@@ -46,8 +57,12 @@ func _preview(index: int) -> void:
 
 
 func _restart() -> void:
-    hud.research.hide()
-    hud.builder.hide()
+    _close_menus()
+    lure_time = 0.0
+    contacts = 0
+    modules.reset()
+    hud.update_modules(0)
+    hud.update_lure(0)
     spawn_timer = 1.0
     director.index = 0
     state.reset(research.build(), research.carry)
@@ -71,7 +86,81 @@ func _health() -> void:
 
 
 func _paused() -> bool:
-    return hud.builder.visible or hud.research.visible
+    return hud.builder.visible or hud.research.visible or hud.lab.visible or hud.pick.visible
+
+
+func _close_menus() -> void:
+    hud.lab.hide()
+    hud.pick.hide()
+    hud.builder.hide()
+    hud.research.hide()
+
+
+func _save() -> void:
+    if not research.save_profile():
+        research.writable = false
+        hud.show_status(tr("Ошибка сохранения профиля."), true)
+
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+        if research.writable and state.total_kills > 0 and not state.game_over:
+            _save()
+
+
+func _lab() -> void:
+    var was_open := hud.lab.visible
+    _close_menus()
+    if not was_open:
+        hud.lab.open(research.fauna)
+
+
+func _pick() -> void:
+    if state.game_over:
+        return
+    var was_open := hud.pick.visible
+    _close_menus()
+    if not was_open:
+        hud.pick.open(modules)
+
+
+func _install(index: int) -> void:
+    if hud.pick.visible and not state.game_over and modules.take(index):
+        var id: String = Modules.IDS[index]
+        arena.add_module(id)
+        hud.update_modules(modules.pending)
+        hud.pick.hide()
+        hud.show_status(tr("Модуль установлен • %s") % Modules.TITLES[index])
+
+
+func _award() -> void:
+    modules.award()
+    hud.update_modules(modules.pending)
+
+
+func _lure() -> void:
+    if state.game_over or _paused() or lure_time > 0:
+        return
+    lure_time = 18.0
+    hud.update_lure(18)
+    var center := Vector2(214, 365) if randi() % 2 == 0 else Vector2(1066, 365)
+    for i in 6:
+        var spec := research.fauna.optional(i)
+        var enemy := arena.spawn_enemy(state.wave, spec if spec else Director.CRAWLER)
+        enemy.position = center + Vector2(35 * (i % 2), 41 * (i - 2.5))
+    hud.show_status(tr("Приманка сработала! Ещё шесть целей."))
+
+
+func _spawn() -> void:
+    contacts += 1
+    arena.spawn_enemy(state.wave, director.next_enemy(state.wave))
+    var fauna := research.fauna
+    if contacts % 3 == 0:
+        var extra := fauna.optional(int(contacts / 3) - 1)
+        if extra:
+            arena.spawn_enemy(state.wave, extra)
+    if fauna.density > 0 and contacts % (4 - fauna.density) == 0:
+        arena.spawn_enemy(state.wave, Director.RUNNER if state.wave >= 2 else Director.CRAWLER)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -79,28 +168,43 @@ func _unhandled_key_input(event: InputEvent) -> void:
         return
     match event.physical_keycode:
         KEY_ESCAPE:
-            hud.builder.hide()
-            hud.research.hide()
+            _close_menus()
+        KEY_B:
+            _lab()
+        KEY_M:
+            _pick()
+        KEY_R:
+            _lure()
         KEY_T:
             _research()
         KEY_Q:
             _pulse()
         KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
-            _open_pad(event.physical_keycode - KEY_1)
+            _open_pad(event.physical_keycode - KEY_1 + (6 if event.shift_pressed else 0))
 
 
 func _research() -> void:
     if hud.research.visible:
         hud.research.hide()
     else:
-        hud.builder.hide()
+        _close_menus()
         hud.research.open(research, state.game_over)
 
 
 func _open_pad(index: int) -> void:
-    if state.game_over or hud.research.visible:
+    if state.game_over or hud.research.visible or hud.lab.visible or hud.pick.visible:
         return
     hud.builder.open(index, arena.defenses, state.credits, state.programs)
+
+
+func _calibrate(index: int, mode: int) -> void:
+    if state.game_over or not hud.builder.visible or hud.builder.slot != index or mode not in [0, 1, 2]:
+        return
+    var tower := arena.defenses.slots[index]
+    if tower and tower.level >= 2:
+        tower.calibration = mode as Arena.Turret.Calibration
+        tower.sync_modules(arena.skills)
+        _open_pad(index)
 
 
 func _build(index: int, kind: int) -> void:
@@ -112,6 +216,7 @@ func _build(index: int, kind: int) -> void:
         return
     state.credits -= price
     sites.install(index, kind, arena, arena.launch)
+    arena.sync_weapons()
     sites.free_build = false
     state.changed.emit()
     hud.builder.hide()
@@ -136,8 +241,17 @@ func _on_reactor_damaged(amount: int) -> void:
     hud.show_status(tr("Корабль атакуют! Урон %d") % amount, true)
 
 
-func _kill(boss: bool) -> void:
-    state.record_kill(boss)
+func _kill(boss: bool, bonus: int, sample: bool) -> void:
+    state.record_kill(boss, bonus + (2 if "salvager" in arena.skills else 0))
+    if state.total_kills == 4:
+        _award()
+    if sample:
+        var found := research.fauna.gain()
+        if not found.is_empty():
+            hud.show_status(tr("Новый вид • %s. Добавить в лаборатории [B]") % found)
+            _save()
+        elif research.fauna.samples % 25 == 0:
+            _save()
     if "leech" in state.programs and state.total_kills % 10 == 0:
         reactor.repair(5)
     if boss and "symbiosis" in state.programs:
@@ -173,9 +287,14 @@ func _process(delta: float) -> void:
         state.pulse_time = maxf(0.0, state.pulse_time - delta)
         if remaining != ceili(state.pulse_time):
             hud.display_pulse(ceili(state.pulse_time))
+    if lure_time > 0.0:
+        var seconds := ceili(lure_time)
+        lure_time = maxf(0, lure_time - delta)
+        if ceili(lure_time) != seconds:
+            hud.update_lure(ceili(lure_time))
     spawn_timer -= delta
     if spawn_timer <= 0.0:
-        arena.spawn_enemy(state.wave, director.next_enemy(state.wave))
+        _spawn()
         spawn_timer = director.interval(state.wave)
     arena.advance(delta, state.turret_damage)
     if arena.boss:
@@ -189,6 +308,7 @@ func _process(delta: float) -> void:
         _defeat()
     elif state.wave != previous_wave:
         director.index = 0
+        _award()
         arena.begin_wave(state.wave)
         hud.update_pads(arena.defenses)
         if state.wave % Director.BOSS_PERIOD == 0:

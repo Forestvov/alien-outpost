@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/defenses/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 7
+title = "Гарпун"
+description = "Целится в самого живучего"
+price = 60
+distance = 390
+interval = 2.25
+power = 7
+tint = Color(1, 0.48, 0.74, 1)

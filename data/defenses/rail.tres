@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/defenses/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 4
+title = "Рельсотрон"
+description = "Пробивает всю линию"
+price = 55
+distance = 310
+interval = 1.7
+power = 4
+tint = Color(0.24, 0.96, 1, 1)

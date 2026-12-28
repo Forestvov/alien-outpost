@@ -12,6 +12,8 @@
 | 5 | Added enemy and turret resources, mixed waves, boss encounters, six placement sockets and three tower levels |
 | 6 | Built an original 3D terrain and ship prototype with an orthographic camera, rotating weapons, flashes and hit feedback |
 | Progression | Added 24 research nodes, a choice of two modes per branch, local saves, defeat rewards and restart with a new build |
+| Arsenal | Expanded to 12 sockets, eight towers, three calibration settings and 12 run modules. Added damage numbers, attack traces and a terrain and material pass |
+| Xenobiology | Added four optional species, persistent samples, three mutation ranks, extra swarm density and an active lure |
 
 ## Vertical slice plan
 
@@ -19,7 +21,7 @@ Keep one polished map for the 4–6 week target. Reassess timing after playtests
 
 | Priority | Work | Evidence to collect |
 | --- | --- | --- |
-| 1. First run | Test onboarding, first free placement, threat visibility, weapon ranges and salvage costs. Compare the three builds in the design notes | Time to first purchase, first defeat, first boss kill and voluntary retry |
+| 1. First run | Test free placement, first module pick, discovery prompts, mutation rewards and weapon reach. Compare builds in the design notes | Time to first purchase, first laboratory edit, first defeat, first boss kill and voluntary retry |
 | 2. Pacing | Tune the HP curve after wave four, add clearer boss attack cues and assess the value of each mutually exclusive mode | Wave reached, damage sources, unused nodes and dominant strategies |
 | 3. Presentation | Improve attack, destruction and damage animations. Refine ship lighting, silhouettes and effects. Add original audio and English UI | Readability at several resolutions, audio mix and localization pass |
 | 4. PC build | Profile sustained multi-tower runs, check persistence across builds, test a standalone PC export and gather external feedback | Frame-time distribution, save integrity, restart cleanup and playtest notes |
@@ -33,14 +35,16 @@ Resolve the working title before public branding. Consider new maps, a larger tr
 - Confirm that a removed target cancels shots without reward, and that two lethal projectiles give one reward.
 - Verify 5 salvage per ordinary kill, a quota of eight kills times the wave number and a live boss preventing wave completion. Defeat must take priority.
 - Verify one free manual build, paid construction, tower upgrade caps, area damage and slowing. Ship upgrades initially cost 35 and 25.
-- Verify that both menus pause combat and purchases apply once. Confirm research prerequisites, alternative modes, profile reload and one-use salvage recovery.
+- Verify that all four panels pause combat and purchases apply once. Confirm research prerequisites, alternative modes, profile reload and one-use salvage recovery.
+- Check both rings, all eight attacks, calibration and temporary module cleanup. Confirm actual armor and HP loss and test a lethal splash.
+- Check legacy profiles, species discovery, changes to future spawns, rewards for larger enemies, lure cooldown and persistence on close.
 - Test restart after defeat twice, including controls, timers, model cleanup and activated abilities. Run the [load scenarios](README.md#measure-combat-load) in a window and headless.
 
 ## Current prototype checks
 
-On an M3 Pro at 1280 × 720 with the compatibility renderer, the windowed 200-enemy scenario measured 2.39 ms mean and 3.53 ms p95 with the ship gun alone. The extra 24-shot burst case measured 3.28 ms mean and 4.82 ms p95. All six scenarios returned to 93 scene nodes after restart. These are short local samples with synthetic high-HP enemies. Recheck a sustained encounter with all six defenses before setting performance targets.
+On an M3 Pro at 1280 × 720 with the compatibility renderer, the windowed 200-enemy scenario measured 3.47 ms mean and 4.40 ms p95 with the ship gun alone. The extra 24-shot burst case measured 4.36 ms mean and 6.47 ms p95. A separate 3,600-step run with all 12 sockets occupied and 200 zero-speed targets measured 5.04 ms mean and 7.12 ms p95. All seven scenarios returned to 191 scene nodes after restart. Recheck real mixed waves on target PCs before setting performance targets.
 
-In a single seeded balance exercise at 60 Hz, the ship alone reached wave 3. Scripted ship upgrades reached wave 6. Building six towers and buying ship upgrades reached wave 7. A late-game research loadout with automated upgrades and pulse use reached wave 9. These observations guide playtests and do not establish balance.
+In a single seeded exercise at 60 Hz the ship alone fell on wave 3 after 56 s. Filling all 12 sockets, taking the first offered module each time and buying ship upgrades reached wave 10 in a 205 s run. Enabling all species at rank two, maximum density and repeated lures led to defeat on wave 9 after 82 s. These observations guide playtests and do not establish balance.
 
 ## Historical baseline
 

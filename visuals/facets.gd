@@ -8,12 +8,10 @@ func _init() -> void:
     surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 
-func finish() -> ArrayMesh:
-    var material := StandardMaterial3D.new()
-    material.cull_mode = BaseMaterial3D.CULL_DISABLED
-    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    material.vertex_color_use_as_albedo = true
-    material.vertex_color_is_srgb = true
+func finish(terrain: bool = false) -> ArrayMesh:
+    var material := ShaderMaterial.new()
+    material.shader = preload("res://visuals/regolith.gdshader")
+    material.set_shader_parameter("terrain", terrain)
     surface.set_material(material)
     return surface.commit()
 

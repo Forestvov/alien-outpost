@@ -6,12 +6,22 @@ const Defenses := preload("res://run/defenses.gd")
 const UI := preload("res://ui/palette.gd")
 const Build := preload("res://ui/build_menu.gd")
 const ResearchTree := preload("res://ui/research_tree.gd")
+signal lab_requested
+signal modules_requested
+signal lure_requested
 signal research_requested
 signal pad_requested(index: int)
 signal pulse_requested
 signal upgrade_requested(upgrade: RunState.Upgrade)
 signal restart_requested
 
+const Laboratory := preload("res://ui/laboratory.gd")
+const ModulePick := preload("res://ui/module_pick.gd")
+var lab := Laboratory.new()
+var pick := ModulePick.new()
+var lure: Button
+var modules: Button
+var lab_button: Button
 var pads: Array[Button] = []
 var results: Panel
 var summary: Label
@@ -28,6 +38,11 @@ var boss_title: Label
 
 func _ready() -> void:
     _create_controls()
+    lab_button = UI.button($Layout, Rect2(20, 67, 174, 36), "Лаборатория [B]", UI.MINT, func() -> void: lab_requested.emit())
+    modules = UI.button($Layout, Rect2(20, 111, 174, 36), "Модули [M]", UI.GOLD, func() -> void: modules_requested.emit())
+    lure = UI.button($Layout, Rect2(1084, 67, 176, 36), "Приманка [R]", Color("ff99aa"), func() -> void: lure_requested.emit())
+    add_child(lab)
+    add_child(pick)
     damage_button.pressed.connect(upgrade_requested.emit.bind(RunState.Upgrade.DAMAGE))
     range_button.pressed.connect(upgrade_requested.emit.bind(RunState.Upgrade.RANGE))
     restart_button.pressed.connect(restart_requested.emit)
@@ -44,6 +59,8 @@ func display_run(state: RunState) -> void:
     range_button.disabled = state.game_over
     restart_button.visible = state.game_over
     results.visible = state.game_over
+    modules.visible = not state.game_over
+    lure.visible = not state.game_over
     %Pulse.visible = not state.game_over and "pulse" in state.programs
     for pad in pads:
         pad.visible = not state.game_over
@@ -98,7 +115,7 @@ func _choose_pad(index: int) -> void:
 func update_pads(sites: Defenses) -> void:
     for i in pads.size():
         var tower := sites.slots[i]
-        pads[i].text = "↑ %d" % tower.level if tower else "+ %d" % (i + 1)
+        pads[i].text = ("III" if tower.level == 3 else "↑ %d" % tower.level) if tower else "+ %d" % (i + 1)
         pads[i].tooltip_text = tower.spec.title if tower else "Установить оборону"
         UI.paint(pads[i], tower.spec.tint if tower else UI.MINT, false)
 
@@ -119,3 +136,13 @@ func display_boss(title: String, health: int, maximum: int) -> void:
         boss_bar.max_value = maximum
         boss_bar.value = health
         boss_title.text = "%s   %d / %d" % [title, health, maximum]
+
+
+func update_modules(count: int) -> void:
+    modules.text = "Модули  [M]   +%d" % count if count else "Модули  [M]"
+    UI.paint(modules, UI.GOLD, count > 0)
+
+
+func update_lure(seconds: int) -> void:
+    lure.disabled = seconds > 0
+    lure.text = "Приманка   %d с" % seconds if seconds > 0 else "Приманка  [R]"

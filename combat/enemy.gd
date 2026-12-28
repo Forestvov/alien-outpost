@@ -4,6 +4,8 @@ const Reactor := preload("res://world/reactor.gd")
 const Spec := preload("res://data/enemies/spec.gd")
 signal died
 signal struck(point: Vector2)
+signal hit(point: Vector2, lost: int, blocked: int, lethal: bool)
+signal heal_nearby(point: Vector2)
 
 const ATTACK_DISTANCE := 52.0
 const ATTACK_INTERVAL := 0.9
@@ -17,6 +19,14 @@ var armor := 0
 var slow := 0.0
 var age := 0.0
 var size_factor := 1.0
+var rank := 0
+var extra_salvage := 0
+var hatchling := false
+var skill_timer := 3.0
+var burn := 0.0
+var burn_timer := 0.5
+var burn_power := 1
+var flash := 0.0
 
 
 func setup(wave: int, spawn: Vector2, definition: Spec) -> void:
@@ -29,23 +39,58 @@ func setup(wave: int, spawn: Vector2, definition: Spec) -> void:
     armor = spec.armor
     speed = (24.0 + minf(wave * 1.4, 24.0)) * spec.pace
     damage = spec.contact + int(wave / 4)
-    size_factor = [1.0, 0.82, 1.24, 2.0][spec.kind]
+    size_factor = [1.0, 0.82, 1.24, 2.0, 1.12, 1.28, 1.0, 0.93][spec.kind]
+
+
+func mutate(level: int, bonus: int) -> void:
+    rank = level
+    extra_salvage = bonus
+    size_factor *= 1.0 + 0.2 * rank
+    max_hp = ceili(max_hp * (1.0 + 0.5 * rank))
+    hp = max_hp
+
+
+func direct_damage(amount: int, skills: Array[String]) -> int:
+    if slow > 0.0:
+        amount += int("venom" in skills) + 2 * int("frostbite" in skills)
+    if "hunter" in skills and (rank > 0 or spec.kind == Spec.Kind.BOSS):
+        amount *= 2
+    return amount
 
 
 func advance(delta: float, reactor: Reactor) -> void:
     age += delta
+    flash = maxf(0, flash - delta)
+    if burn > 0.0:
+        burn -= delta
+        burn_timer -= delta
+        if burn_timer <= 0:
+            burn_timer += 0.5
+            take_damage(burn_power)
+            if hp == 0:
+                return
+    skill_timer -= delta
+    if skill_timer <= 0.0:
+        skill_timer = 3
+        if spec.kind == Spec.Kind.MEDIC:
+            heal_nearby.emit(position)
+        elif spec.kind == Spec.Kind.BLINK and slow <= 0.0:
+            position += position.direction_to(reactor.position) * clampf(position.distance_to(reactor.position) - 46.0, 0, 54)
+
     slow = maxf(0.0, slow - delta)
     var pace := speed * (0.4 if slow > 0.0 else 1.0)
     if spec.rush and fmod(age, 3.2) > 2.6:
         pace *= 2.4
     var distance := position.distance_to(reactor.position)
     # Stop on the hull perimeter so attackers stay visible around the wreck.
-    if distance > 46.0:
-        position = position.move_toward(reactor.position, minf(pace * delta, distance - 46.0))
+    var ranged := spec.kind == Spec.Kind.SPITTER
+    var stop := 150.0 if ranged else 46.0
+    if distance > stop:
+        position = position.move_toward(reactor.position, minf(pace * delta, distance - stop))
     attack_timer -= delta
-    if attack_timer <= 0.0 and position.distance_to(reactor.position) < ATTACK_DISTANCE:
+    if attack_timer <= 0.0 and position.distance_to(reactor.position) < (155.0 if ranged else ATTACK_DISTANCE):
         reactor.take_damage(damage)
-        attack_timer = ATTACK_INTERVAL
+        attack_timer = 1.6 if ranged else ATTACK_INTERVAL
         struck.emit(position)
         if reactor.reflect:
             take_damage(3)
@@ -56,7 +101,10 @@ func take_damage(amount: int) -> void:
         return
     var absorbed := mini(armor, amount)
     armor -= absorbed
-    hp = maxi(0, hp - (amount - absorbed))
+    var lost := mini(hp, amount - absorbed)
+    hp -= lost
+    flash = 0.12
+    hit.emit(position - Vector2(0, 48 * size_factor), lost, absorbed, hp == 0)
     if hp == 0:
         died.emit()
     else:

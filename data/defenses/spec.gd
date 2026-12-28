@@ -1,6 +1,6 @@
 extends Resource
 
-enum Kind { GUN, MORTAR, CRYO }
+enum Kind { GUN, MORTAR, CRYO, ARC, RAIL, FIRE, DISC, SNIPER }
 @export var kind: Kind
 @export var title: String
 @export var description: String

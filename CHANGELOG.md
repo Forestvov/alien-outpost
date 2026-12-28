@@ -1,6 +1,22 @@
 # Changelog
 
-## Unreleased — crash-site prototype
+## Unreleased — arsenal and xenobiology
+
+### Added
+
+- Added an outer ring of six sockets for 12 total and five new defenses for eight total. Level two unlocks free switching between standard, rapid and long-range fire.
+- Added 12 temporary modules. Pick one of up to three after four kills and after each wave.
+- Added an illustrated laboratory, lifetime samples, four optional species, three mutation ranks, swarm density controls and a lure.
+- Added hit markers and floating numbers for actual damage to armor and health, including lethal hits.
+- Added isolated weapon, progression, visual feedback and profile compatibility checks in `tests/arsenal.gd`.
+
+### Changed
+
+- Shortened early spawn intervals. Extra species, mutations and denser waves are opt-in. Larger enemies pay more salvage.
+- Added terrain grain, cracks, metal wear, directional shadows, new silhouettes and hit reactions.
+- Extended version 1 profiles with optional laboratory settings. Normal window close keeps collected samples without awarding defeat points.
+
+## Crash-site prototype
 
 ### Added
 

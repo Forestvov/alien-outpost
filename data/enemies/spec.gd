@@ -1,6 +1,6 @@
 extends Resource
 
-enum Kind { CRAWLER, RUNNER, SHELL, BOSS }
+enum Kind { CRAWLER, RUNNER, SHELL, BOSS, MEDIC, BROOD, SPITTER, BLINK }
 @export var kind: Kind
 @export var title: String
 @export var health := 2

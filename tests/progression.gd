@@ -57,7 +57,7 @@ func _construction() -> void:
         game._build(0, -1)
     _check(d.slots[0].level == 3 and game.state.credits == 50, "Upgrade price and cap")
     game._restart()
-    _check(d.slots.count(null) == 6 and d.free_build, "Clear towers on restart")
+    _check(d.slots.count(null) == 12 and d.free_build, "Clear towers on restart")
 
 
 func _target(offset: float) -> Enemy:

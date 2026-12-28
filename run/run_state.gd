@@ -37,7 +37,7 @@ func reset(skills: Array[String] = [], reserve: int = 0) -> void:
     changed.emit()
 
 
-func record_kill(boss: bool = false) -> void:
+func record_kill(boss: bool = false, extra: int = 0) -> void:
     total_kills += 1
     if "bounty" in programs and total_kills % 5 == 0:
         credits += 5
@@ -47,7 +47,7 @@ func record_kill(boss: bool = false) -> void:
         credits += 25
         if "symbiosis" in programs:
             bonus += 2
-    credits += KILL_REWARD
+    credits += KILL_REWARD + extra
     kills += 1
     changed.emit()
 

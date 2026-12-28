@@ -9,7 +9,13 @@ const Defenses := preload("res://run/defenses.gd")
 const ENEMY_SCENE := preload("res://combat/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://combat/projectile.tscn")
 
-signal enemy_killed(boss: bool)
+const Feedback := preload("res://combat/feedback.gd")
+const Special := preload("res://combat/special_fire.gd")
+const Fauna := preload("res://progression/fauna.gd")
+signal enemy_killed(boss: bool, bonus: int, sample: bool)
+
+var fauna := Fauna.new()
+@onready var feedback: Feedback = $Feedback
 
 var defenses := Defenses.new()
 var skills: Array[String] = []
@@ -38,10 +44,12 @@ func reset(attack_range: float, programs: Array[String] = []) -> void:
     enemies.clear()
     for enemy in enemy_layer.get_children():
         enemy.free()
+    feedback.clear()
     effects.clear()
     colors.clear()
     defenses.reset()
-    skills = programs
+    skills = programs.duplicate()
+    turret.sync_modules(skills)
     boss = null
     preview = -1
     reactor.reset(skills)
@@ -58,12 +66,34 @@ func begin_wave(wave: int) -> void:
     reactor.barrier = "shield" in skills
     if "patch" in skills:
         reactor.repair(8)
+    if "repair" in skills:
+        reactor.repair(5)
     defenses.automate(wave, skills, self, launch)
+    sync_weapons()
+
+
+func sync_weapons() -> void:
+    turret.sync_modules(skills)
+    for tower in defenses.slots:
+        if tower:
+            tower.sync_modules(skills)
+
+
+func add_module(id: String) -> void:
+    skills.append(id)
+    if id == "repair":
+        reactor.repair(35)
+    sync_weapons()
 
 
 func spawn_enemy(wave: int, spec: Director.Spec = Director.CRAWLER) -> Enemy:
     var enemy := ENEMY_SCENE.instantiate() as Enemy
     enemy.setup(wave, _spawn_position(), spec)
+    var index := Fauna.SPECIES.find(spec)
+    if index >= 0:
+        enemy.mutate(maxi(0, fauna.ranks[index]), fauna.bonus(index))
+    enemy.hit.connect(feedback.show_hit)
+    enemy.heal_nearby.connect(_heal_nearby)
     enemy.died.connect(_on_enemy_died.bind(enemy))
     enemy.struck.connect(_on_strike)
     enemy.tree_exiting.connect(_unregister_enemy.bind(enemy))
@@ -76,6 +106,16 @@ func spawn_enemy(wave: int, spec: Director.Spec = Director.CRAWLER) -> Enemy:
 
 func _on_strike(point: Vector2) -> void:
     _effect(point, 26, -1)
+    if point.distance_to(reactor.position) > 90:
+        feedback.beam(point, reactor.position, Color("bdff36"))
+
+
+func _heal_nearby(point: Vector2) -> void:
+    for ally in enemies:
+        if ally.hp < ally.max_hp and ally.position.distance_squared_to(point) < 150 * 150:
+            ally.hp = mini(ally.hp + 2, ally.max_hp)
+            ally.queue_redraw()
+            feedback.beam(point, ally.position, Color("53ffa7"))
 
 
 func _unregister_enemy(enemy: Enemy) -> void:
@@ -91,19 +131,35 @@ func _on_enemy_died(enemy: Enemy) -> void:
     _effect(enemy.position, 38.0 * enemy.size_factor, 1)
     if "spores" in skills:
         _area(enemy.position, 100, 0, 2.0)
-    enemy_killed.emit(is_boss)
+    if enemy.spec.kind == Director.Spec.Kind.BROOD:
+        for side in [-1, 1]:
+            var child := spawn_enemy(1)
+            child.position = enemy.position + Vector2(18 * side, 0)
+            child.hatchling = true
+            child.size_factor = 0.6
+            child.rank = 0
+            child.max_hp = 1
+            child.hp = 1
+            child.speed = 55
+            child.extra_salvage = -3
+    enemy_killed.emit(is_boss, enemy.extra_salvage, not enemy.hatchling)
 
 
 func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
-    var shot := PROJECTILE_SCENE.instantiate() as Projectile
-    shot.position = origin
-    shot.target = target
-    shot.source = source
+    if not is_instance_valid(target) or target.hp == 0:
+        return
     var gun := source if source else turret
     # Match the orthographic muzzle in screen space without changing flight time.
     var barrel := Vector2(gun.aim.x, gun.aim.y * 2.0).normalized()
     var mount_height := 35.0 if source else 69.0
     var muzzle := gun.position + Vector2(barrel.x * 36, barrel.y * 18 - mount_height * 0.866)
+    if source and source.spec.kind in [Turret.Spec.Kind.ARC, Turret.Spec.Kind.RAIL, Turret.Spec.Kind.FIRE, Turret.Spec.Kind.DISC]:
+        Special.fire(source, muzzle, target, enemies, skills, feedback)
+        return
+    var shot := PROJECTILE_SCENE.instantiate() as Projectile
+    shot.position = origin
+    shot.target = target
+    shot.source = source
     shot.visual_offset = muzzle - origin + Vector2(0, 16)
     if source and source.spec:
         shot.tint = source.spec.tint
@@ -130,8 +186,12 @@ func _impact(shot: Projectile) -> void:
     var tower := shot.source
     if tower and tower.spec and tower.spec.splash > 0.0:
         var spec := tower.spec
-        _area(shot.position, spec.splash, spec.power + tower.level - 1, spec.chill, shot.target)
-        _effect(shot.position, spec.splash, 2 if spec.chill > 0 else -1)
+        var radius := spec.splash * (1.5 if "fuse" in skills else 1.0)
+        _area(shot.position, radius, spec.power + tower.level - 1, spec.chill, shot.target)
+        _effect(shot.position, radius, 2 if spec.chill > 0 else -1)
+    elif tower and "shrapnel" in skills:
+        _area(shot.position, 70, 2, 0, shot.target)
+        _effect(shot.position, 70, -1)
     elif not tower and "blast" in skills:
         _area(shot.position, 65, 1, 0.0, shot.target)
         _effect(shot.position, 65, -1)
@@ -140,6 +200,7 @@ func _impact(shot: Projectile) -> void:
 
 
 func advance(delta: float, damage: int) -> void:
+    feedback.advance(delta)
     for i in range(effects.size() - 1, -1, -1):
         effects[i].w += delta * 4.0
         if effects[i].w >= 1.0:

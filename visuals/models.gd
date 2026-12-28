@@ -36,6 +36,12 @@ static func wreck() -> ArrayMesh:
     g.box(Vector3(6, 33, 32), Vector3(30, 8, 3), DARK)
     for i in 3:
         g.box(Vector3(-2 + i * 8, 33, 34), Vector3(5, 4, 2), GLASS)
+    for i in 6:
+        g.box(Vector3(-46 + i * 7, 51, -14), Vector3(4, 1.2, 13), METAL)
+    for side in [-1, 1]:
+        g.box(Vector3(-17, 41, side * 50), Vector3(65, 1, 2), DARK)
+        for j in 4:
+            g.box(Vector3(-53 + j * 7, 42, side * 43), Vector3(3, 1, 9), DARK, 0.4)
     g.box(Vector3(-63, 53, -7), Vector3(3, 52, 3), DARK)
     g.orb(Vector3(-63, 80, -7), Vector3.ONE * 5, Color("ff407a"))
     g.drum(Vector3(-6, 50, 0), 23, 19, 10, METAL)
@@ -47,7 +53,7 @@ static func wreck() -> ArrayMesh:
 
 static func alien(kind: int) -> ArrayMesh:
     var g := Geometry.new()
-    var skin: Color = [Color("b1fd43"), Color("ff5da8"), Color("ffaa37"), Color("f45372")][kind]
+    var skin: Color = [Color("b1fd43"), Color("ff5da8"), Color("ffaa37"), Color("f45372"), Color("40f4ad"), Color("b678fa"), Color("f4dd35"), Color("44aef6")][kind]
     var body := Vector3(18, 16, 15) if kind != 1 else Vector3(12, 16, 10)
     g.orb(Vector3(0, 18, 0), body, skin)
     for side in [-1, 1]:
@@ -67,6 +73,21 @@ static func alien(kind: int) -> ArrayMesh:
         g.orb(eye + Vector3(0, 3, 5), Vector3.ONE * 10.5, Color("fffad8"))
         g.orb(eye + Vector3(1, 7, 13), Vector3.ONE * 5.2, DARK, 8)
         g.orb(eye + Vector3(-1, 10, 16), Vector3.ONE * 2.2, WHITE, 6)
+    if kind == 4:
+        g.box(Vector3(0, 44, -3), Vector3(34, 9, 17), WHITE)
+        g.box(Vector3(0, 50, 0), Vector3(13, 3, 5), Color("ff394e"))
+        g.box(Vector3(0, 50, 0), Vector3(5, 3, 13), Color("ff394e"))
+    elif kind == 5:
+        for i in 6:
+            var angle := i * TAU / 6
+            g.orb(Vector3(21*cos(angle), 13, 17*sin(angle)), Vector3(9, 12, 9), Color("ea7bee"), 7)
+    elif kind == 6:
+        g.orb(Vector3(0, 17, 24), Vector3(10, 9, 14), skin)
+        g.orb(Vector3(0, 19, 34), Vector3(8, 7, 6), DARK)
+        g.orb(Vector3(1, 19, 37), Vector3(5, 5, 6), Color("bcff5b"))
+    elif kind == 7:
+        for side in [-1, 1]:
+            g.band(Vector3(14*side, 8, 1), Vector2(6, 11), Vector2.ZERO, 34, GLASS, 6, true, Vector2(18*side, -8))
     if kind == 3:
         g.box(Vector3(0, 45, 0), Vector3(45, 6, 27), DARK)
         g.box(Vector3(0, 54, 0), Vector3(30, 18, 22), DARK)
@@ -76,7 +97,7 @@ static func alien(kind: int) -> ArrayMesh:
 
 static func gun(kind: int, level: int) -> ArrayMesh:
     var g := Geometry.new()
-    var tint: Color = [GLASS, Color("6cfeb4"), ORANGE, Color("79baff")][kind + 1]
+    var tint: Color = [GLASS, Color("6cfeb4"), ORANGE, Color("79baff"), Color("c584ff"), GLASS, Color("ff5638"), Color("caff48"), Color("ff89b4")][kind + 1]
     if kind >= 0:
         g.drum(Vector3.ZERO, 21, 16, 20, METAL, 8)
         for i in level:
@@ -84,6 +105,22 @@ static func gun(kind: int, level: int) -> ArrayMesh:
     var h := 26 if kind >= 0 else 6
     g.box(Vector3(0, h, 0), Vector3(24, 16, 26), DARK)
     g.box(Vector3(-4, h + 8, 0), Vector3(20, 4, 22), tint)
+    if kind == 3:
+        for i in 4:
+            g.drum(Vector3.UP * (36 + 5 * i), 14-i, 14-i, 2, tint, 10)
+        g.orb(Vector3.UP * 58, Vector3.ONE * 7, WHITE)
+    if kind == 4 or kind == 7:
+        for side in [-1, 1]:
+            g.box(Vector3(23, h + 3, side * 8), Vector3(47, 5, 4), tint)
+        g.box(Vector3(-2, h + 15, 0), Vector3(24, 7, 8), METAL)
+        g.box(Vector3(11, h + 15, 0), Vector3(2, 5, 6), tint)
+    if kind == 5:
+        for side in [-1, 1]:
+            g.drum(Vector3(-12, h - 9, side * 14), 7, 7, 24, ORANGE, 9)
+            g.drum(Vector3(-12, h + 3, side * 14), 8, 8, 4, DARK, 9)
+    if kind == 6:
+        g.drum(Vector3(19, h + 4, 0), 21, 21, 4, tint, 12)
+        g.drum(Vector3(19, h + 9, 0), 11, 8, 4, DARK, 10)
     for i in (2 if kind == 0 else 1):
         var side := i * 14 - 7 if kind == 0 else 0
         var width := 15 if kind == 1 else 7

@@ -55,13 +55,29 @@ func build(pads: Array) -> ArrayMesh:
         geo.box(p, Vector3(3.0, 0.8, 17), Color("84638b") if i % 4 else Color("ffc479"), -a)
     for pad: Vector2 in pads:
         var point := Vector3(pad.x - 640, 0, (pad.y - 360) * 2)
+        geo.disk(point + Vector3.UP * 0.5, Vector2(59, 49), Color("241e32"), 12)
+        for i in 8:
+            var angle := i * TAU / 8.0
+            geo.box(point + Vector3(44*cos(angle), 1.7, 44*sin(angle)), Vector3(8, 2, 9), Color("d09b64"), -angle)
         geo.drum(point, 43, 39, 5, Color("151629"), 8)
         geo.drum(point + Vector3.UP * 5, 37, 32, 4, Color("575886"), 8)
         geo.disk(point + Vector3.UP * 9.5, Vector2.ONE * 27, Color("272640"), 8)
         for j in 4:
             var a := j * PI * 0.5
             geo.box(point + Vector3(32 * cos(a), 10, 32 * sin(a)), Vector3(4, 2, 12), Color("66fbee"), -a)
-    return geo.finish()
+    for i in 25:
+        var a := rng.randf_range(0, TAU)
+        var v := Vector3(cos(a), 0, sin(a))
+        var p := v * rng.randf_range(270, 640)
+        for j in 9:
+            var turn := a + rng.randf_range(-0.88, 0.88)
+            var length := rng.randf_range(8, 32)
+            var step := Vector3(cos(turn), 0, sin(turn)) * length
+            geo.box(p + step / 2.0, Vector3(length + 2, 0.4, 2.8), Color("171126"), -turn)
+            if i % 4 == 0:
+                geo.box(p + step / 2.0 + Vector3.UP, Vector3(length, 0.25, 1.2), Color("f2579a"), -turn)
+            p += step
+    return geo.finish(true)
 
 
 func _crater(p: Vector3, r: float) -> void:

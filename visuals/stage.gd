@@ -30,7 +30,17 @@ func _ready() -> void:
     var ship := _instance(self, Models.wreck())
     ship.position = ground(arena.reactor.position)
     ship.rotation.y = -0.67
-    for i in 4:
+    var sun := DirectionalLight3D.new()
+    add_child(sun)
+    sun.look_at(Vector3(0.74, -1.0, -0.5))
+    sun.light_color = Color("ffe6cc")
+    sun.light_energy = 0.87
+    sun.shadow_enabled = true
+    sun.directional_shadow_max_distance = 2800.0
+    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+    sun.shadow_bias = 0.03
+    sun.shadow_normal_bias = 0.6
+    for i in 8:
         bodies.append(Models.alien(i))
     var shape := Geo.new()
     shape.disk(Vector3.ZERO, Vector2(20, 16), Color("17132e"))
@@ -68,9 +78,10 @@ func _process(_delta: float) -> void:
         var strike := clampf((enemy.attack_timer - 0.68) / 0.22, 0.0, 1.0)
         var lunge := p.direction_to(ground(arena.reactor.position)) * strike * 15.0
         model.position = p + lunge + Vector3.UP * (2.0 + 2.0 * step)
-        model.rotation.z = step * 0.11
+        model.rotation.z = step * 0.11 + enemy.flash * 1.45
         model.rotation.y = clampf((640 - enemy.position.x) * 0.0016, -0.6, 0.6)
         enemy.get_node("Shadow").position = p + Vector3.UP * 1.0
+        model.position.y += 52.0 * enemy.flash
         if enemy.slow > 0.0:
             model.scale = Vector3.ONE * enemy.size_factor * 0.92
         else:

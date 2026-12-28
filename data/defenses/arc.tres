@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/defenses/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 3
+title = "Катушка"
+description = "Дуга между тремя врагами"
+price = 42
+distance = 190
+interval = 1.05
+power = 2
+tint = Color(0.8, 0.51, 1, 1)

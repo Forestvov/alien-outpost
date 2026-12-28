@@ -46,6 +46,8 @@ const DETAILS := [
 ]
 const COSTS := [1, 2, 2, 4]
 const VERSION := 1
+const Fauna := preload("res://progression/fauna.gd")
+var fauna := Fauna.new()
 
 var path := "user://research_v1.cfg"
 var points := 0
@@ -69,6 +71,7 @@ func load_profile() -> void:
     if not (saved is Array and modes is Array and funds is int and reserve is int):
         writable = false
         return
+    fauna.read(file)
     points = maxi(0, funds)
     carry = clampi(reserve, 0, 40)
     for id in IDS:
@@ -85,6 +88,7 @@ func save_profile() -> bool:
     if not writable:
         return false
     var file := ConfigFile.new()
+    fauna.write(file)
     file.set_value("profile", "version", VERSION)
     file.set_value("profile", "points", points)
     file.set_value("profile", "carry", carry)

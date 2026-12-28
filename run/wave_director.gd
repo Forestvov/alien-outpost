@@ -22,4 +22,4 @@ func next_enemy(wave: int) -> Spec:
 
 
 func interval(wave: int) -> float:
-    return maxf(0.28, 1.595 * pow(0.82, wave - 1))
+    return maxf(0.28, 1.28 * pow(0.82, wave - 1))

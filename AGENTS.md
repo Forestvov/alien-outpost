@@ -11,7 +11,8 @@ Alien Outpost is the working title of a single-player tower defense, roguelite a
 - `combat/` contains typed enemy, turret and projectile scenes. `Arena.advance()` moves enemies, attempts fire and advances projectiles in that order. Keep a single simulation clock. An enemy death awards one kill, while removal without death awards none. Projectiles hold direct target references and sample damage at impact.
 - `run/run_state.gd` owns the current wave, kills, credits, upgrades and defeat state. Use its `price()` and `purchase()` methods. Resolve defeat and wave advancement after processing all shots for the frame.
 - `ui/hud.tscn` displays event-driven stats and emits purchase and restart requests. Connect signals once in `_ready()`. Restart reuses the scenes and clears runtime data.
-- Enemy and defense stats are typed resources in `data/`. `run/wave_director.gd` selects wave members. `run/defenses.gd` owns the six build sockets and upgrade rules.
+- Enemy and defense stats are typed resources in `data/`. `run/wave_director.gd` selects core wave members. `run/defenses.gd` owns 12 sockets and upgrade rules. Keep instant attacks in `combat/special_fire.gd` and short-lived visual markers in `combat/feedback.gd`.
+- `run/modules.gd` owns temporary choices. Keep research programs separate from the arena's combined skill list. `progression/fauna.gd` owns lifetime samples and mutations. Apply mutations on spawn. Preserve the numeric species IDs used by the profile.
 - `visuals/stage.gd` maps arena coordinates to procedural meshes under an orthographic camera. The 3D layer is skipped in headless mode. Combat still uses pixel distances. Preserve this mapping when editing visuals.
 - `progression/research.gd` stores the local profile. Keep persistent IDs stable. Never use the player's profile for automated tests. Set the profile path before adding a game instance to the tree, or use the disposable launch flag below.
 
@@ -41,6 +42,7 @@ Run from the project root with `GODOT` set to the Godot executable. On this Mac 
 "$GODOT" --version
 "$GODOT" --headless --path . --script res://tests/gameplay.gd
 "$GODOT" --headless --path . --script res://tests/progression.gd
+"$GODOT" --headless --path . --script res://tests/arsenal.gd
 "$GODOT" --headless --path . --fixed-fps 60 --quit-after 600 -- --no-profile
 ```
 
