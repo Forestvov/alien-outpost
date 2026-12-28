@@ -1,0 +1,7 @@
+# Godot 4 editor state and imported assets
+/.godot/
+/export_credentials.cfg
+
+# Local builds and macOS metadata
+/build/
+.DS_Store
