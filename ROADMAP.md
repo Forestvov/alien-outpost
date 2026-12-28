@@ -1,6 +1,6 @@
 # Alien Outpost roadmap
 
-**Status** — Approved and in progress. Steps 1–3 are complete. Step 4 covers enemies, turrets and projectiles. The week ranges, content counts and performance scenarios below are planning estimates.
+**Status** — Steps 1–4 are complete. Step 5 covers data-driven variants, waves and upgrades. Art direction and setting decisions are deferred. The week ranges, content counts and performance scenarios below are planning estimates.
 
 **Vertical slice goal** — Within 4–6 weeks, a first-time player should be able to read an attack, choose a defense, see how that choice affects survival and want to try a different build. Focus on one polished arena and a short, complete run.
 
@@ -63,7 +63,7 @@ Use the main scene to connect the HUD, run state and arena. The wave director re
 
 The local `v0.2` tag preserves the original gameplay. The same 49 assertions produced six failures before step 2 and zero afterwards on Godot 4.8 stable.
 
-Step 3 moved the HUD away from the left spawn path. The expanded suite passed 81 checks. A separate comparison with commit `7305f09` matched run stats, timers and enemy and shot array hashes across 35,195 simulation steps in three seeded scenarios, including upgrades and low frame rates. Windowed checks covered the 1280 × 720 layout and simulated clicks at 960 × 540. During a 120-frame sample, Godot invoked the arena and reactor draw callbacks once each. High-load frame time measurements are still pending.
+Step 3 moved the HUD away from the left spawn path. The expanded suite passed 81 checks. A separate comparison with commit `7305f09` matched run stats, timers and enemy and shot array hashes across 35,195 simulation steps in three seeded scenarios, including upgrades and low frame rates. Windowed checks covered the 1280 × 720 layout and simulated clicks at 960 × 540. During a 120-frame sample, Godot invoked the arena and reactor draw callbacks once each.
 
 | Step | Work | Acceptance check |
 | --- | --- | --- |
@@ -77,6 +77,23 @@ Step 3 moved the HUD away from the left spawn path. The expanded suite passed 81
 For the first art pass, use the existing 72 × 36 tile footprint, consistent lighting, ground-level sprite anchors and depth sorting by the foot point. Check enemies passing in front of and behind the reactor. Keep the reactor core, weapon direction and hit feedback legible at 1280 × 720. Review the sample before generating a full asset set.
 
 **0.3 exit criteria** — All six checks pass in Godot 4.8. The baseline run remains playable, alternate definitions work in a test encounter, and performance measurements and remaining issues are recorded. Free placement, persistent progression and Steam integration are outside this milestone.
+
+### Step 4 measurements
+
+All 93 gameplay checks passed on Godot 4.8 stable. A separate comparison with `f884cb1` matched run stats, timers and combat state hashes for 34,695 steps at 60 and 15 Hz. The comparison seeded each spawn independently because removing random IDs changed how many random numbers each spawn consumes.
+
+The [load test](README.md#measure-combat-load) ran sequentially on an M3 Pro using the compatibility renderer at 1280 × 720. The baseline used the same scenario with its original dictionary interface. Each pair below gives the baseline followed by step 4. The normal scenario peaked at one shot and the burst scenario at 25. Node counts returned to their starting levels after restart, 22 before and 25 after adding the turret and two actor layers.
+
+| Enemies | Extra shots per burst | Mean simulation step, µs | Mean windowed frame, ms | Windowed p95, ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 50 | 0 | 17.9 → 18.3 | 7.06 → 3.43 | 8.32 → 4.93 |
+| 100 | 0 | 34.6 → 36.0 | 10.95 → 3.59 | 13.99 → 4.65 |
+| 200 | 0 | 68.4 → 70.8 | 6.95 → 6.27 | 7.19 → 7.66 |
+| 50 | 24 | 36.9 → 26.4 | 6.96 → 3.14 | 7.91 → 4.44 |
+| 100 | 24 | 68.7 → 43.6 | 8.73 → 3.86 | 13.80 → 5.99 |
+| 200 | 24 | 132.0 → 78.2 | 8.47 → 6.71 | 20.88 → 7.87 |
+
+Simulation time fell under bursts and rose slightly with one turret. Windowed measurements varied across runs. For example, an earlier 200-enemy normal trial measured 16.80 → 6.75 ms. A separate cleanup check paired 4,000 lethal shots against 2,000 enemies across ten restarts. Each enemy awarded one kill and each reset returned to 25 nodes with zero orphan nodes. Treat these short samples as local observations. Recheck sustained play and target PC builds before setting frame budgets.
 
 ## Regression checklist
 

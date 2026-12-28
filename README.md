@@ -21,4 +21,17 @@ export GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
 
 The seeded suite exercises the main scene and exits with a nonzero status on failed checks. Check the output for the final summary and any engine errors. Use a window for visual checks.
 
+## Measure combat load
+
+Run these commands separately with the same Godot binary and display settings.
+
+```sh
+"$GODOT" --headless --fixed-fps 60 --path . --script res://tests/combat_load.gd
+"$GODOT" --windowed --disable-vsync --path . --script res://tests/combat_load.gd
+```
+
+Each scenario holds 50, 100 or 200 moving enemies at high HP. The turret fires normally. A second pass injects 24 additional shots every 30 steps. Each trial warms up for 30 steps and measures the next 180 at a simulated 60 Hz. The headless run repeats each trial five times. The windowed run measures one trial per scenario.
+
+Use the headless `tick_mean` and `tick_p95` to compare simulation work, including injected shots. Windowed `frame_mean` and `frame_p95` measure elapsed time between frames, including engine and display overhead. All timings are in microseconds. Check peak projectile counts and the node count after each restart. The script fails if the enemy count, reactor HP or post-reset node count drifts.
+
 See the [contributor guide](AGENTS.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md).

@@ -7,12 +7,15 @@
 - Tagged the playable baseline as `v0.2` in local Git. Excluded Godot caches, local builds and export credentials.
 - Added a seeded headless gameplay suite covering the run loop, targeting, upgrades, low frame rates, defeat and restart.
 - Added checks for repeated restarts, health display, signal connections and upgrade costs across multiple purchases.
+- Added combat checks for attack timing, target removal, weapon range and cleanup. Added a reproducible load test for 50, 100 and 200 active enemies.
 
 ### Changed
 
 - Extracted the arena, reactor and HUD into separate scenes. Static terrain and reactor drawing commands are now cached independently of combat.
 - Moved wave counters, credits, upgrades, pricing and defeat state into a per-run `RunState`. Kept combat timing, rewards and price progression unchanged.
 - Moved run stats and a reactor health meter to the top bar. Status messages, upgrades and restart now appear along the bottom, leaving the left enemy path visible. The HUD refreshes on gameplay events.
+- Extracted enemies, the turret and projectiles into typed scenes. The arena runs their updates in order and reuses drawing commands as actors move.
+- Removed random enemy IDs and per-shot array searches. Projectiles reference their targets directly. Removing the ID draw changes the spawn sequence for an old random seed. Spawn rules and combat balance are unchanged.
 
 ### Fixed
 

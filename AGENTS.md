@@ -6,8 +6,9 @@ Alien Outpost is the working title of a commercial isometric tower defense and s
 
 - The playable baseline is tagged `v0.2`. The 0.3 migration is underway. See [CHANGELOG.md](CHANGELOG.md) for completed work and [ROADMAP.md](ROADMAP.md) for the remaining steps.
 - Use Godot 4.8 Standard and typed GDScript. The current development machine is a MacBook Pro with M3 Pro and 18 GB RAM. The project uses the compatibility renderer, a 1280 × 720 viewport and `canvas_items` stretching.
-- Open `project.godot` and run the project with F5. The entry point is `res://main.tscn`. `scripts/main.gd` connects the scenes, coordinates restart and still handles enemies, targeting and projectiles.
-- `world/arena.tscn` owns static ground, spawn coordinates and the reactor instance. `world/reactor.gd` owns HP and emits damage events. Keep the arena at the main scene origin while combat uses the reactor's local position.
+- Open `project.godot` and run the project with F5. The entry point is `res://main.tscn`. `scripts/main.gd` connects the scenes, schedules spawns and coordinates restart and end-of-frame decisions.
+- `world/arena.tscn` owns the ground, spawn positions, reactor, turret and active combat nodes. Keep the enemy and projectile layers at the arena origin. All positions use arena-local coordinates. `world/reactor.gd` owns reactor HP and damage events.
+- `combat/` contains typed enemy, turret and projectile scenes. `Arena.advance()` moves enemies, attempts fire and advances projectiles in that order. Keep a single simulation clock. An enemy death awards one kill, while removal without death awards none. Projectiles hold direct target references and sample damage at impact.
 - `run/run_state.gd` owns the current wave, kills, credits, upgrades and defeat state. Use its `price()` and `purchase()` methods. Resolve defeat and wave advancement after processing all shots for the frame.
 - `ui/hud.tscn` displays event-driven stats and emits purchase and restart requests. Connect signals once in `_ready()`. Restart reuses the scenes and clears runtime data.
 - The arena looks isometric. Movement, range checks and hits currently use 2D pixel coordinates. Changing the distance model changes balance.
@@ -40,4 +41,4 @@ Run from the project root with `GODOT` set to the Godot executable. On this Mac 
 "$GODOT" --headless --path . --fixed-fps 60 --quit-after 600
 ```
 
-Check the gameplay summary and inspect the output for script and resource errors. The last command checks startup only. For gameplay changes, exercise the relevant [regression cases](ROADMAP.md#regression-checklist). For visual changes, run with a window and inspect layering, readability, input and resizing. Report the engine version, checks run and anything left unverified.
+Check the gameplay summary and inspect the output for script and resource errors. The last command checks startup only. For gameplay changes, exercise the relevant [regression cases](ROADMAP.md#regression-checklist). For combat performance work, follow the [load test procedure](README.md#measure-combat-load). For visual changes, run with a window and inspect layering, readability, input and resizing. Report the engine version, checks run and anything left unverified.
