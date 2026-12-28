@@ -4,11 +4,12 @@ Alien Outpost is the working title of a single-player tower defense, roguelite a
 
 ## Current project
 
-- The playable baseline is tagged `v0.2`. The crash-site prototype builds on the 0.3 migration. See [CHANGELOG.md](CHANGELOG.md) for completed work and [ROADMAP.md](ROADMAP.md) for the remaining steps.
+- The playable baseline is tagged `v0.2`. The 0.4.0 crash-site prototype builds on the 0.3 migration. See [CHANGELOG.md](CHANGELOG.md) for completed work and [ROADMAP.md](ROADMAP.md) for the remaining steps.
 - Use Godot 4.8 Standard and typed GDScript. The current development machine is a MacBook Pro with M3 Pro and 18 GB RAM. The project uses the compatibility renderer, a 1280 × 720 viewport and `canvas_items` stretching.
 - Open `project.godot` and run the project with F5. The entry point is `res://main.tscn`. `scripts/main.gd` connects the scenes, schedules spawns and coordinates restart and end-of-frame decisions.
 - `world/arena.tscn` owns spawn positions, the crashed ship, defenses and active combat nodes. Keep the enemy and projectile layers at the arena origin. All positions use arena-local coordinates. `world/reactor.gd` retains the reactor name internally and owns hull HP, repairs and damage events.
-- `combat/` contains typed enemy, turret and projectile scenes. `Arena.advance()` moves enemies, attempts fire and advances projectiles in that order. Keep a single simulation clock. An enemy death awards one kill, while removal without death awards none. Projectiles hold direct target references and sample damage at impact.
+- `combat/` contains typed enemy, turret and projectile scenes. `Arena.advance()` resolves queued blasts, moves enemies, attempts fire and advances projectiles in that order. Keep a single simulation clock. An enemy death awards one kill, while removal without death awards none. Projectiles hold direct target references and sample damage at impact.
+- `combat/chain.gd` owns delayed damage. Keep the queue independent of rendering limits. `visuals/combat_fx.gd` draws temporary particles and owns the camera offset. `audio/combat_audio.gd` gates one-shot playback. Preserve the mapping between the defense catalog and weapon cues. Keep WAV sources and Godot import sidecars together.
 - `run/run_state.gd` owns the current wave, kills, credits, upgrades and defeat state. Use its `price()` and `purchase()` methods. Resolve defeat and wave advancement after processing all shots for the frame.
 - `ui/hud.tscn` displays event-driven stats and emits purchase and restart requests. Connect signals once in `_ready()`. Restart reuses the scenes and clears runtime data.
 - Enemy and defense stats are typed resources in `data/`. `run/wave_director.gd` selects core wave members. `run/defenses.gd` owns 12 sockets and upgrade rules. Keep instant attacks in `combat/special_fire.gd` and short-lived visual markers in `combat/feedback.gd`.
@@ -43,6 +44,7 @@ Run from the project root with `GODOT` set to the Godot executable. On this Mac 
 "$GODOT" --headless --path . --script res://tests/gameplay.gd
 "$GODOT" --headless --path . --script res://tests/progression.gd
 "$GODOT" --headless --path . --script res://tests/arsenal.gd
+"$GODOT" --headless --path . --script res://tests/combat_feedback.gd
 "$GODOT" --headless --path . --fixed-fps 60 --quit-after 600 -- --no-profile
 ```
 

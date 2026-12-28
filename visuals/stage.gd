@@ -6,6 +6,8 @@ const Models := preload("res://visuals/models.gd")
 const Geo := preload("res://visuals/facets.gd")
 const Turret := preload("res://combat/turret.gd")
 
+var camera: Camera3D
+var mounts: Dictionary[int, ArrayMesh] = {}
 var bodies: Array[ArrayMesh] = []
 var guns: Dictionary[int, ArrayMesh] = {}
 var shadow: ArrayMesh
@@ -18,7 +20,7 @@ func _ready() -> void:
         set_process(false)
         return
     get_viewport().msaa_3d = Viewport.MSAA_2X
-    var camera := Camera3D.new()
+    camera = Camera3D.new()
     add_child(camera)
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     camera.size = 720
@@ -64,6 +66,8 @@ func _instance(parent: Node, mesh: ArrayMesh) -> MeshInstance3D:
 
 
 func _process(_delta: float) -> void:
+    camera.h_offset = -arena.position.x
+    camera.v_offset = arena.position.y
     for enemy in arena.enemies:
         var model := enemy.get_node_or_null("Body") as MeshInstance3D
         if not model:
@@ -104,8 +108,20 @@ func _draw_gun(tower: Turret) -> void:
         var flare := _instance(model, flame)
         flare.name = "Flash"
         flare.position = Vector3(42, 26 if tower.spec else 6, 0)
+    if tower.spec:
+        var mount := tower.get_node_or_null("Mount") as MeshInstance3D
+        if not mounts.has(key):
+            mounts[key] = Models.gun(kind, tower.level, true)
+        if not mount:
+            mount = _instance(tower, mounts[key])
+            mount.name = "Mount"
+            mount.position = ground(tower.position) + Vector3.UP * 9
+        if mount.mesh != mounts[key]:
+            mount.mesh = mounts[key]
     if model.mesh != guns[key]:
         model.mesh = guns[key]
     model.get_node("Flash").visible = tower.flash > 0.0
     model.position = ground(tower.position) + Vector3.UP * (9 if tower.spec else 63)
     model.rotation.y = -atan2(tower.aim.y * 2, tower.aim.x)
+    var recoil := pow(tower.flash * 10, 2)
+    model.position -= model.basis.x * recoil * (8.0 if kind in [1, 4, 7] else 4.5)

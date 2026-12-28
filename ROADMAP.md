@@ -1,6 +1,6 @@
 # Alien Outpost roadmap
 
-**Current milestone** — Playable crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
+**Current milestone** — Playable 0.4.0 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
 
 ## Delivered
 
@@ -14,6 +14,7 @@
 | Progression | Added 24 research nodes, a choice of two modes per branch, local saves, defeat rewards and restart with a new build |
 | Arsenal | Expanded to 12 sockets, eight towers, three calibration settings and 12 run modules. Added damage numbers, attack traces and a terrain and material pass |
 | Xenobiology | Added four optional species, persistent samples, three mutation ranks, extra swarm density and an active lure |
+| 0.4.0 | Added critical volleys, chain blasts, sound, recoil, disintegration, automatic salvage visuals and optional camera shake |
 
 ## Vertical slice plan
 
@@ -23,8 +24,10 @@ Keep one polished map for the 4–6 week target. Reassess timing after playtests
 | --- | --- | --- |
 | 1. First run | Test free placement, first module pick, discovery prompts, mutation rewards and weapon reach. Compare builds in the design notes | Time to first purchase, first laboratory edit, first defeat, first boss kill and voluntary retry |
 | 2. Pacing | Tune the HP curve after wave four, add clearer boss attack cues and assess the value of each mutually exclusive mode | Wave reached, damage sources, unused nodes and dominant strategies |
-| 3. Presentation | Improve attack, destruction and damage animations. Refine ship lighting, silhouettes and effects. Add original audio and English UI | Readability at several resolutions, audio mix and localization pass |
+| 3. Presentation | Improve attack, destruction and damage animations. Refine ship lighting, silhouettes and effects. Tune combat audio and add English UI | Readability at several resolutions, audio mix and localization pass |
 | 4. PC build | Profile sustained multi-tower runs, check persistence across builds, test a standalone PC export and gather external feedback | Frame-time distribution, save integrity, restart cleanup and playtest notes |
+
+The proposed 0.5 experiment is a pair of mutually exclusive weapon evolutions on a small subset of defenses. Measure how they affect build choices and critical chains before expanding the catalog.
 
 Resolve the working title before public branding. Consider new maps, a larger tree and Steam integration after validating the slice. Confirm major concept changes with the owner.
 
@@ -38,13 +41,16 @@ Resolve the working title before public branding. Consider new maps, a larger tr
 - Verify that all four panels pause combat and purchases apply once. Confirm research prerequisites, alternative modes, profile reload and one-use salvage recovery.
 - Check both rings, all eight attacks, calibration and temporary module cleanup. Confirm actual armor and HP loss and test a lethal splash.
 - Check legacy profiles, species discovery, changes to future spawns, rewards for larger enemies, lure cooldown and persistence on close.
+- Check sixth-volley charge, per-target armor, chain depth, sound, motion, and the 200-enemy chain payout.
 - Test restart after defeat twice, including controls, timers, model cleanup and activated abilities. Run the [load scenarios](README.md#measure-combat-load) in a window and headless.
 
 ## Current prototype checks
 
-On an M3 Pro at 1280 × 720 with the compatibility renderer, the windowed 200-enemy scenario measured 3.47 ms mean and 4.40 ms p95 with the ship gun alone. The extra 24-shot burst case measured 4.36 ms mean and 6.47 ms p95. A separate 3,600-step run with all 12 sockets occupied and 200 zero-speed targets measured 5.04 ms mean and 7.12 ms p95. All seven scenarios returned to 191 scene nodes after restart. Recheck real mixed waves on target PCs before setting performance targets.
+On an M3 Pro with the compatibility renderer at 1280 × 720, the 200-enemy scenario measured 4.17 ms mean and 5.40 ms p95 with the ship gun alone. The extra 24-shot burst case measured 4.45 ms mean and 6.27 ms p95. The 3,600-step run with all 12 sockets occupied and 200 zero-speed targets measured 4.73 ms mean and 6.33 ms p95.
 
-In a single seeded exercise at 60 Hz the ship alone fell on wave 3 after 56 s. Filling all 12 sockets, taking the first offered module each time and buying ship upgrades reached wave 10 in a 205 s run. Enabling all species at rank two, maximum density and repeated lures led to defeat on wave 9 after 82 s. These observations guide playtests and do not establish balance.
+The 200-kill chain test measured 11.60 ms p95 and 26.43 ms worst frame after reducing the detail of older effects. Each of four trials awarded 1,000 salvage. All scenarios returned to 214 nodes in a window and 208 headless after restart. Frame times are local observations. Recheck mixed encounters on target PCs.
+
+In a single seeded exercise at 60 Hz the ship alone fell on wave 3 after 58 s. Filling all 12 sockets, taking the first offered module each time and buying ship upgrades reached wave 11 in a 232 s run. Enabling all species at rank two, maximum density and repeated lures led to defeat on wave 9 after 85 s. These observations guide playtests and do not establish balance.
 
 ## Historical baseline
 

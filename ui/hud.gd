@@ -1,11 +1,14 @@
 extends CanvasLayer
 
+const Turret := preload("res://combat/turret.gd")
 const RunState := preload("res://run/run_state.gd")
 
 const Defenses := preload("res://run/defenses.gd")
 const UI := preload("res://ui/palette.gd")
 const Build := preload("res://ui/build_menu.gd")
 const ResearchTree := preload("res://ui/research_tree.gd")
+signal sound_requested
+signal motion_requested
 signal lab_requested
 signal modules_requested
 signal lure_requested
@@ -19,6 +22,9 @@ const Laboratory := preload("res://ui/laboratory.gd")
 const ModulePick := preload("res://ui/module_pick.gd")
 var lab := Laboratory.new()
 var pick := ModulePick.new()
+var charge: Array[ColorRect] = []
+var sound: Button
+var motion: Button
 var lure: Button
 var modules: Button
 var lab_button: Button
@@ -41,11 +47,38 @@ func _ready() -> void:
     lab_button = UI.button($Layout, Rect2(20, 67, 174, 36), "Лаборатория [B]", UI.MINT, func() -> void: lab_requested.emit())
     modules = UI.button($Layout, Rect2(20, 111, 174, 36), "Модули [M]", UI.GOLD, func() -> void: modules_requested.emit())
     lure = UI.button($Layout, Rect2(1084, 67, 176, 36), "Приманка [R]", Color("ff99aa"), func() -> void: lure_requested.emit())
+    sound = UI.button($Layout, Rect2(1084, 111, 84, 32), "", UI.PAPER, sound_requested.emit)
+    motion = UI.button($Layout, Rect2(1174, 111, 86, 32), "", UI.PAPER, motion_requested.emit)
+    sound.tooltip_text = tr("Звуки боя [S]")
+    motion.tooltip_text = tr("Тряска камеры [V]")
+    %Damage.mouse_filter = Control.MOUSE_FILTER_PASS
+    %Damage.tooltip_text = tr("Розовая шкала — следующий залп корабля критический.\nКаждое орудие наносит двойной прямой урон раз в шесть залпов.\nКритическое убийство вызывает цепной взрыв.")
+    for i in Turret.CRIT_PERIOD - 1:
+        var segment := ColorRect.new()
+        segment.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        segment.position = Vector2(16 * i, 34)
+        segment.size = Vector2(13, 3)
+        %Damage.add_child(segment)
+        charge.append(segment)
     add_child(lab)
     add_child(pick)
     damage_button.pressed.connect(upgrade_requested.emit.bind(RunState.Upgrade.DAMAGE))
     range_button.pressed.connect(upgrade_requested.emit.bind(RunState.Upgrade.RANGE))
     restart_button.pressed.connect(restart_requested.emit)
+
+
+func display_charge(volleys: int) -> void:
+    var count := volleys % Turret.CRIT_PERIOD
+    var tint := Color("ff5685") if count == charge.size() else UI.GOLD
+    for i in charge.size():
+        charge[i].color = tint if i < count else Color("423853")
+
+
+func display_options(audio_enabled: bool, motion_enabled: bool) -> void:
+    sound.text = tr("Звук +") if audio_enabled else tr("Звук −")
+    motion.text = tr("Тряска +") if motion_enabled else tr("Тряска −")
+    UI.paint(sound, UI.MINT if audio_enabled else UI.PAPER, false)
+    UI.paint(motion, UI.MINT if motion_enabled else UI.PAPER, false)
 
 
 func display_run(state: RunState) -> void:

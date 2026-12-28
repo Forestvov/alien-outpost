@@ -1,4 +1,4 @@
-# Alien Outpost
+# Alien Outpost 0.4.0
 
 A single-player isometric tower defense, roguelite and incremental prototype for PC. Defend a crashed ship, build defenses and recover permanent technology after defeat. The working title may change before release. The original prototype is tagged `v0.2`.
 
@@ -14,7 +14,9 @@ The previews are in-engine captures using staged encounters and test profiles.
 
 The ship fires automatically. Try a free arc coil on the inner ring and use the lure to draw a pack. After four kills, pick a module. Four adult kills also unlock the first optional species. Enable it in the laboratory for more salvage. A boss arrives every fifth wave.
 
-White numbers show HP lost, cyan shows armor spent and gold marks a lethal hit. All four panels pause combat.
+Every sixth volley from each weapon deals double direct damage. When all five marks under ship damage turn pink, its next volley is critical. A critical kill sets off a chain of up to three blast generations. Try it on a pack from the lure.
+
+White numbers show HP lost, cyan shows armor spent and gold marks a lethal hit. Pink numbers and the critical label take priority on critical hits. Salvage is available immediately as the golden fragments fly home. All four panels pause combat.
 
 | Input | Action |
 | --- | --- |
@@ -24,6 +26,8 @@ White numbers show HP lost, cyan shows armor spent and gold marks a lethal hit. 
 | M | Choose a temporary module after four kills and after each wave |
 | B | Enable discovered species, adjust their size and rewards or increase swarm density |
 | R | Attract six extra enemies immediately, with an 18 s cooldown |
+| S | Toggle combat sound for this session |
+| V | Toggle camera shake for this session |
 | T | Open or close research. Select a node and confirm in the details panel |
 | Q | Fire the pulse after unlocking it and beginning a new run |
 | Esc | Close the current panel |
@@ -42,6 +46,7 @@ export GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
 "$GODOT" --headless --path . --script res://tests/gameplay.gd
 "$GODOT" --headless --path . --script res://tests/progression.gd
 "$GODOT" --headless --path . --script res://tests/arsenal.gd
+"$GODOT" --headless --path . --script res://tests/combat_feedback.gd
 ```
 
 The suites use isolated profiles. Progression and arsenal checks also write and remove unique test files in the Godot user directory. Each suite exits with a nonzero status on failed checks. Check the output for the final summary and any engine errors. Use a window for visual checks.
@@ -54,11 +59,14 @@ Run these commands separately with the same Godot binary and display settings.
 "$GODOT" --headless --fixed-fps 60 --path . --script res://tests/combat_load.gd
 "$GODOT" --windowed --disable-vsync --path . --script res://tests/combat_load.gd
 "$GODOT" --windowed --disable-vsync --path . --script res://tests/combat_load.gd -- --full-arsenal
+"$GODOT" --windowed --disable-vsync --path . --script res://tests/combat_load.gd -- --chain
 ```
 
 The first two commands use 50, 100 or 200 moving enemies at high HP. The ship fires normally. A second pass injects 24 additional shots every 30 steps. Each trial warms up for 30 steps and measures the next 180 at a simulated 60 Hz. The headless run repeats each trial five times. The windowed run measures one trial per scenario.
 
-The final command fills all 12 sockets in catalog order and measures 3,600 steps against 200 targets with 100,000 HP each. Their movement speed is zero. Disc knockback still applies.
+The third command fills all 12 sockets in catalog order and measures 3,600 steps against 200 targets with 100,000 HP each. Their movement speed is zero. Disc knockback still applies.
+
+The final command starts eight chains among 200 stationary targets. After one warmup, it records three trials of 90 frames. Each must award 200 kills and 1,000 salvage, exhaust the damage queue and restore the initial node count on restart. Both special scenarios also support the headless flags above.
 
 Use the headless `tick_mean` and `tick_p95` to compare simulation work, including injected shots. Windowed `frame_mean` and `frame_p95` measure elapsed time between frames, including engine and display overhead. All timings are in microseconds. Check peak projectile counts and the node count after each restart. The script fails if the enemy count, reactor HP or post-reset node count drifts.
 

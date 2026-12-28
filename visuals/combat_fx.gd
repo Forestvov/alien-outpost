@@ -1,0 +1,258 @@
+extends Node2D
+
+const Audio := preload("res://audio/combat_audio.gd")
+const Kind := preload("res://data/defenses/spec.gd").Kind
+const Chain := preload("res://combat/chain.gd")
+const Models := preload("res://visuals/models.gd")
+const INK := Color("231732")
+const ACID := Color("b5ff3e")
+const GOLD := Color("ffd051")
+const MAX_BURSTS := 48
+const MAX_SHOTS := 48
+const MAX_SCRAP := 48
+const MAX_BLASTS := 24
+
+class Burst:
+    var origin: Vector2
+    var tint: Color
+    var scale: float
+    var phase: float
+    var age := 0.0
+
+class Shot:
+    var origin: Vector2
+    var direction: Vector2
+    var tint: Color
+    var eject: bool
+    var age := 0.0
+
+class Scrap:
+    var start: Vector2
+    var bend: Vector2
+    var age := 0.0
+
+class Explosion:
+    var center: Vector2
+    var radius: float
+    var depth: int
+    var age := 0.0
+
+var bursts: Array[Burst] = []
+var shots: Array[Shot] = []
+var scrap: Array[Scrap] = []
+var blasts: Array[Explosion] = []
+var collector: Vector2
+var shake := 0.0
+var offset := Vector2.ZERO
+var motion := true
+var phase := 0.0
+var glint := 0.0
+@onready var sound: Audio = $Audio
+
+
+func clear() -> void:
+    bursts.clear()
+    shots.clear()
+    scrap.clear()
+    blasts.clear()
+    phase = 0.0
+    glint = 0.0
+    shake = 0.0
+    offset = Vector2.ZERO
+    sound.clear()
+    queue_redraw()
+
+
+func kick(power: float) -> void:
+    if motion:
+        shake = maxf(shake, power)
+
+
+func set_motion(enabled: bool) -> void:
+    motion = enabled
+    shake = 0.0
+    offset = Vector2.ZERO
+
+
+func muzzle(origin: Vector2, axis: Vector2, kind: int, color: Color, critical: bool) -> void:
+    if shots.size() >= MAX_SHOTS:
+        shots.pop_front()
+    var shot := Shot.new()
+    shot.origin = origin
+    shot.direction = axis.normalized()
+    shot.tint = Color("ff497e") if critical else color
+    shot.eject = kind in [-1, Kind.GUN, Kind.MORTAR, Kind.SNIPER]
+    shots.append(shot)
+    sound.play(kind + 1)
+    if kind in [Kind.RAIL, Kind.SNIPER]:
+        kick(1.7)
+    queue_redraw()
+
+
+func explode(point: Vector2, depth: int = 0, radius: float = Chain.RADIUS) -> void:
+    if blasts.size() >= MAX_BLASTS:
+        blasts.pop_front()
+    var blast := Explosion.new()
+    blast.center = point + Vector2.UP * 14
+    blast.radius = radius
+    blast.depth = depth
+    blasts.append(blast)
+    sound.play(Audio.Cue.BLAST)
+    kick(3.2 if depth > 0 else 2.4)
+    queue_redraw()
+
+
+func shatter(point: Vector2, kind: int, factor: float) -> void:
+    if bursts.size() >= MAX_BURSTS:
+        bursts.pop_front()
+    var burst := Burst.new()
+    burst.origin = point
+    burst.scale = clampf(factor, 0.6, 1.8)
+    burst.tint = Models.SKIN[kind]
+    burst.phase = fmod(point.x * 0.163 + point.y, TAU)
+    bursts.append(burst)
+    sound.play(Audio.Cue.SPLAT)
+    if scrap.size() >= MAX_SCRAP:
+        scrap.pop_front()
+    var chip := Scrap.new()
+    chip.start = point
+    chip.bend = Vector2(cos(burst.phase) * 55, -66)
+    scrap.append(chip)
+    queue_redraw()
+
+
+func advance(delta: float) -> void:
+    sound.advance(delta)
+    phase += delta
+    shake = maxf(0, shake - 18.0 * delta)
+    offset = Vector2(sin(phase * 115), cos(phase * 93)) * shake
+    if bursts.is_empty() and shots.is_empty() and scrap.is_empty() and blasts.is_empty() and glint <= 0:
+        return
+    glint = maxf(0, glint - delta)
+    for i in range(shots.size() - 1, -1, -1):
+        shots[i].age += delta
+        if shots[i].age >= 0.48:
+            shots.remove_at(i)
+    for i in range(bursts.size() - 1, -1, -1):
+        bursts[i].age += delta
+        if bursts[i].age >= 2.8:
+            bursts.remove_at(i)
+    for i in range(blasts.size() - 1, -1, -1):
+        blasts[i].age += delta
+        if blasts[i].age >= 0.44:
+            blasts.remove_at(i)
+    for i in range(scrap.size() - 1, -1, -1):
+        scrap[i].age += delta
+        if scrap[i].age >= 0.70:
+            scrap.remove_at(i)
+            sound.play(Audio.Cue.SALVAGE)
+            glint = 0.16
+    queue_redraw()
+
+
+func _draw() -> void:
+    # Keep fresh effects detailed. Older marks use fewer primitives during a mass kill.
+    for i in bursts.size():
+        var burst := bursts[i]
+        if i >= bursts.size() - 9:
+            _shatter(burst)
+        else:
+            var fade := minf(1, (2.8 - burst.age) / 1.4)
+            draw_circle(burst.origin, 9 * burst.scale, Color(ACID, 0.44 * fade))
+    for shot in shots:
+        _report(shot)
+    for i in blasts.size():
+        if i >= blasts.size() - 6:
+            _blast(blasts[i])
+        else:
+            var blast := blasts[i]
+            var t := blast.age / 0.44
+            draw_arc(blast.center, blast.radius * (1 - pow(1 - t, 3)), 0, TAU, 22, Color("ff9362", 1 - t), 2)
+    for chip in scrap:
+        _collect(chip)
+    if glint > 0:
+        draw_arc(collector, 9 + 19 * glint / 0.16, 0, TAU, 22, Color(GOLD, glint / 0.16), 2.5)
+
+
+func _shatter(b: Burst) -> void:
+    var t := minf(1, b.age / 0.54)
+    var spread := b.scale * (1 - pow(1 - t, 4))
+    var alpha := minf(1, (2.8 - b.age) / 1.4)
+    # Ground splashes remain after the airborne pieces have fallen.
+    draw_set_transform(b.origin, 0, Vector2(1.0, 0.48))
+    draw_circle(Vector2.ZERO, 17 * spread, Color("6bba15", 0.44 * alpha))
+    for j in 10:
+        var d := Vector2.from_angle(b.phase + 2.4 * j)
+        var r := spread * (11 + (j * 17) % 38)
+        draw_circle(d * r, (2 + j % 6) * spread, Color(ACID, alpha * 0.75))
+    draw_set_transform(Vector2.ZERO)
+    if t >= 1:
+        return
+    for j in 8:
+        var d := Vector2.from_angle(b.phase + j * 2.4)
+        var p := b.origin + d * Vector2(1, 0.54) * (26 + (j * 17) % 44) * t * b.scale
+        var lift := (1 - t) * (20 + (105 + 23 * (j % 4)) * t) * b.scale
+        var center := p + Vector2.UP * lift
+        var size := b.scale * (1 - t * t) * (7.5 if j < 3 else 3.5)
+        draw_circle(center, size + 1, INK)
+        draw_circle(center, size, Color("fff7d4") if j == 0 else (b.tint if j < 3 else ACID))
+        if j == 0:
+            draw_circle(center + Vector2.from_angle(15 * t) * size * 0.4, size * 0.45, INK)
+        else:
+            draw_circle(center - Vector2.ONE * size * 0.3, size * 0.32, Color.WHITE)
+
+
+func _report(shot: Shot) -> void:
+    var t := shot.age / 0.48
+    var axis := shot.direction
+    var side := axis.orthogonal()
+    var point := shot.origin
+    if t < 0.23:
+        var flash := 1 - t / 0.23
+        draw_circle(point, 19 * flash, Color(shot.tint, 0.36))
+        draw_line(point - axis * 5, point + axis * 30 * flash, shot.tint, 9 * flash)
+        draw_line(point, point + axis * 26 * flash, Color.WHITE, 4 * flash)
+        draw_line(point - side * 13 * flash, point + side * 13 * flash, Color.WHITE, 2 * flash)
+    if shot.eject:
+        for i in 3:
+            var puff := point + axis * (8 + 14 * t) + Vector2(6 * sin(t * 3 + i * 2), -(16 + 9 * i) * t)
+            draw_circle(puff, 3 + 9 * t, Color("c9bed3", 0.21 * (1 - t)))
+        var shell := point - axis * 30 + side * 38 * t + Vector2.DOWN * (78 * t * t - 51 * t)
+        var spin := Vector2.from_angle(19 * t) * 3.8
+        draw_line(shell - spin, shell + spin, Color(GOLD, 1 - t * t), 2.6)
+
+
+func _blast(b: Explosion) -> void:
+    var t := b.age / 0.44
+    var radius := b.radius * (1 - pow(1 - t, 3))
+    var color := Color("ff426e") if b.depth else Color("ff7326")
+    draw_circle(b.center, radius, Color(color, 0.14 * (1 - t)))
+    draw_arc(b.center, radius, 0, TAU, 40, Color(color, 1 - t), 6 * (1 - t))
+    draw_arc(b.center, radius * 0.94, 0, TAU, 40, Color("fff7aa", 1 - t), 2)
+    var heat := maxf(0, 1 - t * 1.65)
+    draw_circle(b.center, b.radius * 0.34 * heat, Color("fff7a4", heat))
+    for j in 13:
+        var axis := Vector2.from_angle(j * 2.4 + b.center.x)
+        var core := b.center + axis * radius * (0.48 + (j % 4) * 0.16)
+        var end := core + axis * (8 + 23 * (1 - t))
+        var middle := core.lerp(end, 0.32)
+        draw_line(core, end, Color(color, 1 - t), 6 * (1 - t))
+        draw_line(middle, end, Color("fffbc4", 1 - t), 2.0)
+        if heat > 0.0:
+            draw_line(b.center, core, Color("ffae39", heat), heat * (11 + (j % 3) * 4))
+            draw_line(b.center, core * 0.7 + b.center * 0.3, Color("fffac7", heat), heat * 6)
+
+
+func _collect(chip: Scrap) -> void:
+    var t := chip.age / 0.70
+    var p := chip.start.lerp(collector, t * t) + chip.bend * (4 * t * (1 - t))
+    var tail := p.direction_to(collector) * (32 * t)
+    draw_line(p - tail, p, Color(GOLD, 0.52), 3)
+    if scrap.size() > 18:
+        draw_circle(p, 4.5, GOLD)
+        return
+    draw_set_transform(p, 0.78 + t * TAU)
+    draw_rect(Rect2(-6, -6, 12, 12), INK)
+    draw_rect(Rect2(-5, -5, 10, 10), GOLD)
+    draw_rect(Rect2(-3, -3, 5, 5), Color("fff9b1"))
+    draw_set_transform(Vector2.ZERO)

@@ -21,7 +21,9 @@ func _run() -> void:
     game.set_process(false)
     var headless := DisplayServer.get_name() == "headless"
     print("Display: ", DisplayServer.get_name(), " | Time in microseconds")
-    if "--full-arsenal" in OS.get_cmdline_user_args():
+    if "--chain" in OS.get_cmdline_user_args():
+        await _measure_chain()
+    elif "--full-arsenal" in OS.get_cmdline_user_args():
         await _measure(200, 0, 1, true)
     else:
         for burst in [0, 24]:
@@ -83,6 +85,43 @@ func _measure(count: int, burst: int, repeats: int, full: bool = false) -> void:
         count, burst, peak, float(ticks.reduce(_sum)) / ticks.size(), ticks[ceili(ticks.size() * 0.95) - 1],
         float(frames.reduce(_sum)) / frames.size(), frames[ceili(frames.size() * 0.95) - 1], get_node_count()
     ])
+
+
+func _measure_chain() -> void:
+    var arena := game.arena
+    var frames: Array[int] = []
+    var baseline := get_node_count()
+    for trial in 4:
+        seed(12345)
+        game.spawn_timer = 100
+        arena.turret.cooldown = 100
+        for i in 200:
+            var enemy := arena.spawn_enemy(1)
+            enemy.position = Vector2(260 + i % 20 * 40, 180 + int(i / 20) * 40)
+            enemy.speed = 0
+        await process_frame
+        for step in 90:
+            var start := Time.get_ticks_usec()
+            if step == 0:
+                # A critical kill in the center of each 5 x 5 cell seeds eight chains.
+                for i in range(199, -1, -1):
+                    if i % 5 == 2 and int(i / 20) % 5 == 2:
+                        arena.enemies[i].take_damage(1, true)
+            game._process(STEP)
+            await process_frame
+            if trial > 0:
+                frames.append(Time.get_ticks_usec() - start)
+        if game.state.total_kills != 200 or game.state.credits != 1000 or not arena.chain.pending.is_empty():
+            push_error("Incomplete chain or incorrect payout")
+            failed = true
+        game._restart()
+        await process_frame
+        if get_node_count() != baseline:
+            push_error("Node count changed after chain restart")
+            failed = true
+    frames.sort()
+    print("chain=200 frame_p95=%d frame_max=%d nodes_after_reset=%d" % [
+        frames[ceili(frames.size() * 0.95) - 1], frames[-1], get_node_count()])
 
 
 func _sum(total: int, value: int) -> int:

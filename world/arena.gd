@@ -9,11 +9,16 @@ const Defenses := preload("res://run/defenses.gd")
 const ENEMY_SCENE := preload("res://combat/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://combat/projectile.tscn")
 
+const Chain := preload("res://combat/chain.gd")
+const FX := preload("res://visuals/combat_fx.gd")
+const Cue := preload("res://audio/combat_audio.gd").Cue
 const Feedback := preload("res://combat/feedback.gd")
 const Special := preload("res://combat/special_fire.gd")
 const Fauna := preload("res://progression/fauna.gd")
 signal enemy_killed(boss: bool, bonus: int, sample: bool)
 
+var chain := Chain.new()
+@onready var fx: FX = $CombatFX
 var fauna := Fauna.new()
 @onready var feedback: Feedback = $Feedback
 
@@ -35,6 +40,8 @@ var preview := -1
 func _ready() -> void:
     turret.position = reactor.position
     turret.fired.connect(launch)
+    fx.collector = reactor.position + Vector2.UP * 47
+    chain.detonated.connect(fx.explode)
 
 
 func reset(attack_range: float, programs: Array[String] = []) -> void:
@@ -45,6 +52,9 @@ func reset(attack_range: float, programs: Array[String] = []) -> void:
     for enemy in enemy_layer.get_children():
         enemy.free()
     feedback.clear()
+    fx.clear()
+    chain.pending.clear()
+    position = Vector2.ZERO
     effects.clear()
     colors.clear()
     defenses.reset()
@@ -56,6 +66,7 @@ func reset(attack_range: float, programs: Array[String] = []) -> void:
     turret.cooldown = 0.0
     turret.flash = 0.0
     turret.shot_count = 0
+    turret.last_report = -1
     turret.aim = Vector2.RIGHT
     turret.split_period = 2 if "salvo" in skills else (4 if "fork" in skills else 0)
     turret.attack_range = attack_range
@@ -92,7 +103,7 @@ func spawn_enemy(wave: int, spec: Director.Spec = Director.CRAWLER) -> Enemy:
     var index := Fauna.SPECIES.find(spec)
     if index >= 0:
         enemy.mutate(maxi(0, fauna.ranks[index]), fauna.bonus(index))
-    enemy.hit.connect(feedback.show_hit)
+    enemy.hit.connect(_on_hit)
     enemy.heal_nearby.connect(_heal_nearby)
     enemy.died.connect(_on_enemy_died.bind(enemy))
     enemy.struck.connect(_on_strike)
@@ -102,6 +113,15 @@ func spawn_enemy(wave: int, spec: Director.Spec = Director.CRAWLER) -> Enemy:
     if spec.kind == Director.Spec.Kind.BOSS:
         boss = enemy
     return enemy
+
+
+func _on_hit(point: Vector2, hp: int, armor: int, lethal: bool, critical: bool) -> void:
+    feedback.show_hit(point, hp, armor, lethal, critical)
+    if critical:
+        fx.sound.play(Cue.CRITICAL)
+        fx.kick(1.7)
+    elif not lethal:
+        fx.sound.play(Cue.HIT)
 
 
 func _on_strike(point: Vector2) -> void:
@@ -128,7 +148,11 @@ func _on_enemy_died(enemy: Enemy) -> void:
     var is_boss := enemy == boss
     enemy_layer.remove_child(enemy)
     enemy.queue_free()
-    _effect(enemy.position, 38.0 * enemy.size_factor, 1)
+    fx.shatter(enemy.position, enemy.spec.kind, enemy.size_factor)
+    chain.schedule(enemy.position, enemy.blast_depth)
+    if is_boss:
+        fx.explode(enemy.position, 0, 115)
+        fx.kick(4.0)
     if "spores" in skills:
         _area(enemy.position, 100, 0, 2.0)
     if enemy.spec.kind == Director.Spec.Kind.BROOD:
@@ -153,6 +177,10 @@ func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
     var barrel := Vector2(gun.aim.x, gun.aim.y * 2.0).normalized()
     var mount_height := 35.0 if source else 69.0
     var muzzle := gun.position + Vector2(barrel.x * 36, barrel.y * 18 - mount_height * 0.866)
+    if gun.shot_count != gun.last_report:
+        gun.last_report = gun.shot_count
+        fx.muzzle(muzzle, gun.aim, int(gun.spec.kind) if gun.spec else -1,
+            gun.spec.tint if gun.spec else Color("58faff"), gun.critical_volley())
     if source and source.spec.kind in [Turret.Spec.Kind.ARC, Turret.Spec.Kind.RAIL, Turret.Spec.Kind.FIRE, Turret.Spec.Kind.DISC]:
         Special.fire(source, muzzle, target, enemies, skills, feedback)
         return
@@ -160,6 +188,7 @@ func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
     shot.position = origin
     shot.target = target
     shot.source = source
+    shot.critical = gun.critical_volley()
     shot.visual_offset = muzzle - origin + Vector2(0, 16)
     if source and source.spec:
         shot.tint = source.spec.tint
@@ -188,7 +217,10 @@ func _impact(shot: Projectile) -> void:
         var spec := tower.spec
         var radius := spec.splash * (1.5 if "fuse" in skills else 1.0)
         _area(shot.position, radius, spec.power + tower.level - 1, spec.chill, shot.target)
-        _effect(shot.position, radius, 2 if spec.chill > 0 else -1)
+        if spec.kind == Turret.Spec.Kind.MORTAR:
+            fx.explode(shot.position, 0, radius)
+        else:
+            _effect(shot.position, radius, 2)
     elif tower and "shrapnel" in skills:
         _area(shot.position, 70, 2, 0, shot.target)
         _effect(shot.position, 70, -1)
@@ -200,7 +232,11 @@ func _impact(shot: Projectile) -> void:
 
 
 func advance(delta: float, damage: int) -> void:
+    feedback.boss_visible = boss != null
     feedback.advance(delta)
+    fx.advance(delta)
+    position = fx.offset
+    chain.advance(delta, enemies)
     for i in range(effects.size() - 1, -1, -1):
         effects[i].w += delta * 4.0
         if effects[i].w >= 1.0:
@@ -248,10 +284,10 @@ func _draw() -> void:
             draw_circle(weapon.position, weapon.attack_range, Color(color, 0.045))
             draw_arc(weapon.position, weapon.attack_range, 0, TAU, 96, Color(color, 0.7), 1.5, true)
     for i in effects.size():
-        var fx := effects[i]
-        var p := Vector2(fx.x, fx.y)
-        var color := Color(colors[i], 1.0 - fx.w)
-        var r := fx.z * (0.15 + 0.85 * fx.w)
+        var ring := effects[i]
+        var p := Vector2(ring.x, ring.y)
+        var color := Color(colors[i], 1.0 - ring.w)
+        var r := ring.z * (0.15 + 0.85 * ring.w)
         draw_arc(p, r, 0, TAU, 30, color, 3.0, true)
         for j in 7:
             var d := Vector2.from_angle(j * TAU / 7)

@@ -4,7 +4,7 @@ const Reactor := preload("res://world/reactor.gd")
 const Spec := preload("res://data/enemies/spec.gd")
 signal died
 signal struck(point: Vector2)
-signal hit(point: Vector2, lost: int, blocked: int, lethal: bool)
+signal hit(point: Vector2, lost: int, blocked: int, lethal: bool, critical: bool)
 signal heal_nearby(point: Vector2)
 
 const ATTACK_DISTANCE := 52.0
@@ -27,6 +27,7 @@ var burn := 0.0
 var burn_timer := 0.5
 var burn_power := 1
 var flash := 0.0
+var blast_depth := 0
 
 
 func setup(wave: int, spawn: Vector2, definition: Spec) -> void:
@@ -96,16 +97,19 @@ func advance(delta: float, reactor: Reactor) -> void:
             take_damage(3)
 
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: int, critical: bool = false, chain_depth: int = 0) -> void:
     if hp <= 0 or amount <= 0:
         return
+    if critical:
+        amount *= 2
     var absorbed := mini(armor, amount)
     armor -= absorbed
     var lost := mini(hp, amount - absorbed)
     hp -= lost
     flash = 0.12
-    hit.emit(position - Vector2(0, 48 * size_factor), lost, absorbed, hp == 0)
+    hit.emit(position - Vector2(0, 48 * size_factor), lost, absorbed, hp == 0, critical)
     if hp == 0:
+        blast_depth = 1 if critical else chain_depth
         died.emit()
     else:
         queue_redraw()

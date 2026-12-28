@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased — arsenal and xenobiology
+## 0.4.0 — Combat feedback
+
+### Added
+
+- Added double direct damage every sixth volley per weapon, a ship charge meter and distinct critical markers. Critical kills trigger up to three blast generations.
+- Added independent gun recoil, muzzle flashes, smoke, brass, flying alien fragments, acid splashes, shock waves, camera kick and salvage flying to the ship. Rewards remain immediate.
+- Added 14 combat sounds and separate session toggles for sound (S) and shake (V).
+- Added 59 combat feedback checks and a repeatable 200-enemy chain stress scenario.
+
+### Changed
+
+- Reduced detail on older effects during mass kills. Visual budgets are separate from damage resolution.
+- Kept damage labels clear of the top controls and boss health bar. Existing research profiles remain compatible.
+
+## Earlier prototype — arsenal and xenobiology
 
 ### Added
 

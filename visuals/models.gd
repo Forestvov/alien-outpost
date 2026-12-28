@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Geometry := preload("res://visuals/facets.gd")
+const SKIN := [Color("b1fd43"), Color("ff5da8"), Color("ffaa37"), Color("f45372"), Color("40f4ad"), Color("b678fa"), Color("f4dd35"), Color("44aef6")]
 const DARK := Color("1b1933")
 const METAL := Color("656790")
 const WHITE := Color("dae7fb")
@@ -53,7 +54,7 @@ static func wreck() -> ArrayMesh:
 
 static func alien(kind: int) -> ArrayMesh:
     var g := Geometry.new()
-    var skin: Color = [Color("b1fd43"), Color("ff5da8"), Color("ffaa37"), Color("f45372"), Color("40f4ad"), Color("b678fa"), Color("f4dd35"), Color("44aef6")][kind]
+    var skin: Color = SKIN[kind]
     var body := Vector3(18, 16, 15) if kind != 1 else Vector3(12, 16, 10)
     g.orb(Vector3(0, 18, 0), body, skin)
     for side in [-1, 1]:
@@ -95,13 +96,14 @@ static func alien(kind: int) -> ArrayMesh:
     return g.finish()
 
 
-static func gun(kind: int, level: int) -> ArrayMesh:
+static func gun(kind: int, level: int, base: bool = false) -> ArrayMesh:
     var g := Geometry.new()
     var tint: Color = [GLASS, Color("6cfeb4"), ORANGE, Color("79baff"), Color("c584ff"), GLASS, Color("ff5638"), Color("caff48"), Color("ff89b4")][kind + 1]
-    if kind >= 0:
+    if base:
         g.drum(Vector3.ZERO, 21, 16, 20, METAL, 8)
         for i in level:
             g.drum(Vector3.UP * (4 + 5 * i), 20 - i, 20 - i, 2.5, tint, 8)
+        return g.finish()
     var h := 26 if kind >= 0 else 6
     g.box(Vector3(0, h, 0), Vector3(24, 16, 26), DARK)
     g.box(Vector3(-4, h + 8, 0), Vector3(20, 4, 22), tint)

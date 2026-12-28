@@ -49,6 +49,20 @@ Each tower has three levels. A level adds one damage and 20% of the original fir
 
 From level two, a tower can switch freely between standard fire, rapid fire (+35% rate, −35 range) and long range (+75 range, −18% rate). Feedback displays armor absorbed in cyan, HP lost in white and lethal HP loss in gold. Excess damage is discarded. The overlay retains up to 96 hits and 64 beam traces.
 
+### Critical volleys and chains
+
+The ship and each tower count volleys independently. Every sixth volley doubles direct damage after skill bonuses and before armor. A split volley shares its multiplier and muzzle flash. A projectile keeps the critical flag from launch and samples damage at impact. A canceled shot still consumes its volley. Secondary splash, burning, pulse and reflected damage cannot crit. The ship meter turns pink after its fifth volley and clears on the sixth.
+
+Critical kills schedule a blast at the death location after 0.10 s. It deals 2 damage within 78 px. Each enemy killed by the blast can start the next generation, up to three generations per chain. Blasts resolve before movement. They can overlap. New blasts wait until a later tick. All kills go through normal rewards once.
+
+Pink critical text overrides the usual HP color. Armor remains cyan. Salvage fragments reach the ship in 0.70 s. Players can spend the reward immediately. Visual budgets cap muzzle reports, acid splashes and salvage at 48 each, and explosions at 24. Older effects lose detail during mass kills. Reducing the visual load never drops damage or rewards.
+
+### Audio and motion
+
+The 14 mono WAVs in `audio/sfx/` are original edits of a Sound-generated effects reel. The edits use isolated transients, pitch changes, layering, gain adjustments and fades. The bank covers the onboard gun, eight defense types, ordinary hits, alien deaths, detonations, collection and critical hits. Each cue has one voice and a short retrigger delay. Pitch variation is independent of gameplay randomness. Headless checks load the same files without starting playback.
+
+The gun assembly recoils independently of the mount. Camera kick shifts the projected world and combat overlay together, leaving controls stationary. Sound and shake default to enabled. Both toggles survive a new run and reset when the application closes.
+
 ### Run modules
 
 Earn a pick on the fourth kill and on each wave completion until all 12 modules are accounted for. Pending choices queue. Reopening the panel preserves the offer of up to three distinct unowned modules. At least one general option is offered while available. All picks expire at restart.

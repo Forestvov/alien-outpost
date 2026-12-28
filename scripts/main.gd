@@ -26,6 +26,9 @@ func _ready() -> void:
         research.path = ""
     research.load_profile()
     arena.fauna = research.fauna
+    hud.sound_requested.connect(_toggle_sound)
+    hud.motion_requested.connect(_toggle_motion)
+    hud.display_options(arena.fx.sound.enabled, arena.fx.motion)
     hud.lab_requested.connect(_lab)
     hud.lab.edited.connect(_save)
     hud.modules_requested.connect(_pick)
@@ -39,6 +42,8 @@ func _ready() -> void:
     hud.research_requested.connect(_research)
     hud.pulse_requested.connect(_pulse)
     state.changed.connect(hud.display_run.bind(state))
+    arena.turret.fired.connect(func(_origin: Vector2, _target: Arena.Enemy) -> void:
+        hud.display_charge(arena.turret.shot_count))
     arena.enemy_killed.connect(_kill)
     reactor.damaged.connect(_on_reactor_damaged)
     reactor.repaired.connect(_health)
@@ -49,6 +54,17 @@ func _ready() -> void:
     hud.range_button.mouse_entered.connect(_preview.bind(hud.pads.size()))
     hud.range_button.mouse_exited.connect(_preview.bind(-1))
     _restart()
+
+
+func _toggle_sound() -> void:
+    arena.fx.sound.set_enabled(not arena.fx.sound.enabled)
+    hud.display_options(arena.fx.sound.enabled, arena.fx.motion)
+
+
+func _toggle_motion() -> void:
+    arena.fx.set_motion(not arena.fx.motion)
+    arena.position = Vector2.ZERO
+    hud.display_options(arena.fx.sound.enabled, arena.fx.motion)
 
 
 func _preview(index: int) -> void:
@@ -73,6 +89,7 @@ func _restart() -> void:
     arena.reset(state.turret_range, state.programs)
     _health()
     hud.update_pads(arena.defenses)
+    hud.display_charge(0)
     hud.display_pulse(0)
     hud.boss_bar.hide()
     if research.writable:
@@ -169,6 +186,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
     match event.physical_keycode:
         KEY_ESCAPE:
             _close_menus()
+        KEY_S:
+            _toggle_sound()
+        KEY_V:
+            _toggle_motion()
         KEY_B:
             _lab()
         KEY_M:

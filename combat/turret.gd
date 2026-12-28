@@ -8,12 +8,14 @@ signal fired(origin: Vector2, target: Enemy)
 const FIRE_INTERVAL := 0.55
 const MUZZLE_OFFSET := Vector2(0, -18)
 const MAX_LEVEL := 3
+const CRIT_PERIOD := 6
 
 var spec: Spec
 var level := 1
 var cooldown := 0.0
 var attack_range: float
 var shot_count := 0
+var last_report := -1
 var split_period := 0
 var aim := Vector2.RIGHT
 var flash := 0.0
@@ -47,6 +49,10 @@ func advance(delta: float, enemies: Array[Enemy]) -> void:
     if cooldown <= 0.0:
         try_fire(enemies)
         cooldown = FIRE_INTERVAL if spec == null else spec.interval / (1.0 + 0.2 * (level - 1))
+
+
+func critical_volley() -> bool:
+    return shot_count > 0 and shot_count % CRIT_PERIOD == 0
 
 
 func try_fire(enemies: Array[Enemy]) -> void:

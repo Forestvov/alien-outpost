@@ -31,7 +31,7 @@ static func fire(tower: Turret, muzzle: Vector2, target: Enemy, enemies: Array[E
             previous = hit + Vector2(0, -18)
             if disc and current.spec.kind != Enemy.Spec.Kind.BOSS:
                 current.position += origin.direction_to(hit) * (31 if "ricochet" in skills else 18)
-            current.take_damage(current.direct_damage(damage, skills))
+            current.take_damage(current.direct_damage(damage, skills), tower.critical_volley())
             current = null
             var best := 145.0 * 145.0
             for other in enemies:
@@ -57,4 +57,4 @@ static func fire(tower: Turret, muzzle: Vector2, target: Enemy, enemies: Array[E
             enemy.burn = 2.1
             enemy.burn_power = 3 if "smelter" in skills else 1
             fx.beam(muzzle, enemy.position + Vector2(0, -18), color)
-        enemy.take_damage(enemy.direct_damage(damage, skills))
+        enemy.take_damage(enemy.direct_damage(damage, skills), tower.critical_volley())

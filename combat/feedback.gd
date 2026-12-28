@@ -8,6 +8,7 @@ class Hit:
     var blocked: int
     var age := 0.0
     var lethal: bool
+    var critical: bool
     var lane: int
 
 class Trace:
@@ -19,16 +20,18 @@ class Trace:
 var hits: Array[Hit] = []
 var traces: Array[Trace] = []
 var sequence := 0
+var boss_visible := false
 
 
 func clear() -> void:
     hits.clear()
     traces.clear()
     sequence = 0
+    boss_visible = false
     queue_redraw()
 
 
-func show_hit(point: Vector2, hp: int, armor: int, lethal: bool) -> void:
+func show_hit(point: Vector2, hp: int, armor: int, lethal: bool, critical: bool = false) -> void:
     if hits.size() >= 96:
         hits.pop_front()
     var hit := Hit.new()
@@ -46,6 +49,7 @@ func show_hit(point: Vector2, hp: int, armor: int, lethal: bool) -> void:
     hit.lost = hp
     hit.blocked = armor
     hit.lethal = lethal
+    hit.critical = critical
     hit.lane = sequence % 3 - 1
     sequence += 1
     hits.append(hit)
@@ -87,9 +91,19 @@ func _draw() -> void:
         var t := hit.age / LIFETIME
         var fade := minf(1, (1.0 - t) * 3.2)
         var point := hit.origin + Vector2(hit.lane * (9 + 20 * t), -12 - 42 * t)
-        point.y = maxf(76, point.y)
+        var ceiling := 59.0
+        if boss_visible and point.x >= 410 and point.x <= 860:
+            ceiling = 95.0
+        if point.x < 225 or point.x > 1055:
+            ceiling = 151.0
+        point.y = maxf(ceiling + 24, point.y)
         var tint := Color("ffce67") if hit.lethal else Color("fff6e3")
         var size := (24 if hit.lethal else 20) + int(6 * maxf(0, 1.0 - 6 * t))
+        if hit.critical:
+            tint = Color("ff5685")
+            size += 8
+            point.y = maxf(point.y, ceiling + 17 + size)
+            _number(font, point - Vector2(0, size), tr("КРИТ!"), tint, 15, fade)
         if t < 0.24:
             for i in 4:
                 var d := Vector2.from_angle(PI * (0.25 + 0.5 * i))
@@ -98,7 +112,7 @@ func _draw() -> void:
         if hit.lost > 0:
             _number(font, point, str(hit.lost), tint, size, fade)
         if hit.blocked > 0:
-            var offset := 33 if hit.lost > 0 else 0
+            var offset := 39 if hit.lost > 0 else 0
             _number(font, point + Vector2(offset, 0), str(hit.blocked), Color("57deff"), size, fade)
 
 
