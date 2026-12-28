@@ -1,10 +1,10 @@
 # Alien Outpost roadmap
 
-**Status** — Proposed. The 0.2 snapshot remains playable. Implementation starts after owner confirmation. The week ranges, content counts and performance scenarios below are planning estimates.
+**Status** — Approved and in progress. Steps 1 and 2 are complete. Step 3 covers the HUD, arena, reactor and run state. The week ranges, content counts and performance scenarios below are planning estimates.
 
 **Vertical slice goal** — Within 4–6 weeks, a first-time player should be able to read an attack, choose a defense, see how that choice affects survival and want to try a different build. Focus on one polished arena and a short, complete run.
 
-## What exists today
+## Baseline at `v0.2`
 
 | File | Role and implications |
 | --- | --- |
@@ -60,6 +60,8 @@ res://
 Use the main scene to connect the HUD, run state and arena. The wave director requests spawns. The arena tracks living enemies. A turret selects a target and launches a projectile. The enemy emits one death event. Main forwards it to the economy and wave director. HUD buttons request purchases, and the HUD observes the result. Effects consume shot and impact events without changing damage.
 
 ## Migration to 0.3 — weeks 1–2
+
+The local `v0.2` tag preserves the original gameplay. The same 49 assertions produced six failures before step 2 and zero afterwards on Godot 4.8 stable. The windowed checks used a seeded 1280 × 720 frame comparison and simulated button clicks at 960 × 540. The HUD can overlap enemies approaching from the left. Review HUD placement in step 3.
 
 | Step | Work | Acceptance check |
 | --- | --- | --- |

@@ -4,7 +4,7 @@ Alien Outpost is the working title of a commercial isometric tower defense and s
 
 ## Current project
 
-- The team calls this playable snapshot 0.2. The README and script header still say 0.1. See [CHANGELOG.md](CHANGELOG.md) for the baseline and [ROADMAP.md](ROADMAP.md) for the proposed migration.
+- The playable baseline is tagged `v0.2`. The 0.3 migration is underway. See [CHANGELOG.md](CHANGELOG.md) for completed work and [ROADMAP.md](ROADMAP.md) for the remaining steps.
 - Use Godot 4.8 Standard and typed GDScript. The current development machine is a MacBook Pro with M3 Pro and 18 GB RAM. The project uses the compatibility renderer, a 1280 × 720 viewport and `canvas_items` stretching.
 - Open `project.godot` and run the project with F5. The entry point is `res://main.tscn`. Its single `Main` node runs `res://scripts/main.gd`. The script creates the HUD, simulates the run and draws the world.
 - The arena looks isometric. Movement, range checks and hits currently use 2D pixel coordinates. Changing the distance model changes balance.
@@ -12,7 +12,7 @@ Alien Outpost is the working title of a commercial isometric tower defense and s
 ## Working agreement
 
 - Discuss work with the owner in Russian. Write code, comments and technical documentation in English. Keep the existing Russian UI usable and prepare new player-facing text for translation.
-- Present the migration plan and obtain owner confirmation before rewriting existing gameplay code. Work in small, independently testable steps. Keep the game playable between steps.
+- The owner approved the 0.3 migration plan. Work in small, independently testable steps. Keep the game playable between steps.
 - Keep balance changes, bug fixes and structural changes separate. Call out any intentional change to gameplay.
 - Check compatibility with the project's Godot version. Do not silently upgrade the engine, renderer or project format. Obtain approval before adding paid dependencies.
 - Update the changelog after meaningful changes, the roadmap when scope or progress changes and the README when setup or controls change. Keep this guide aligned with the actual entry point.
@@ -33,7 +33,8 @@ Run from the project root with `GODOT` set to the Godot executable. On this Mac 
 
 ```sh
 "$GODOT" --version
+"$GODOT" --headless --path . --script res://tests/gameplay.gd
 "$GODOT" --headless --path . --fixed-fps 60 --quit-after 600
 ```
 
-Inspect output for script and resource errors. This is a startup check only. For gameplay changes, exercise the relevant [regression cases](ROADMAP.md#regression-checklist). For visual changes, run with a window and inspect layering, readability, input and resizing. Report the engine version, checks run and anything left unverified.
+Check the gameplay summary and inspect the output for script and resource errors. The last command checks startup only. For gameplay changes, exercise the relevant [regression cases](ROADMAP.md#regression-checklist). For visual changes, run with a window and inspect layering, readability, input and resizing. Report the engine version, checks run and anything left unverified.

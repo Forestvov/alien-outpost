@@ -2,9 +2,22 @@
 
 ## Unreleased
 
+### Added
+
+- Tagged the playable baseline as `v0.2` in local Git. Excluded Godot caches, local builds and export credentials.
+- Added a seeded headless gameplay suite covering the run loop, targeting, upgrades, low frame rates, defeat and restart.
+
+### Fixed
+
+- Disabled both upgrade buttons on defeat and guarded their callbacks. Restart restores both buttons.
+- Kept defeat as the final state when the reactor falls on the last kill of a wave.
+- Clamped projectile travel to the target to prevent overshooting at low frame rates.
+- Centered the range preview on the same origin used for targeting.
+- Removed the unused wave timer that carried over between runs.
+
 ### Documentation
 
-- Added contributor guidance, a review of the playable prototype and a proposed 0.3 migration with vertical slice milestones. Gameplay, scenes and project settings are unchanged.
+- Added contributor guidance, a review of the playable prototype and a 0.3 migration plan with vertical slice milestones.
 
 ## 0.2 — playable baseline
 
@@ -18,7 +31,7 @@ This is the team's working version. The supplied README and script header identi
 - Five credits per kill, purchasable damage and range upgrades, and waves advanced by kill count.
 - A Russian HUD, game over and restart.
 
-### Known issues
+### Issues at the time of capture
 
 - Upgrade purchases can spend credits and replace the status message after defeat.
 - A wave transition can overwrite the defeat message on the same frame.

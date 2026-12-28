@@ -1,6 +1,6 @@
 extends Node2D
 
-# ALIEN OUTPOST - playable prototype 0.1
+# Alien Outpost
 # Controls: upgrades are available through the buttons in the top-left corner.
 
 const TILE_W := 72.0
@@ -16,7 +16,6 @@ var turret_damage := 1
 var turret_range := 310.0
 var fire_cooldown := 0.0
 var spawn_timer := 1.0
-var wave_timer := 0.0
 var enemies: Array[Dictionary] = []
 var shots: Array[Dictionary] = []
 var game_over := false
@@ -72,10 +71,10 @@ func _make_ui() -> void:
 
     restart_button = Button.new()
     restart_button.text = "Начать заново"
-    restart_button.visible = false
     restart_button.pressed.connect(_restart)
     column.add_child(restart_button)
 
+    _set_game_over(false)
     _update_ui()
 
 func _process(delta: float) -> void:
@@ -84,7 +83,6 @@ func _process(delta: float) -> void:
 
     spawn_timer -= delta
     fire_cooldown -= delta
-    wave_timer += delta
 
     if spawn_timer <= 0.0:
         _spawn_enemy()
@@ -119,8 +117,7 @@ func _process(delta: float) -> void:
             continue
         var target_pos: Vector2 = enemies[target_index]["pos"]
         var shot_pos: Vector2 = shot["pos"]
-        var direction := (target_pos - shot_pos).normalized()
-        shot_pos += direction * 620.0 * delta
+        shot_pos = shot_pos.move_toward(target_pos, 620.0 * delta)
         shot["pos"] = shot_pos
         if shot_pos.distance_to(target_pos) < 16.0:
             enemies[target_index]["hp"] = int(enemies[target_index]["hp"]) - turret_damage
@@ -134,11 +131,9 @@ func _process(delta: float) -> void:
 
     if base_hp <= 0:
         base_hp = 0
-        game_over = true
+        _set_game_over(true)
         status_label.text = "Реактор уничтожен. Попробуй ещё раз."
-        restart_button.visible = true
-
-    if kills >= wave * 8:
+    elif kills >= wave * 8:
         wave += 1
         status_label.text = "Волна %d. Врагов становится больше." % wave
         kills = 0
@@ -186,6 +181,8 @@ func _find_enemy(id: int) -> int:
     return -1
 
 func _upgrade_damage() -> void:
+    if game_over:
+        return
     var cost := 20 + turret_damage * 15
     if credits < cost:
         status_label.text = "Не хватает ресурсов: нужно %d." % cost
@@ -195,6 +192,8 @@ func _upgrade_damage() -> void:
     status_label.text = "Урон турели увеличен."
 
 func _upgrade_range() -> void:
+    if game_over:
+        return
     var cost := 25 + int((turret_range - 310.0) / 10.0) * 10
     if credits < cost:
         status_label.text = "Не хватает ресурсов: нужно %d." % cost
@@ -202,6 +201,12 @@ func _upgrade_range() -> void:
     credits -= cost
     turret_range += 35.0
     status_label.text = "Дальность турели увеличена."
+
+func _set_game_over(ended: bool) -> void:
+    game_over = ended
+    damage_button.disabled = ended
+    range_button.disabled = ended
+    restart_button.visible = ended
 
 func _restart() -> void:
     credits = 0
@@ -214,10 +219,10 @@ func _restart() -> void:
     spawn_timer = 1.0
     enemies.clear()
     shots.clear()
-    game_over = false
+    _set_game_over(false)
     status_label.text = "Защити реактор. Турель стреляет автоматически."
-    restart_button.visible = false
     _update_ui()
+    queue_redraw()
 
 func _update_ui() -> void:
     if not is_instance_valid(hud_label):
@@ -279,7 +284,7 @@ func _draw_base() -> void:
 
 func _draw_turret_range() -> void:
     # Subtle range indicator, intentionally behind the enemies.
-    draw_arc(BASE_POS + Vector2(0, -20), turret_range, 0, TAU, 96, Color(0.15, 0.8, 0.9, 0.13), 2.0)
+    draw_arc(BASE_POS, turret_range, 0, TAU, 96, Color(0.15, 0.8, 0.9, 0.13), 2.0)
 
 func _draw_enemy(enemy: Dictionary) -> void:
     var p: Vector2 = enemy["pos"]

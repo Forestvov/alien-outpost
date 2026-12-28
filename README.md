@@ -1,26 +1,24 @@
-# Alien Outpost — prototype 0.1
+# Alien Outpost
 
-Небольшой игровой прототип изометрической защиты базы от инопланетян.
+A playable isometric defense prototype for PC. The working title may change before release. The original prototype is tagged `v0.2`. Development toward 0.3 is in progress.
 
-## Запуск
-1. Установи Godot 4.8 Standard (не .NET): https://godotengine.org/download/
-2. Распакуй архив.
-3. Открой Godot → Import → выбери `project.godot` из этой папки.
-4. Нажми F6/F5 или кнопку Run Project.
+## Play
 
-## Что уже работает
-- Изометрическая арена, нарисованная процедурно.
-- Реактор в центре.
-- Инопланетяне появляются по краям и идут к базе.
-- Турель автоматически выбирает ближайшую цель и стреляет.
-- За уничтожение врагов выдаются ресурсы.
-- Два улучшения: урон и дальность турели.
-- Волны постепенно усложняются.
-- Поражение и перезапуск.
+1. Open Godot 4.8 Standard.
+2. Import `project.godot` from this folder.
+3. Press F5 to run the project.
 
-## Управление
-Игрок пока не управляет персонажем: это прототип idle / base-defense цикла.
-Все улучшения доступны кнопками слева сверху.
+The turret automatically fires at the nearest alien in range. Each kill earns five credits. Use the upper-left buttons to buy damage or range. Protect the reactor for as many waves as possible. After defeat, use the restart button to start a fresh run. The current interface is in Russian.
 
-## Следующий этап
-Заменить временную геометрическую графику на единый набор изометрических спрайтов, добавить анимации, звуковые эффекты, несколько видов врагов и размещаемые защитные сооружения.
+## Run gameplay checks
+
+From the repository root, set `GODOT` to the Godot executable. For example, on macOS with the app in Downloads, run the following commands.
+
+```sh
+export GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
+"$GODOT" --headless --path . --script res://tests/gameplay.gd
+```
+
+The seeded suite exercises the main scene and exits with a nonzero status on failed checks. Check the output for the final summary and any engine errors. Use a window for visual checks.
+
+See the [contributor guide](AGENTS.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md).
