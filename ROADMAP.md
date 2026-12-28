@@ -1,6 +1,6 @@
 # Alien Outpost roadmap
 
-**Current milestone** — Playable 0.5.1 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
+**Current milestone** — Playable 0.5.2 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
 
 ## Delivered
 
@@ -16,6 +16,7 @@
 | Xenobiology | Added four optional species, persistent samples, three mutation ranks, extra swarm density and an active lure |
 | 0.4.0 | Added critical volleys, chain blasts, sound, recoil, disintegration, automatic salvage visuals and optional camera shake |
 | 0.5.1 | Added two exclusive evolution paths per tower, 3D choice cards, active fields and 16 distinct models |
+| 0.5.2 | Added five weapon synergies, shared range hints, status markers and per-reaction damage tracking |
 
 ## Vertical slice plan
 
@@ -28,7 +29,7 @@ Keep one polished map for the 4–6 week target. Reassess timing after playtests
 | 3. Presentation | Improve attack, destruction and damage animations. Refine ship lighting, silhouettes and effects. Tune combat audio and add English UI | Readability at several resolutions, audio mix and localization pass |
 | 4. PC build | Profile sustained multi-tower runs, check persistence across builds, test a standalone PC export and gather external feedback | Frame-time distribution, save integrity, restart cleanup and playtest notes |
 
-The proposed 0.5.2 experiment is to test elemental interactions between evolved towers. Compare branch pick rates, attack uptime and boss damage first. Module rarity and run statistics remain planned for 0.5.3.
+Playtest how soon players trigger their first reaction. Compare branch picks and boss damage with the reaction totals in the guide. Check whether consuming a gravity well or napalm pool pays off against both scattered and dense waves. Module rarity and broader run statistics remain planned for 0.5.3.
 
 Resolve the working title before public branding. Consider new maps, a larger tree and Steam integration after validating the slice. Confirm major concept changes with the owner.
 
@@ -39,14 +40,19 @@ Resolve the working title before public branding. Consider new maps, a larger tr
 - Confirm that a removed target cancels shots without reward, and that two lethal projectiles give one reward.
 - Verify 5 salvage per ordinary kill, a quota of eight kills times the wave number and a live boss preventing wave completion. Defeat must take priority.
 - Verify one free manual build, paid construction, tower upgrade caps, area damage and slowing. Ship upgrades initially cost 35 and 25.
-- Verify that all four panels pause combat and purchases apply once. Confirm research prerequisites, alternative modes, profile reload and one-use salvage recovery.
+- Verify that all five panels pause combat and purchases apply once. Confirm research prerequisites, alternative modes, profile reload and one-use salvage recovery.
 - Check both rings, all eight attacks, calibration and temporary module cleanup. Confirm actual armor and HP loss and test a lethal splash.
 - Check legacy profiles, species discovery, changes to future spawns, rewards for larger enemies, lure cooldown and persistence on close.
 - Check both forms per defense, postponed choices, automated upgrades, branch isolation, in-flight shots and field cleanup.
+- Test each reaction, same-type recovery, independent groups, field consumption and lethal triggers. Inspect coverage after recalibration and confirm totals reset.
 - Check sixth-volley charge, per-target armor, chain depth, sound, motion, and the 200-enemy chain payout.
 - Test restart after defeat twice, including controls, timers, model cleanup and activated abilities. Run the [load scenarios](README.md#measure-combat-load) in a window and headless.
 
 ## Current prototype checks
+
+Godot 4.8 Standard passed 360 checks including 53 for synergies. The guide was exercised with mouse and keyboard at 1280 × 720 and 960 × 540. The 200-target synergy trial produced 328 reactions in four dense groups, including the 30 warmup steps. On the M3 Pro at 1280 × 720 with VSync disabled, 3,600 measured frames averaged 9.72 ms with a p95 of 14.90 ms. Node counts returned to 275 in a window and 257 headless.
+
+## 0.5.1 checks
 
 Godot 4.8 Standard passed 307 checks including 53 evolution checks. All 12 pads accepted mouse selections at 1280 × 720 and 960 × 540. The evolved 200-target trial on an M3 Pro at 1280 × 720 measured 6.90 ms mean and 7.56 ms p95 over 3,600 steps. Node counts returned to 236 in a window and 218 headless.
 

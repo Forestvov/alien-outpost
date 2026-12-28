@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.2 — Weapon synergies
+
+### Added
+
+- Added Thermal Shock, Conduction, Collapse, Shatter and Napalm Detonation. Each has a distinct flash, combat label, sound cue from the existing bank and per-run damage tally.
+- Added burn and chill indicators and a paused guide on C. It identifies tower pairs, checks their reach and stays available after defeat.
+- Added 53 synergy checks, two in-engine previews and a 200-enemy stress scenario with all five reactions.
+
+### Changed
+
+- Renamed the burn module to «Дожигатель» to reserve «Термошок» for the reaction. The `smelter` ID, triple burn damage and save format are unchanged.
+- In heavy combat, limit ordinary damage numbers in crowded areas while keeping critical and lethal markers. Damage, rewards and counters are independent of these limits.
+
 ## 0.5.1 — Tower evolutions
 
 ### Added

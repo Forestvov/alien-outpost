@@ -18,7 +18,7 @@ static func apply(shot: Projectile, enemies: Array[Enemy], skills: Array[String]
                 var center := point + Vector2.from_angle(i * TAU / 3) * 62
                 fields.add(Form.CLUSTER, center, 53, 0.20 + i * 0.09, 0, 3)
         Form.GRAVITY:
-            fields.add(Form.GRAVITY, point, 130, 1.4)
+            fields.add(Form.GRAVITY, point, 130, 1.4, 0, 0, Vector2.ZERO, shot.source.get_instance_id())
         Form.SHARDS:
             var used: Array[Enemy] = [target]
             for i in 3:
@@ -27,7 +27,7 @@ static func apply(shot: Projectile, enemies: Array[Enemy], skills: Array[String]
                     break
                 used.append(other)
                 fx.beam(point + Vector2.UP * 18, other.position + Vector2.UP * 18, shot.tint)
-                other.slow = maxf(other.slow, 2.4)
+                other.chill(2.4)
                 other.take_damage(3)
         Form.ZERO:
             var radius := shot.source.spec.splash * (1.5 if "fuse" in skills else 1.0)

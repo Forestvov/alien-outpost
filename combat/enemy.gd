@@ -2,6 +2,8 @@ extends Node2D
 
 const Reactor := preload("res://world/reactor.gd")
 const Spec := preload("res://data/enemies/spec.gd")
+enum Element { COLD, HEAT, ARC, RAIL }
+signal contact(element: Element)
 signal died
 signal struck(point: Vector2)
 signal hit(point: Vector2, lost: int, blocked: int, lethal: bool, critical: bool)
@@ -18,6 +20,7 @@ var attack_timer := 0.0
 var armor := 0
 var slow := 0.0
 var frozen := 0.0
+var chilled := 0.0
 var age := 0.0
 var size_factor := 1.0
 var rank := 0
@@ -52,6 +55,22 @@ func mutate(level: int, bonus: int) -> void:
     hp = max_hp
 
 
+func chill(duration: float) -> void:
+    if chilled <= 0.0:
+        queue_redraw()
+    slow = maxf(slow, duration)
+    chilled = maxf(chilled, duration)
+    contact.emit(Element.COLD)
+
+
+func ignite(duration: float, power: int) -> void:
+    if burn <= 0.0:
+        queue_redraw()
+    burn = maxf(burn, duration)
+    burn_power = power
+    contact.emit(Element.HEAT)
+
+
 func direct_damage(amount: int, skills: Array[String]) -> int:
     if slow > 0.0:
         amount += int("venom" in skills) + 2 * int("frostbite" in skills)
@@ -73,8 +92,14 @@ func pull_toward(point: Vector2, distance: float, hull: Vector2) -> void:
 func advance(delta: float, reactor: Reactor) -> void:
     age += delta
     flash = maxf(0, flash - delta)
+    if chilled > 0.0:
+        chilled = maxf(0, chilled - delta)
+        if chilled == 0.0:
+            queue_redraw()
     if burn > 0.0:
         burn -= delta
+        if burn <= 0:
+            queue_redraw()
         burn_timer -= delta
         if burn_timer <= 0:
             burn_timer += 0.5
@@ -86,7 +111,8 @@ func advance(delta: float, reactor: Reactor) -> void:
         slow = maxf(0.0, slow - paused)
         frozen -= paused
         delta -= paused
-        queue_redraw()
+        if frozen == 0.0:
+            queue_redraw()
         if delta <= 0.0:
             return
     skill_timer -= delta
@@ -116,9 +142,9 @@ func advance(delta: float, reactor: Reactor) -> void:
             take_damage(3)
 
 
-func take_damage(amount: int, critical: bool = false, chain_depth: int = 0) -> void:
+func take_damage(amount: int, critical: bool = false, chain_depth: int = 0) -> int:
     if hp <= 0 or amount <= 0:
-        return
+        return 0
     if critical:
         amount *= 2
     var absorbed := mini(armor, amount)
@@ -132,6 +158,7 @@ func take_damage(amount: int, critical: bool = false, chain_depth: int = 0) -> v
         died.emit()
     else:
         queue_redraw()
+    return lost + absorbed
 
 
 func _draw() -> void:
@@ -139,6 +166,14 @@ func _draw() -> void:
         var center := Vector2(0, -19 * size_factor)
         draw_circle(center, 24 * size_factor, Color("74dbff54"))
         draw_arc(center, 24 * size_factor, 0, TAU, 6, Color("c2fbff"), 2.0)
+    if burn > 0.0 or chilled > 0.0:
+        var marker := Vector2(0, -46 * size_factor)
+        if burn > 0.0:
+            draw_circle(marker + Vector2.LEFT * 22, 5, Color("23152d"))
+            draw_circle(marker + Vector2.LEFT * 22, 3.5, Color("ff7838"))
+        if chilled > 0.0:
+            draw_circle(marker + Vector2.RIGHT * 22, 5, Color("23152d"))
+            draw_circle(marker + Vector2.RIGHT * 22, 3.5, Color("62edff"))
     if spec == null or spec.kind == Spec.Kind.BOSS:
         return
     var y := -49.0 * size_factor

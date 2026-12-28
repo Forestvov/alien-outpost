@@ -57,6 +57,8 @@ static func _bounce(tower: Turret, muzzle: Vector2, target: Enemy, enemies: Arra
         previous = end
         if disc and current.spec.kind != Enemy.Spec.Kind.BOSS:
             current.position += tower.position.direction_to(hit) * (31 if "ricochet" in skills else 18)
+        if not disc:
+            current.contact.emit(Enemy.Element.ARC)
         current.take_damage(current.direct_damage(tower.power(), skills), tower.critical_volley())
         if jump + 1 >= count:
             break
@@ -96,6 +98,7 @@ static func _rail(tower: Turret, muzzle: Vector2, point: Vector2, enemies: Array
             continue
         for ray in axes:
             if ray.dot(offset) >= 0 and absf(ray.cross(offset)) <= width:
+                enemy.contact.emit(Enemy.Element.RAIL)
                 enemy.take_damage(enemy.direct_damage(tower.power(), skills), tower.critical_volley())
                 break
 
@@ -108,7 +111,6 @@ static func _fire_cone(tower: Turret, muzzle: Vector2, point: Vector2, enemies: 
         var offset := enemy.position - tower.position
         if offset.length_squared() > tower.attack_range * tower.attack_range or axis.dot(offset) < offset.length() * 0.84:
             continue
-        enemy.burn = 2.1
-        enemy.burn_power = 3 if "smelter" in skills else 1
+        enemy.ignite(2.1, 3 if "smelter" in skills else 1)
         fx.beam(muzzle, enemy.position + Vector2.UP * 18, tower.tint())
         enemy.take_damage(enemy.direct_damage(tower.power(), skills), tower.critical_volley())

@@ -1,9 +1,12 @@
 extends SceneTree
 
+const Kind := preload("res://data/defenses/spec.gd").Kind
 const Main := preload("res://scripts/main.gd")
 const GAME := preload("res://main.tscn")
 const WARMUP := 30
 const SAMPLES := 180
+const SYNERGY_BUILD := [Kind.FIRE, Kind.CRYO, Kind.MORTAR, Kind.MORTAR, Kind.CRYO, Kind.ARC,
+    Kind.ARC, Kind.RAIL, Kind.ARC, Kind.RAIL, Kind.FIRE, Kind.MORTAR]
 const STEP := 1.0 / 60.0
 
 var game: Main
@@ -23,6 +26,8 @@ func _run() -> void:
     print("Display: ", DisplayServer.get_name(), " | Time in microseconds")
     if "--chain" in OS.get_cmdline_user_args():
         await _measure_chain()
+    elif "--synergies" in OS.get_cmdline_user_args():
+        await _measure(200, 0, 1, true, true, true)
     elif "--evolved" in OS.get_cmdline_user_args():
         await _measure(200, 0, 1, true, true)
     elif "--full-arsenal" in OS.get_cmdline_user_args():
@@ -34,7 +39,8 @@ func _run() -> void:
     quit(1 if failed else 0)
 
 
-func _measure(count: int, burst: int, repeats: int, full: bool = false, evolved: bool = false) -> void:
+func _measure(count: int, burst: int, repeats: int, full: bool = false,
+        evolved: bool = false, synergies: bool = false) -> void:
     var baseline := get_node_count()
     var steps := 3600 if full else SAMPLES
     var peak := 0
@@ -47,12 +53,13 @@ func _measure(count: int, burst: int, repeats: int, full: bool = false, evolved:
             game.state.credits = 10000
             for pad in game.hud.pads.size():
                 game._open_pad(pad)
-                game._build(pad, pad % game.arena.defenses.OPTIONS.size())
+                game._build(pad, SYNERGY_BUILD[pad] if synergies else pad % game.arena.defenses.OPTIONS.size())
                 if evolved:
                     for level in 2:
                         game._open_pad(pad)
                         game._build(pad, -1)
-                    game._evolve(pad, int(pad in [1, 2, 3, 5, 6, 8]))
+                    var branch := int(pad in [1, 2, 4, 5, 8]) if synergies else int(pad in [1, 2, 3, 5, 6, 8])
+                    game._evolve(pad, branch)
                     if game.arena.defenses.slots[pad].form == 0:
                         push_error("Missing evolution")
                         failed = true
@@ -63,6 +70,9 @@ func _measure(count: int, burst: int, repeats: int, full: bool = false, evolved:
             var enemy := game.arena.spawn_enemy(game.state.wave)
             var offset := Vector2.from_angle(TAU * index / count) * (190.0 + index % 50)
             enemy.position = game.reactor.position + offset
+            if synergies:
+                var centers := [Vector2(350, 240), Vector2(843, 242), Vector2(762, 545), Vector2(503, 535)]
+                enemy.position = centers[index % 4] + Vector2.from_angle(index * 2.4) * (22 + index % 20)
             if full:
                 enemy.speed = 0.0
             enemy.hp = 100000 if full else 1000
@@ -81,6 +91,11 @@ func _measure(count: int, burst: int, repeats: int, full: bool = false, evolved:
             if step >= WARMUP:
                 ticks.append(elapsed)
                 frames.append(Time.get_ticks_usec() - start)
+        if synergies:
+            print("Reactions ", game.arena.synergies.counts, " damage ", game.arena.synergies.totals)
+            if game.arena.synergies.totals.min() == 0:
+                push_error("Missing reaction in stress scenario")
+                failed = true
         if game.arena.enemies.size() != count or game.reactor.hp != 100:
             push_error("Encounter changed during measurement")
             failed = true

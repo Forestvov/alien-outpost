@@ -7,6 +7,7 @@ const Defenses := preload("res://run/defenses.gd")
 const UI := preload("res://ui/palette.gd")
 const Build := preload("res://ui/build_menu.gd")
 const ResearchTree := preload("res://ui/research_tree.gd")
+signal guide_requested
 signal sound_requested
 signal motion_requested
 signal lab_requested
@@ -20,6 +21,9 @@ signal restart_requested
 
 const Laboratory := preload("res://ui/laboratory.gd")
 const ModulePick := preload("res://ui/module_pick.gd")
+const SynergyGuide := preload("res://ui/synergy_guide.gd")
+var guide := SynergyGuide.new()
+var guide_button: Button
 var lab := Laboratory.new()
 var pick := ModulePick.new()
 var charge: Array[ColorRect] = []
@@ -47,6 +51,7 @@ func _ready() -> void:
     lab_button = UI.button($Layout, Rect2(20, 67, 174, 36), "Лаборатория [B]", UI.MINT, func() -> void: lab_requested.emit())
     modules = UI.button($Layout, Rect2(20, 111, 174, 36), "Модули [M]", UI.GOLD, func() -> void: modules_requested.emit())
     lure = UI.button($Layout, Rect2(1084, 67, 176, 36), "Приманка [R]", Color("ff99aa"), func() -> void: lure_requested.emit())
+    guide_button = UI.button($Layout, Rect2(20, 155, 174, 36), "Синергии [C]", Color("c9a4ff"), guide_requested.emit)
     sound = UI.button($Layout, Rect2(1084, 111, 84, 32), "", UI.PAPER, sound_requested.emit)
     motion = UI.button($Layout, Rect2(1174, 111, 86, 32), "", UI.PAPER, motion_requested.emit)
     sound.tooltip_text = tr("Звуки боя [S]")
@@ -62,6 +67,7 @@ func _ready() -> void:
         charge.append(segment)
     add_child(lab)
     add_child(pick)
+    add_child(guide)
     damage_button.pressed.connect(upgrade_requested.emit.bind(RunState.Upgrade.DAMAGE))
     range_button.pressed.connect(upgrade_requested.emit.bind(RunState.Upgrade.RANGE))
     restart_button.pressed.connect(restart_requested.emit)
@@ -155,11 +161,11 @@ func update_pads(sites: Defenses) -> void:
             UI.paint(pad, UI.MINT, false)
         elif tower.can_evolve():
             pad.text = "III +"
-            pad.tooltip_text = tr("%s • Выбрать эволюцию") % tower.title()
+            pad.tooltip_text = tr("Площадка %d • %s • Выбрать эволюцию") % [i + 1, tower.title()]
             UI.paint(pad, UI.GOLD, true)
         else:
             pad.text = "↑ %d" % tower.level
-            pad.tooltip_text = tower.title()
+            pad.tooltip_text = tr("Площадка %d • %s") % [i + 1, tower.title()]
             if tower.form != Turret.Form.NONE:
                 pad.text = "III A" if tower.form == Turret.Evolution.PAIRS[tower.spec.kind][0] else "III B"
                 pad.tooltip_text += "\n" + tr(Turret.Evolution.DETAILS[tower.form])

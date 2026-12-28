@@ -66,6 +66,24 @@ Manual promotion to level three opens a choice and pauses the simulation. Esc le
 
 Bosses resist displacement. Pulls cannot cross the hull. Direct hits retain the normal critical cadence. Blast and field damage is secondary. A shot already in flight retains its original form. The original gun level still determines its damage at impact. Field timers use the arena clock and clear on restart.
 
+### Weapon synergies
+
+Two combinations work with starter weapons. The other three require at least one evolution. Press C to pause, see the [guide](synergies.png) and compare the current run's reactions. Each row selects a pair by the sum of its effective ranges minus the distance between its centers. Calibration and modules count. Coverage suggests a shared firing lane. Actual contacts determine whether a reaction triggers.
+
+| Reaction | Trigger | Extra damage |
+| --- | --- | --- |
+| Thermal Shock | Apply heat or cold while both burning and chilled, in either order | 4 to each enemy within 86 px |
+| Conduction | Hit a chilled enemy with a coil, chain lightning or electric field | 3 to the target and each of up to three nearest neighbors within 150 px |
+| Collapse | A different mortar lands a shell inside an existing black hole | Consume the well and deal 7 within 130 px of its center |
+| Shatter | A rail shot, triple shot or laser pulse hits an enemy frozen by Absolute Zero | 6 to the target and 5 to each of up to four nearest neighbors within 155 px |
+| Napalm Detonation | A coil discharge or electric field hits an enemy standing in napalm | Consume the pool and deal 6 within 110 px of its center |
+
+Cryo hits, splash, shards and the ship's ice pulse apply chill. Spore and winch slows cannot substitute for cold. Flame cones and napalm apply heat. Plasma and periodic burn damage cannot trigger Thermal Shock by themselves. Reactions preserve burning, chill and remaining freeze time.
+
+A reaction blocks the same type within 100 px for 0.8 s of simulation time. Other types and distant groups remain independent. Successful field triggers immediately retire one zone. Reactions resolve after the volley, even when the triggering shot kills its target. A trigger can score zero if no targets survive. Reaction damage cannot crit, apply elements or start a critical chain. Normal kill rewards apply once.
+
+The [combat overlay](synergy_battle.png) shows up to eight reaction labels. Orange and cyan dots indicate burning and chill. With more than 32 hit markers active, each 90 × 75 px area shows the four newest ordinary numbers plus critical and lethal markers. The guide counts all triggers and sums armor and HP actually removed by reactions. Restart clears these counters.
+
 ### Critical volleys and chains
 
 The ship and each tower count volleys independently. Every sixth volley doubles direct damage after skill bonuses and before armor. A split volley shares its multiplier and muzzle flash. A projectile keeps the critical flag from launch and samples damage at impact. A canceled shot still consumes its volley. Secondary splash, burning, pulse and reflected damage cannot crit. The ship meter turns pink after its fifth volley and clears on the sixth.

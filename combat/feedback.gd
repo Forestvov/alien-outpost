@@ -3,6 +3,7 @@ extends Node2D
 const LIFETIME := 0.78
 
 class Hit:
+    var cluster: Vector2i
     var origin: Vector2
     var lost: int
     var blocked: int
@@ -35,6 +36,7 @@ func show_hit(point: Vector2, hp: int, armor: int, lethal: bool, critical: bool 
     if hits.size() >= 96:
         hits.pop_front()
     var hit := Hit.new()
+    hit.cluster = Vector2i((point / Vector2(90, 75)).floor())
     hit.origin = point
     # Separate simultaneous hits from neighboring targets, including lethal splashes.
     for i in range(hits.size() - 1, maxi(-1, hits.size() - 16), -1):
@@ -87,7 +89,15 @@ func _draw() -> void:
         draw_line(trace.start, trace.end, Color(trace.tint, alpha), 4, true)
         draw_line(trace.start, trace.end, Color(Color.WHITE, alpha), 1.4, true)
     var font := ThemeDB.fallback_font
-    for hit in hits:
+    # Keep the latest ordinary numbers readable under overlapping area attacks.
+    var density: Dictionary[Vector2i, int] = {}
+    for index in range(hits.size() - 1, -1, -1):
+        var hit := hits[index]
+        if hits.size() > 32 and not hit.critical and not hit.lethal:
+            var count := int(density.get(hit.cluster, 0))
+            if count >= 4:
+                continue
+            density[hit.cluster] = count + 1
         var t := hit.age / LIFETIME
         var fade := minf(1, (1.0 - t) * 3.2)
         var point := hit.origin + Vector2(hit.lane * (9 + 20 * t), -12 - 42 * t)

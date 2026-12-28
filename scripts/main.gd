@@ -29,6 +29,7 @@ func _ready() -> void:
     hud.sound_requested.connect(_toggle_sound)
     hud.motion_requested.connect(_toggle_motion)
     hud.display_options(arena.fx.sound.enabled, arena.fx.motion)
+    hud.guide_requested.connect(_guide)
     hud.lab_requested.connect(_lab)
     hud.lab.edited.connect(_save)
     hud.modules_requested.connect(_pick)
@@ -104,10 +105,11 @@ func _health() -> void:
 
 
 func _paused() -> bool:
-    return hud.builder.visible or hud.research.visible or hud.lab.visible or hud.pick.visible
+    return hud.guide.visible or hud.builder.visible or hud.research.visible or hud.lab.visible or hud.pick.visible
 
 
 func _close_menus() -> void:
+    hud.guide.hide()
     hud.lab.hide()
     hud.pick.hide()
     hud.builder.hide()
@@ -124,6 +126,13 @@ func _notification(what: int) -> void:
     if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
         if research.writable and state.total_kills > 0 and not state.game_over:
             _save()
+
+
+func _guide() -> void:
+    var was_open := hud.guide.visible
+    _close_menus()
+    if not was_open:
+        hud.guide.open(arena.synergies, arena.defenses.slots, state.programs, reactor.position)
 
 
 func _lab() -> void:
@@ -191,6 +200,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
             _toggle_sound()
         KEY_V:
             _toggle_motion()
+        KEY_C:
+            _guide()
         KEY_B:
             _lab()
         KEY_M:
@@ -214,7 +225,7 @@ func _research() -> void:
 
 
 func _open_pad(index: int) -> void:
-    if state.game_over or hud.research.visible or hud.lab.visible or hud.pick.visible:
+    if state.game_over or hud.guide.visible or hud.research.visible or hud.lab.visible or hud.pick.visible:
         return
     hud.builder.open(index, arena.defenses, state.credits, state.programs)
 

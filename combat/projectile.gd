@@ -32,7 +32,8 @@ func advance(delta: float, damage: int, skills: Array[String]) -> bool:
     position = target.position
     if source and source.spec:
         damage = source.power(form)
-        target.slow = maxf(target.slow, source.spec.chill)
+        if source.spec.chill > 0.0:
+            target.chill(source.spec.chill)
     elif "hunt" in skills and target.hp * 3 <= target.max_hp:
         damage *= 2
     target.take_damage(target.direct_damage(damage, skills), critical)

@@ -9,6 +9,8 @@ const Defenses := preload("res://run/defenses.gd")
 const ENEMY_SCENE := preload("res://combat/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://combat/projectile.tscn")
 
+const ReactionFX := preload("res://visuals/reaction_fx.gd")
+const Synergies := preload("res://combat/synergies.gd")
 const Chain := preload("res://combat/chain.gd")
 const FX := preload("res://visuals/combat_fx.gd")
 const Cue := preload("res://audio/combat_audio.gd").Cue
@@ -21,6 +23,8 @@ const Fauna := preload("res://progression/fauna.gd")
 signal enemy_killed(boss: bool, bonus: int, sample: bool)
 
 @onready var fields: Fields = $Fields
+@onready var reactions: ReactionFX = $Reactions
+var synergies := Synergies.new()
 var chain := Chain.new()
 @onready var fx: FX = $CombatFX
 var fauna := Fauna.new()
@@ -42,6 +46,9 @@ var preview := -1
 
 
 func _ready() -> void:
+    synergies.fields = fields
+    synergies.arc.connect(feedback.beam)
+    synergies.triggered.connect(_on_reaction)
     turret.position = reactor.position
     turret.fired.connect(launch)
     fx.collector = reactor.position + Vector2.UP * 47
@@ -61,6 +68,8 @@ func reset(attack_range: float, programs: Array[String] = []) -> void:
     fx.clear()
     chain.pending.clear()
     fields.clear()
+    synergies.clear()
+    reactions.clear()
     position = Vector2.ZERO
     effects.clear()
     colors.clear()
@@ -110,6 +119,7 @@ func spawn_enemy(wave: int, spec: Director.Spec = Director.CRAWLER) -> Enemy:
     var index := Fauna.SPECIES.find(spec)
     if index >= 0:
         enemy.mutate(maxi(0, fauna.ranks[index]), fauna.bonus(index))
+    enemy.contact.connect(synergies.contact.bind(enemy))
     enemy.hit.connect(_on_hit)
     enemy.heal_nearby.connect(_heal_nearby)
     enemy.died.connect(_on_enemy_died.bind(enemy))
@@ -120,6 +130,18 @@ func spawn_enemy(wave: int, spec: Director.Spec = Director.CRAWLER) -> Enemy:
     if spec.kind == Director.Spec.Kind.BOSS:
         boss = enemy
     return enemy
+
+
+func _on_reaction(kind: Synergies.Reaction, center: Vector2, damage: int) -> void:
+    reactions.show_reaction(kind, center, damage)
+    match kind:
+        Synergies.Reaction.CONDUCTION:
+            fx.sound.play(Cue.ARC)
+        Synergies.Reaction.SHATTER:
+            fx.sound.play(Cue.CRYO)
+        _:
+            fx.sound.play(Cue.BLAST)
+            fx.kick(1.6)
 
 
 func _on_hit(point: Vector2, hp: int, armor: int, lethal: bool, critical: bool) -> void:
@@ -205,16 +227,19 @@ func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
 
 
 func pulse() -> void:
-    var radius := 800 if "nova" in skills else 235
-    _area(reactor.position, radius, 3, 5.0 if "icewave" in skills else 0.0)
+    var radius := 800.0 if "nova" in skills else Synergies.PULSE_RADIUS
+    _area(reactor.position, radius, 3, 5.0 if "icewave" in skills else 0.0, null, true)
     _effect(reactor.position, radius, 2)
 
 
-func _area(center: Vector2, radius: float, damage: int, slow: float, exclude: Enemy = null) -> void:
+func _area(center: Vector2, radius: float, damage: int, slow: float, exclude: Enemy = null, cold: bool = false) -> void:
     for i in range(enemies.size() - 1, -1, -1):
         var enemy := enemies[i]
         if enemy != exclude and enemy.position.distance_squared_to(center) <= radius * radius:
-            enemy.slow = maxf(enemy.slow, slow)
+            if cold and slow > 0:
+                enemy.chill(slow)
+            else:
+                enemy.slow = maxf(enemy.slow, slow)
             if damage > 0:
                 enemy.take_damage(damage)
 
@@ -222,12 +247,14 @@ func _area(center: Vector2, radius: float, damage: int, slow: float, exclude: En
 func _impact(shot: Projectile) -> void:
     var tower := shot.source
     var fragments := tower != null and tower.spec.kind in [Turret.Spec.Kind.GUN, Turret.Spec.Kind.SNIPER] and "shrapnel" in skills
+    if tower and tower.spec.kind == Turret.Spec.Kind.MORTAR:
+        synergies.mortar(shot.position, tower.get_instance_id())
     if shot.form != Form.NONE:
         Impacts.apply(shot, enemies, skills, fields, feedback, reactor.position)
     if tower and tower.spec and tower.spec.splash > 0.0:
         var spec := tower.spec
         var radius := spec.splash * (1.5 if "fuse" in skills else 1.0)
-        _area(shot.position, radius, spec.power + tower.level - 1, spec.chill, shot.target)
+        _area(shot.position, radius, spec.power + tower.level - 1, spec.chill, shot.target, true)
         if spec.kind == Turret.Spec.Kind.MORTAR:
             fx.explode(shot.position, 0, radius)
         else:
@@ -255,8 +282,10 @@ func _impact(shot: Projectile) -> void:
 func advance(delta: float, damage: int) -> void:
     feedback.boss_visible = boss != null
     feedback.advance(delta)
+    reactions.advance(delta)
     fx.advance(delta)
     position = fx.offset
+    synergies.advance(delta)
     chain.advance(delta, enemies)
     fields.advance(delta, enemies, reactor.position)
     for i in range(effects.size() - 1, -1, -1):
@@ -279,6 +308,7 @@ func advance(delta: float, damage: int) -> void:
                     continue
             shots.remove_at(i)
             shot.free()
+    synergies.resolve(enemies)
     queue_redraw()
 
 
