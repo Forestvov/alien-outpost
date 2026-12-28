@@ -1,14 +1,29 @@
 # Alien Outpost
 
-A playable isometric defense prototype for PC. The working title may change before release. The original prototype is tagged `v0.2`. Development toward 0.3 is in progress.
+A single-player isometric tower defense, roguelite and incremental prototype for PC. Defend a crashed ship, build defenses and recover permanent technology after defeat. The working title may change before release. The original prototype is tagged `v0.2`.
+
+[Battle preview](docs/battle.png) · [Research preview](docs/tree.png) · [Game design and balance](docs/DESIGN.md)
+
+The previews are in-engine captures of a staged boss encounter and a test research profile.
 
 ## Play
 
 1. Open Godot 4.8 Standard.
 2. Import `project.godot` from this folder.
-3. Press F5 to run the project.
+3. Press F5 to run the project. The current interface is in Russian.
 
-The turret automatically fires at the nearest alien in range. Each kill earns five credits. Check reactor health and resources along the top of the screen. Use the bottom-right buttons to upgrade damage or range. Protect the reactor for as many waves as possible. After defeat, use the restart button on the bottom bar to start a fresh run. The current interface is in Russian.
+The ship fires automatically. Press a numbered pad to install a free first defense. Spend salvage from kills on more towers, tower levels or the ship's own damage and range. A boss arrives every fifth wave.
+
+| Input | Action |
+| --- | --- |
+| Pad button or 1–6 | Open construction or upgrade a tower. Both construction and research pause combat |
+| Hover an occupied pad button or the range upgrade | Inspect firing range |
+| T | Open or close research. Select a node and confirm in the details panel |
+| Q | Fire the pulse after unlocking it and beginning a new run |
+| Esc | Close the current panel |
+| New run button after defeat | Restart with the selected research build |
+
+Access points are earned on defeat. New technology and mode selections apply from the next run. The local profile lives in `user://research_v1.cfg`. Its version is checked before loading. An unreadable or incompatible save disables writes for that session. Use `-- --no-profile` after the engine options for a disposable in-memory profile.
 
 ## Run gameplay checks
 
@@ -17,9 +32,10 @@ From the repository root, set `GODOT` to the Godot executable. For example, on m
 ```sh
 export GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
 "$GODOT" --headless --path . --script res://tests/gameplay.gd
+"$GODOT" --headless --path . --script res://tests/progression.gd
 ```
 
-The seeded suite exercises the main scene and exits with a nonzero status on failed checks. Check the output for the final summary and any engine errors. Use a window for visual checks.
+The suites use isolated profiles. The progression suite also writes and removes a unique test file in the Godot user directory. Each suite exits with a nonzero status on failed checks. Check the output for the final summary and any engine errors. Use a window for visual checks.
 
 ## Measure combat load
 

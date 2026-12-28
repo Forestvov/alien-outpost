@@ -2,9 +2,23 @@ extends CanvasLayer
 
 const RunState := preload("res://run/run_state.gd")
 
+const Defenses := preload("res://run/defenses.gd")
+const UI := preload("res://ui/palette.gd")
+const Build := preload("res://ui/build_menu.gd")
+const ResearchTree := preload("res://ui/research_tree.gd")
+signal research_requested
+signal pad_requested(index: int)
+signal pulse_requested
 signal upgrade_requested(upgrade: RunState.Upgrade)
 signal restart_requested
 
+var pads: Array[Button] = []
+var results: Panel
+var summary: Label
+var boss_bar: ProgressBar
+var boss_title: Label
+@onready var builder: Build = $Build
+@onready var research: ResearchTree = $ResearchTree
 @onready var damage_button: Button = %BuyDamage
 @onready var range_button: Button = %BuyRange
 @onready var restart_button: Button = %Restart
@@ -13,14 +27,15 @@ signal restart_requested
 
 
 func _ready() -> void:
+    _create_controls()
     damage_button.pressed.connect(upgrade_requested.emit.bind(RunState.Upgrade.DAMAGE))
     range_button.pressed.connect(upgrade_requested.emit.bind(RunState.Upgrade.RANGE))
     restart_button.pressed.connect(restart_requested.emit)
 
 
 func display_run(state: RunState) -> void:
-    %Credits.text = tr("Ресурсы  %d") % state.credits
-    %Wave.text = tr("Волна  %d") % state.wave
+    %Credits.text = tr("Лом  %d") % state.credits
+    %Wave.text = tr("Волна %d   %d/%d") % [state.wave, state.kills, state.wave * 8]
     %Damage.text = tr("Урон  %d") % state.turret_damage
     %Range.text = tr("Дальность  %d") % int(state.turret_range)
     damage_button.text = tr("Улучшить урон (%d)") % state.price(RunState.Upgrade.DAMAGE)
@@ -28,10 +43,14 @@ func display_run(state: RunState) -> void:
     damage_button.disabled = state.game_over
     range_button.disabled = state.game_over
     restart_button.visible = state.game_over
+    results.visible = state.game_over
+    %Pulse.visible = not state.game_over and "pulse" in state.programs
+    for pad in pads:
+        pad.visible = not state.game_over
 
 
 func display_health(hp: int, maximum: int) -> void:
-    %Health.text = tr("Реактор  %d / %d") % [hp, maximum]
+    %Health.text = tr("Корпус  %d / %d") % [hp, maximum]
     health_meter.max_value = maximum
     health_meter.value = hp
 
@@ -39,3 +58,64 @@ func display_health(hp: int, maximum: int) -> void:
 func show_status(message: String, warning: bool = false) -> void:
     status_label.text = message
     status_label.modulate = Color(1.0, 0.56, 0.46) if warning else Color.WHITE
+
+
+func _create_controls() -> void:
+    for index in Defenses.PADS.size():
+        var point: Vector2 = Defenses.PADS[index]
+        var pad := UI.button($Layout, Rect2(point + Vector2(-30, 12), Vector2(60, 29)),
+            "+", UI.MINT, _choose_pad.bind(index))
+        pads.append(pad)
+    boss_bar = ProgressBar.new()
+    $Layout.add_child(boss_bar)
+    boss_bar.position = Vector2(466, 61)
+    boss_bar.size = Vector2(348, 28)
+    boss_bar.show_percentage = false
+    boss_bar.add_theme_stylebox_override("background", UI.panel(UI.INK, Color("f57998")))
+    boss_bar.add_theme_stylebox_override("fill", UI.panel(Color("982654"), Color("fa6e93")))
+    boss_title = UI.label(boss_bar, Rect2(0, 0, 348, 28), "", 16, Color.WHITE)
+    boss_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    boss_bar.hide()
+    results = Panel.new()
+    $Layout.add_child(results)
+    results.position = Vector2(346, 205)
+    results.size = Vector2(588, 282)
+    results.add_theme_stylebox_override("panel", UI.panel(UI.INK, Color("f57998"), 18))
+    UI.label(results, Rect2(31, 15, 520, 48), "КОРАБЛЬ ПОТЕРЯН", 28, Color("ff7897"))
+    UI.label(results, Rect2(31, 61, 520, 38), "Страховка не покрывает местную фауну.", 19, UI.PAPER)
+    summary = UI.label(results, Rect2(31, 101, 540, 85), "", 18, UI.GOLD)
+    UI.button(results, Rect2(31, 201, 252, 50), "Исследования", UI.PAPER, research_requested.emit)
+    UI.button(results, Rect2(302, 201, 252, 50), "Новый забег", UI.MINT, restart_requested.emit)
+    results.hide()
+    %Research.pressed.connect(research_requested.emit)
+    %Pulse.pressed.connect(pulse_requested.emit)
+
+
+func _choose_pad(index: int) -> void:
+    pad_requested.emit(index)
+
+
+func update_pads(sites: Defenses) -> void:
+    for i in pads.size():
+        var tower := sites.slots[i]
+        pads[i].text = "↑ %d" % tower.level if tower else "+ %d" % (i + 1)
+        pads[i].tooltip_text = tower.spec.title if tower else "Установить оборону"
+        UI.paint(pads[i], tower.spec.tint if tower else UI.MINT, false)
+
+
+func show_results(state: RunState, reward: int, saved: bool) -> void:
+    var info := "Очки доступа   +%d   •   Изучи технологии перед стартом" % reward if saved else "Ошибка записи прогресса на диск"
+    summary.text = "Волна   %d     /     Убито   %d\n%s" % [state.wave, state.total_kills, info]
+    results.show()
+
+
+func display_pulse(remaining: int) -> void:
+    %Pulse.text = "Импульс [Q]" if remaining == 0 else "Зарядка  %d с" % remaining
+    %Pulse.disabled = remaining > 0
+
+func display_boss(title: String, health: int, maximum: int) -> void:
+    boss_bar.visible = health > 0
+    if health > 0 and (boss_bar.value != health or boss_bar.max_value != maximum):
+        boss_bar.max_value = maximum
+        boss_bar.value = health
+        boss_title.text = "%s   %d / %d" % [title, health, maximum]

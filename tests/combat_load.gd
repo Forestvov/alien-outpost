@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 func _run() -> void:
     game = GAME.instantiate() as Main
+    game.research.path = ""
     root.add_child(game)
     game.set_process(false)
     var headless := DisplayServer.get_name() == "headless"

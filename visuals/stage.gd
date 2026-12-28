@@ -1,0 +1,100 @@
+extends Node3D
+
+const Arena := preload("res://world/arena.gd")
+const Moon := preload("res://visuals/moon.gd")
+const Models := preload("res://visuals/models.gd")
+const Geo := preload("res://visuals/facets.gd")
+const Turret := preload("res://combat/turret.gd")
+
+var bodies: Array[ArrayMesh] = []
+var guns: Dictionary[int, ArrayMesh] = {}
+var shadow: ArrayMesh
+var flame: ArrayMesh
+@onready var arena: Arena = $"../Arena"
+
+
+func _ready() -> void:
+    if DisplayServer.get_name() == "headless":
+        set_process(false)
+        return
+    get_viewport().msaa_3d = Viewport.MSAA_2X
+    var camera := Camera3D.new()
+    add_child(camera)
+    camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+    camera.size = 720
+    camera.far = 4000
+    camera.position = Vector3(0, 900, 1558.846)
+    camera.look_at(Vector3.ZERO)
+    camera.current = true
+    _instance(self, Moon.new().build(arena.defenses.PADS))
+    var ship := _instance(self, Models.wreck())
+    ship.position = ground(arena.reactor.position)
+    ship.rotation.y = -0.67
+    for i in 4:
+        bodies.append(Models.alien(i))
+    var shape := Geo.new()
+    shape.disk(Vector3.ZERO, Vector2(20, 16), Color("17132e"))
+    shadow = shape.finish()
+    var shot := Geo.new()
+    shot.orb(Vector3.ZERO, Vector3(11, 7, 7), Color("fff289"), 6)
+    flame = shot.finish()
+    # The built-in mount and flash persist across every run.
+    _draw_gun(arena.turret)
+
+
+func ground(point: Vector2) -> Vector3:
+    return Vector3(point.x - 640, 0, 2 * (point.y - 360))
+
+
+func _instance(parent: Node, mesh: ArrayMesh) -> MeshInstance3D:
+    var model := MeshInstance3D.new()
+    model.mesh = mesh
+    parent.add_child(model)
+    return model
+
+
+func _process(_delta: float) -> void:
+    for enemy in arena.enemies:
+        var model := enemy.get_node_or_null("Body") as MeshInstance3D
+        if not model:
+            model = _instance(enemy, bodies[enemy.spec.kind])
+            model.name = "Body"
+            model.scale = Vector3.ONE * enemy.size_factor
+            var mark := _instance(enemy, shadow)
+            mark.name = "Shadow"
+            mark.scale = model.scale
+        var p := ground(enemy.position)
+        var step := sin(enemy.age * 9.0)
+        var strike := clampf((enemy.attack_timer - 0.68) / 0.22, 0.0, 1.0)
+        var lunge := p.direction_to(ground(arena.reactor.position)) * strike * 15.0
+        model.position = p + lunge + Vector3.UP * (2.0 + 2.0 * step)
+        model.rotation.z = step * 0.11
+        model.rotation.y = clampf((640 - enemy.position.x) * 0.0016, -0.6, 0.6)
+        enemy.get_node("Shadow").position = p + Vector3.UP * 1.0
+        if enemy.slow > 0.0:
+            model.scale = Vector3.ONE * enemy.size_factor * 0.92
+        else:
+            model.scale = Vector3.ONE * enemy.size_factor
+    _draw_gun(arena.turret)
+    for tower in arena.defenses.slots:
+        if tower:
+            _draw_gun(tower)
+
+
+func _draw_gun(tower: Turret) -> void:
+    var model := tower.get_node_or_null("Weapon") as MeshInstance3D
+    var kind := int(tower.spec.kind) if tower.spec else -1
+    var key := (kind + 1) * 10 + tower.level
+    if not guns.has(key):
+        guns[key] = Models.gun(kind, tower.level)
+    if not model:
+        model = _instance(tower, guns[key])
+        model.name = "Weapon"
+        var flare := _instance(model, flame)
+        flare.name = "Flash"
+        flare.position = Vector3(42, 26 if tower.spec else 6, 0)
+    if model.mesh != guns[key]:
+        model.mesh = guns[key]
+    model.get_node("Flash").visible = tower.flash > 0.0
+    model.position = ground(tower.position) + Vector3.UP * (9 if tower.spec else 63)
+    model.rotation.y = -atan2(tower.aim.y * 2, tower.aim.x)

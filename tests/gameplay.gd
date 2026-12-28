@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 func _run() -> void:
     game = GAME.instantiate() as Main
+    game.research.path = ""
     root.add_child(game)
     game.set_process(false)
     seed(12345)
@@ -189,7 +190,7 @@ func _test_defeat() -> void:
     game._process(STEP)
     _check(game.state.game_over and game.state.wave == 1, "Defeat takes priority over wave advance")
     var message := game.hud.status_label.text
-    _check(message.contains("Реактор уничтожен"), "Defeat message wins on simultaneous kill")
+    _check(message.contains("Корабль уничтожен"), "Defeat message wins on simultaneous kill")
     _check(game.hud.damage_button.disabled and game.hud.range_button.disabled, "Disable both purchases")
     var balance := game.state.credits
     game.hud.damage_button.pressed.emit()

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/enemies/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 3
+title = "Директор кратера"
+health = 34
+pace = 0.69
+contact = 12
+armor = 5
+rush = true

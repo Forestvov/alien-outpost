@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/enemies/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 0
+title = "Лупоглаз"
+health = 2
+pace = 1.0
+contact = 4
+armor = 0
+rush = false

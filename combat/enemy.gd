@@ -1,40 +1,62 @@
 extends Node2D
 
 const Reactor := preload("res://world/reactor.gd")
-
+const Spec := preload("res://data/enemies/spec.gd")
 signal died
+signal struck(point: Vector2)
 
 const ATTACK_DISTANCE := 52.0
 const ATTACK_INTERVAL := 0.9
-
+var spec: Spec
 var max_hp := 1
 var hp := max_hp
 var speed: float
 var damage: int
 var attack_timer := 0.0
+var armor := 0
+var slow := 0.0
+var age := 0.0
+var size_factor := 1.0
 
 
-func setup(wave: int, spawn: Vector2) -> void:
+func setup(wave: int, spawn: Vector2, definition: Spec) -> void:
+    spec = definition
     position = spawn
-    max_hp = 2 + int(wave / 3)
+    max_hp = spec.health + int(wave / 3) + maxi(0, wave - 4) ** 2
+    if spec.kind == Spec.Kind.BOSS:
+        max_hp += 10 * (wave - 5)
     hp = max_hp
-    speed = 24.0 + minf(wave * 1.4, 24.0)
-    damage = 4 + int(wave / 4)
+    armor = spec.armor
+    speed = (24.0 + minf(wave * 1.4, 24.0)) * spec.pace
+    damage = spec.contact + int(wave / 4)
+    size_factor = [1.0, 0.82, 1.24, 2.0][spec.kind]
 
 
 func advance(delta: float, reactor: Reactor) -> void:
-    var direction := (reactor.position - position).normalized()
-    position += direction * speed * delta
+    age += delta
+    slow = maxf(0.0, slow - delta)
+    var pace := speed * (0.4 if slow > 0.0 else 1.0)
+    if spec.rush and fmod(age, 3.2) > 2.6:
+        pace *= 2.4
+    var distance := position.distance_to(reactor.position)
+    # Stop on the hull perimeter so attackers stay visible around the wreck.
+    if distance > 46.0:
+        position = position.move_toward(reactor.position, minf(pace * delta, distance - 46.0))
     attack_timer -= delta
     if attack_timer <= 0.0 and position.distance_to(reactor.position) < ATTACK_DISTANCE:
         reactor.take_damage(damage)
         attack_timer = ATTACK_INTERVAL
+        struck.emit(position)
+        if reactor.reflect:
+            take_damage(3)
 
 
 func take_damage(amount: int) -> void:
     if hp <= 0 or amount <= 0:
         return
-    hp = maxi(0, hp - amount)
+    var absorbed := mini(armor, amount)
+    armor -= absorbed
+    hp = maxi(0, hp - (amount - absorbed))
     if hp == 0:
         died.emit()
     else:
@@ -42,19 +64,11 @@ func take_damage(amount: int) -> void:
 
 
 func _draw() -> void:
-    # Movement changes the node transform. Only HP changes invalidate the drawing.
-    var shadow := PackedVector2Array()
-    for i in 24:
-        var angle := TAU * float(i) / 24.0
-        shadow.append(Vector2(cos(angle) * 17, 12 + sin(angle) * 8))
-    draw_colored_polygon(shadow, Color(0.01, 0.02, 0.025, 0.65))
-    draw_colored_polygon(PackedVector2Array([
-        Vector2(-13, 1), Vector2(-8, -15), Vector2(0, -21),
-        Vector2(10, -14), Vector2(14, 3), Vector2(0, 12)
-    ]), Color(0.34, 0.72, 0.43))
-    draw_circle(Vector2(0, -18), 9, Color(0.48, 0.86, 0.53))
-    draw_circle(Vector2(-4, -19), 2, Color(0.9, 0.2, 0.18))
-    draw_circle(Vector2(4, -19), 2, Color(0.9, 0.2, 0.18))
-    var ratio := float(hp) / max_hp
-    draw_rect(Rect2(-13, -32, 26, 4), Color(0.12, 0.08, 0.08))
-    draw_rect(Rect2(-13, -32, 26.0 * ratio, 4), Color(0.95, 0.3, 0.22))
+    if spec == null or spec.kind == Spec.Kind.BOSS:
+        return
+    var y := -49.0 * size_factor
+    var width := 32.0 * size_factor
+    draw_rect(Rect2(-width / 2 - 1, y - 1, width + 2, 6), Color("17102f"))
+    draw_rect(Rect2(-width / 2, y, width * hp / max_hp, 4), Color("ff617e"))
+    if armor > 0:
+        draw_rect(Rect2(-width / 2, y - 4, width * armor / spec.armor, 3), Color("5eecff"))

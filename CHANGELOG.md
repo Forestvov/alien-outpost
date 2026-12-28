@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## Unreleased — crash-site prototype
+
+### Added
+
+- Added six construction pads, three upgradeable defenses, three alien species and the Crater Director boss every fifth wave.
+- Added a 24-node research graph with six branches, switchable modes, active and automatic abilities, defeat rewards and local profile persistence.
+- Added a procedural 3D crash site, ship, rotating weapons, animated creatures, attack flashes and impact effects. The orthographic presentation shares the existing 2D simulation.
+- Added isolated progression tests and a disposable profile flag.
+
+### Changed
+
+- The protected target is now a crashed ship. Its hull uses the existing reactor health component.
+- Wave composition, spawn pacing and HP scaling now reflect the extra defenses. Attackers stop at the hull. The ship retains its original damage, range, firing cadence and upgrade prices.
+- The HUD now provides construction, a boss health bar, research, a defeat summary and a new-run action. Construction and research pause the simulation.
+
+## 0.3 migration — steps 1–4
 
 ### Added
 

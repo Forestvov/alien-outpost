@@ -13,14 +13,22 @@ var kills: int
 var turret_damage: int
 var turret_range: float
 var game_over: bool
+var total_kills := 0
+var programs: Array[String] = []
+var bonus := 0
+var pulse_time := 0.0
 
 
 func _init() -> void:
     reset()
 
 
-func reset() -> void:
-    credits = 0
+func reset(skills: Array[String] = [], reserve: int = 0) -> void:
+    credits = reserve
+    programs = skills
+    total_kills = 0
+    bonus = 0
+    pulse_time = 0.0
     wave = 1
     kills = 0
     turret_damage = 1
@@ -29,19 +37,30 @@ func reset() -> void:
     changed.emit()
 
 
-func record_kill() -> void:
+func record_kill(boss: bool = false) -> void:
+    total_kills += 1
+    if "bounty" in programs and total_kills % 5 == 0:
+        credits += 5
+    if "charge" in programs:
+        pulse_time = maxf(0.0, pulse_time - 1.0)
+    if boss:
+        credits += 25
+        if "symbiosis" in programs:
+            bonus += 2
     credits += KILL_REWARD
     kills += 1
     changed.emit()
 
 
 # Resolve the whole frame before advancing a wave. A lethal attack wins ties.
-func finish_frame(reactor_destroyed: bool) -> void:
+func finish_frame(reactor_destroyed: bool, boss_alive: bool = false) -> void:
     if game_over:
         return
     if reactor_destroyed:
         game_over = true
-    elif kills >= wave * 8:
+    elif not boss_alive and kills >= wave * 8:
+        if "grant" in programs:
+            credits += 10
         wave += 1
         kills = 0
     else:
