@@ -4,7 +4,7 @@ Alien Outpost is the working title of a single-player tower defense, roguelite a
 
 ## Current project
 
-- The playable baseline is tagged `v0.2`. The 0.5.2 crash-site prototype builds on the 0.3 migration. See [CHANGELOG.md](CHANGELOG.md) for completed work and [ROADMAP.md](ROADMAP.md) for the remaining steps.
+- The playable baseline is tagged `v0.2`. The 0.6.0 crash-site prototype builds on the 0.3 migration. See [CHANGELOG.md](CHANGELOG.md) for completed work and [ROADMAP.md](ROADMAP.md) for the remaining steps.
 - Use Godot 4.8 Standard and typed GDScript. The current development machine is a MacBook Pro with M3 Pro and 18 GB RAM. The project uses the compatibility renderer, a 1280 × 720 viewport and `canvas_items` stretching.
 - Open `project.godot` and run the project with F5. The entry point is `res://main.tscn`. `scripts/main.gd` connects the scenes, schedules spawns and coordinates restart and end-of-frame decisions.
 - `world/arena.tscn` owns spawn positions, the crashed ship, defenses and active combat nodes. Keep the enemy and projectile layers at the arena origin. All positions use arena-local coordinates. `world/reactor.gd` retains the reactor name internally and owns hull HP, repairs and damage events.
@@ -17,6 +17,7 @@ Alien Outpost is the working title of a single-player tower defense, roguelite a
 - `data/defenses/evolution.gd` maps each defense kind to two forms. Store the choice on the active turret. Projectiles retain their launch form. Keep special impacts in `combat/evolved_impacts.gd` and timed zones in `combat/fields.gd`. The selection cards and battle models share `visuals/evolution_models.gd`.
 - `run/modules.gd` owns temporary choices. Keep research programs separate from the arena's combined skill list. `progression/fauna.gd` owns lifetime samples and mutations. Apply mutations on spawn. Preserve the numeric species IDs used by the profile.
 - `visuals/stage.gd` maps arena coordinates to procedural meshes under an orthographic camera. The 3D layer is skipped in headless mode. Combat still uses pixel distances. Preserve this mapping when editing visuals.
+- See [art direction and sources](docs/ART.md) for the illustration, procedural models and screen-space ink pass. Keep the ship mount and barrel constants in `visuals/models.gd` aligned with the visual muzzle in the arena. Use the windowed art checks in the README for camera, pad and animation changes.
 - `progression/research.gd` stores the local profile. Keep persistent IDs stable. Never use the player's profile for automated tests. Set the profile path before adding a game instance to the tree, or use the disposable launch flag below.
 
 ## Working agreement
@@ -49,6 +50,7 @@ Run from the project root with `GODOT` set to the Godot executable. On this Mac 
 "$GODOT" --headless --path . --script res://tests/combat_feedback.gd
 "$GODOT" --headless --path . --script res://tests/evolutions.gd
 "$GODOT" --headless --path . --script res://tests/synergies.gd
+"$GODOT" --headless --path . --script res://tests/art.gd
 "$GODOT" --headless --path . --fixed-fps 60 --quit-after 600 -- --no-profile
 ```
 

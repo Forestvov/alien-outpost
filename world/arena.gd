@@ -13,6 +13,7 @@ const ReactionFX := preload("res://visuals/reaction_fx.gd")
 const Synergies := preload("res://combat/synergies.gd")
 const Chain := preload("res://combat/chain.gd")
 const FX := preload("res://visuals/combat_fx.gd")
+const Models := preload("res://visuals/models.gd")
 const Cue := preload("res://audio/combat_audio.gd").Cue
 const Feedback := preload("res://combat/feedback.gd")
 const Form := Turret.Form
@@ -204,7 +205,7 @@ func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
     var gun := source if source else turret
     # Match the orthographic muzzle in screen space without changing flight time.
     var barrel := Vector2(gun.aim.x, gun.aim.y * 2.0).normalized()
-    var mount_height := 35.0 if source else 69.0
+    var mount_height := 35.0 if source else Models.SHIP_MOUNT + Models.SHIP_BARREL
     var muzzle := gun.position + Vector2(barrel.x * 36, barrel.y * 18 - mount_height * 0.866)
     if gun.shot_count != gun.last_report:
         gun.last_report = gun.shot_count

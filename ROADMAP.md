@@ -1,6 +1,6 @@
 # Alien Outpost roadmap
 
-**Current milestone** — Playable 0.5.2 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
+**Current milestone** — Playable 0.6.0 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
 
 ## Delivered
 
@@ -17,6 +17,7 @@
 | 0.4.0 | Added critical volleys, chain blasts, sound, recoil, disintegration, automatic salvage visuals and optional camera shake |
 | 0.5.1 | Added two exclusive evolution paths per tower, 3D choice cards, active fields and 16 distinct models |
 | 0.5.2 | Added five weapon synergies, shared range hints, status markers and per-reaction damage tracking |
+| 0.6.0 | Built the illustrated courier crash site, cel-shaded cast, flight deck and shared outlines for gameplay and previews |
 
 ## Vertical slice plan
 
@@ -29,7 +30,7 @@ Keep one polished map for the 4–6 week target. Reassess timing after playtests
 | 3. Presentation | Improve attack, destruction and damage animations. Refine ship lighting, silhouettes and effects. Tune combat audio and add English UI | Readability at several resolutions, audio mix and localization pass |
 | 4. PC build | Profile sustained multi-tower runs, check persistence across builds, test a standalone PC export and gather external feedback | Frame-time distribution, save integrity, restart cleanup and playtest notes |
 
-Playtest how soon players trigger their first reaction. Compare branch picks and boss damage with the reaction totals in the guide. Check whether consuming a gravity well or napalm pool pays off against both scattered and dense waves. Module rarity and broader run statistics remain planned for 0.5.3.
+Playtest how soon players trigger their first reaction. Compare branch picks and boss damage with the reaction totals in the guide. Check whether consuming a gravity well or napalm pool pays off against both scattered and dense waves. Module rarity and broader run statistics are deferred while the team evaluates the 0.6 art direction.
 
 Resolve the working title before public branding. Consider new maps, a larger tree and Steam integration after validating the slice. Confirm major concept changes with the owner.
 
@@ -49,6 +50,10 @@ Resolve the working title before public branding. Consider new maps, a larger tr
 - Test restart after defeat twice, including controls, timers, model cleanup and activated abilities. Run the [load scenarios](README.md#measure-combat-load) in a window and headless.
 
 ## Current prototype checks
+
+Godot 4.8 Standard passed 360 gameplay checks and 46 art checks headless. Both 1280 × 720 and 960 × 540 passed the 46 art checks plus 27 windowed checks. In the 200-target synergy trial, 3,600 measured frames on the M3 Pro at 1280 × 720 with VSync disabled averaged 9.87 ms with p95 at 14.22 ms. The encounter produced the same 328 reactions as 0.5.2 and returned to 282 nodes in a window. Verify readability on target PCs before locking the style.
+
+## 0.5.2 checks
 
 Godot 4.8 Standard passed 360 checks including 53 for synergies. The guide was exercised with mouse and keyboard at 1280 × 720 and 960 × 540. The 200-target synergy trial produced 328 reactions in four dense groups, including the 30 warmup steps. On the M3 Pro at 1280 × 720 with VSync disabled, 3,600 measured frames averaged 9.72 ms with a p95 of 14.90 ms. Node counts returned to 275 in a window and 257 headless.
 

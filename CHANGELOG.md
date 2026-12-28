@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0 — Unlicensed landing
+
+### Added
+
+- Added an illustrated lunar clearing, a parcel courier wreck with drifting exhaust, a crooked parking sign, scattered packages and an original winged parcel emblem.
+- Added cel shading, a depth-based outline pass, rounded barrels, eight updated creature designs, a monocled Crater Director and movement tied to the simulation clock.
+- Added [art provenance](docs/ART.md), scene captures, procedural mesh checks and windowed projection, mutation, pause and restart checks.
+
+### Changed
+
+- Updated the flight deck, pad buttons, evolution previews, healer icon and defeat message. Moved health markers above the new silhouettes and aligned the muzzle effect with the raised ship cannon.
+- Kept tower positions, combat calculations, research IDs, profile format and controls intact. The visual pass takes priority over the previously proposed module update.
+
 ## 0.5.2 — Weapon synergies
 
 ### Added

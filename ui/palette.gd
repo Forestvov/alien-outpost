@@ -2,8 +2,8 @@ extends RefCounted
 
 const MINT := Color("78ffe1")
 const GOLD := Color("ffcd75")
-const INK := Color("110f22")
-const PAPER := Color("ebe9ff")
+const INK := Color("241a35")
+const PAPER := Color("fff3e5")
 
 
 static func panel(fill: Color, edge: Color, radius: int = 9) -> StyleBoxFlat:

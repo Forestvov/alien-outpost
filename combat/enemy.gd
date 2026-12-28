@@ -167,7 +167,7 @@ func _draw() -> void:
         draw_circle(center, 24 * size_factor, Color("74dbff54"))
         draw_arc(center, 24 * size_factor, 0, TAU, 6, Color("c2fbff"), 2.0)
     if burn > 0.0 or chilled > 0.0:
-        var marker := Vector2(0, -46 * size_factor)
+        var marker := Vector2(0, -53 * size_factor)
         if burn > 0.0:
             draw_circle(marker + Vector2.LEFT * 22, 5, Color("23152d"))
             draw_circle(marker + Vector2.LEFT * 22, 3.5, Color("ff7838"))
@@ -176,7 +176,7 @@ func _draw() -> void:
             draw_circle(marker + Vector2.RIGHT * 22, 3.5, Color("62edff"))
     if spec == null or spec.kind == Spec.Kind.BOSS:
         return
-    var y := -49.0 * size_factor
+    var y := -56.0 * size_factor
     var width := 32.0 * size_factor
     draw_rect(Rect2(-width / 2 - 1, y - 1, width + 2, 6), Color("17102f"))
     draw_rect(Rect2(-width / 2, y, width * hp / max_hp, 4), Color("ff617e"))

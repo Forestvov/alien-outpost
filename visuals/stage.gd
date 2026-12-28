@@ -1,7 +1,10 @@
 extends Node3D
 
 const Arena := preload("res://world/arena.gd")
+const Critters := preload("res://visuals/critters.gd")
+const Courier := preload("res://visuals/courier.gd")
 const Moon := preload("res://visuals/moon.gd")
+const Ink := preload("res://visuals/ink.gd")
 const Models := preload("res://visuals/models.gd")
 const Geo := preload("res://visuals/facets.gd")
 const Turret := preload("res://combat/turret.gd")
@@ -12,6 +15,7 @@ var bodies: Array[ArrayMesh] = []
 var guns: Dictionary[int, ArrayMesh] = {}
 var shadow: ArrayMesh
 var flame: ArrayMesh
+var smoke: Array[MeshInstance3D] = []
 @onready var arena: Arena = $"../Arena"
 
 
@@ -28,24 +32,20 @@ func _ready() -> void:
     camera.position = Vector3(0, 900, 1558.846)
     camera.look_at(Vector3.ZERO)
     camera.current = true
+    Ink.attach(camera)
+    add_child(Moon.ground())
     _instance(self, Moon.new().build(arena.defenses.PADS))
-    var ship := _instance(self, Models.wreck())
+    add_child(Moon.parking_sign())
+    var vapor := Courier.exhaust()
+    for i in 4:
+        smoke.append(_instance(self, vapor))
+    var ship := _instance(self, Courier.build())
     ship.position = ground(arena.reactor.position)
     ship.rotation.y = -0.67
-    var sun := DirectionalLight3D.new()
-    add_child(sun)
-    sun.look_at(Vector3(0.74, -1.0, -0.5))
-    sun.light_color = Color("ffe6cc")
-    sun.light_energy = 0.87
-    sun.shadow_enabled = true
-    sun.directional_shadow_max_distance = 2800.0
-    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-    sun.shadow_bias = 0.03
-    sun.shadow_normal_bias = 0.6
-    for i in 8:
-        bodies.append(Models.alien(i))
+    for i in Critters.Kind.size():
+        bodies.append(Critters.new().build(i as Critters.Kind))
     var shape := Geo.new()
-    shape.disk(Vector3.ZERO, Vector2(20, 16), Color("17132e"))
+    shape.disk(Vector3.ZERO, Vector2(20, 16), Color("56314f"))
     shadow = shape.finish()
     var shot := Geo.new()
     shot.orb(Vector3.ZERO, Vector3(11, 7, 7), Color("fff289"), 6)
@@ -68,6 +68,12 @@ func _instance(parent: Node, mesh: ArrayMesh) -> MeshInstance3D:
 func _process(_delta: float) -> void:
     camera.h_offset = -arena.position.x
     camera.v_offset = arena.position.y
+    # Use the arena clock so pausing and restart also stop and reset the plume.
+    for i in smoke.size():
+        var t := fmod(arena.fx.phase * 0.47 + i * 0.25, 1.0)
+        var size := 0.06 + sin(PI * t) * 0.87
+        smoke[i].scale = Vector3.ONE * size
+        smoke[i].position = Vector3(-112 - 51 * t + sin(t * TAU) * 8, 24 + 74 * t, -14)
     for enemy in arena.enemies:
         var model := enemy.get_node_or_null("Body") as MeshInstance3D
         if not model:
@@ -78,7 +84,8 @@ func _process(_delta: float) -> void:
             mark.name = "Shadow"
             mark.scale = model.scale
         var p := ground(enemy.position)
-        var step := sin(enemy.age * 9.0)
+        var pace := 15.0 if enemy.spec.kind == Critters.Kind.RUNNER else 8.5
+        var step := sin(enemy.age * pace) if enemy.frozen <= 0.0 else 0.0
         var strike := clampf((enemy.attack_timer - 0.68) / 0.22, 0.0, 1.0)
         var lunge := p.direction_to(ground(arena.reactor.position)) * strike * 15.0
         model.position = p + lunge + Vector3.UP * (2.0 + 2.0 * step)
@@ -86,10 +93,9 @@ func _process(_delta: float) -> void:
         model.rotation.y = clampf((640 - enemy.position.x) * 0.0016, -0.6, 0.6)
         enemy.get_node("Shadow").position = p + Vector3.UP * 1.0
         model.position.y += 52.0 * enemy.flash
-        if enemy.slow > 0.0:
-            model.scale = Vector3.ONE * enemy.size_factor * 0.92
-        else:
-            model.scale = Vector3.ONE * enemy.size_factor
+        var squash := step * 0.068 - enemy.flash * 0.9
+        var size := enemy.size_factor * (0.92 if enemy.slow > 0.0 else 1.0)
+        model.scale = Vector3(1.0 - squash * 0.5, 1.0 + squash, 1.0 - squash * 0.5) * size
     _draw_gun(arena.turret)
     for tower in arena.defenses.slots:
         if tower:
@@ -107,7 +113,7 @@ func _draw_gun(tower: Turret) -> void:
         model.name = "Weapon"
         var flare := _instance(model, flame)
         flare.name = "Flash"
-        flare.position = Vector3(42, 26 if tower.spec else 6, 0)
+        flare.position = Vector3(42, 26 if tower.spec else Models.SHIP_BARREL, 0)
     if tower.spec:
         var mount := tower.get_node_or_null("Mount") as MeshInstance3D
         if not mounts.has(key):
@@ -121,7 +127,7 @@ func _draw_gun(tower: Turret) -> void:
     if model.mesh != guns[key]:
         model.mesh = guns[key]
     model.get_node("Flash").visible = tower.flash > 0.0
-    model.position = ground(tower.position) + Vector3.UP * (9 if tower.spec else 63)
+    model.position = ground(tower.position) + Vector3.UP * (9 if tower.spec else Models.SHIP_MOUNT)
     model.rotation.y = -atan2(tower.aim.y * 2, tower.aim.x)
     var recoil := pow(tower.flash * 10, 2)
     model.position -= model.basis.x * recoil * (8.0 if kind in [1, 4, 7] else 4.5)

@@ -18,7 +18,7 @@ border_color = Color(0.24, 0.88, 0.87, 1)
 bg_color = Color(0.12, 0.22, 0.26, 1)
 
 [sub_resource type="StyleBoxFlat" id="Health"]
-bg_color = Color(0.24, 0.88, 0.87, 1)
+bg_color = Color(0.78, 1, 0.34, 1)
 
 [sub_resource type="StyleBoxFlat" id="Normal"]
 bg_color = Color(0.15, 0.13, 0.26, 1)
@@ -68,6 +68,11 @@ theme_override_styles/panel = SubResource("Bar")
 [node name="Row" type="HBoxContainer" parent="Layout/Stats"]
 layout_mode = 2
 theme_override_constants/separation = 15
+
+[node name="Emblem" type="Control" parent="Layout/Stats/Row"]
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Title" type="Label" parent="Layout/Stats/Row"]
 layout_mode = 2

@@ -4,7 +4,7 @@
 
 An emergency gun buys time to inspect two rings of six sockets around a wreck. The first manual structure costs nothing. The outer ring intercepts packs near the spawn lanes. Inner towers can cover multiple approaches. Spend salvage on additional towers, tower levels or ship damage and range. Use temporary modules to specialize. Increase enemy rewards and risk in the laboratory when defenses can handle more pressure. Defeat converts the run into access points for the next expedition.
 
-The intended tone is absurd frontier science fiction. The top-hatted Crater Director is collecting a parking fee from a wreck. The insurance terminal blames local wildlife. All geometry, characters and interfaces are original procedural work in this repository.
+The intended tone is absurd frontier science fiction. A parcel carrier has crashed beside a no-parking sign. The top-hatted Crater Director wants the fine paid even if the wildlife eats every parcel. The [art notes](ART.md) cover the illustrated floor, original procedural models and palette.
 
 ## Encounter tuning
 

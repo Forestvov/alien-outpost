@@ -112,7 +112,7 @@ static func build(g: Geometry, form: Form, tint: Color) -> void:
 
 
 static func _tube(g: Geometry, center: Vector3, length: float, width: float, color: Color) -> void:
-    g.box(center, Vector3(length, width, width), STEEL)
+    g.tube(center, length, width * 0.61, STEEL)
     var tip := center + Vector3.RIGHT * (length / 2)
-    g.box(tip - Vector3.RIGHT * 4, Vector3(6, width + 2, width + 2), color)
-    g.box(tip, Vector3(2, width, width), DARK)
+    g.tube(tip - Vector3.RIGHT * 5, 8, width * 0.61 + 2.0, color)
+    g.tube(tip, 3, width * 0.55, DARK)

@@ -31,5 +31,5 @@ func _draw() -> void:
         draw_circle(eye + Vector2(3, -1), 1.4, Color.WHITE)
     if kind == 3:
         draw_rect(Rect2(11, 6, 30, 8), Color.WHITE)
-        draw_rect(Rect2(24, 4, 4, 11), Color("e04864"))
-        draw_rect(Rect2(20, 8, 12, 4), Color("e04864"))
+        for i in 3:
+            draw_line(Vector2(19 + i * 7, 6), Vector2(18 + i * 7, 14), Color("257d77"), 3)

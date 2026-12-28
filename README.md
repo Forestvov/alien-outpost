@@ -1,10 +1,12 @@
-# Alien Outpost 0.5.2
+# Alien Outpost 0.6.0
 
 A single-player isometric tower defense, roguelite and incremental prototype for PC. Defend a crashed ship, build defenses and recover permanent technology after defeat. The working title may change before release. The original prototype is tagged `v0.2`.
 
-[Synergy guide](docs/synergies.png) · [Reactions in combat](docs/synergy_battle.png) · [Evolution choice](docs/evolution.png) · [Evolved defenses](docs/evolved_battle.png) · [Battle](docs/battle.png) · [Arsenal](docs/arsenal.png) · [Laboratory](docs/lab.png) · [Research](docs/tree.png) · [Game design and balance](docs/DESIGN.md)
+![Courier under attack in a staged 0.6 encounter](docs/courier_battle.png)
 
-The previews are in-engine captures using staged encounters and test profiles.
+[Landing](docs/landing.png) · [Evolution choice](docs/courier_evolution.png) · [Art direction and sources](docs/ART.md) · [Game design and balance](docs/DESIGN.md)
+
+Earlier in-engine captures include the [synergy guide](docs/synergies.png), [arsenal](docs/arsenal.png), [laboratory](docs/lab.png) and [research](docs/tree.png).
 
 ## Play
 
@@ -56,6 +58,9 @@ export GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
 "$GODOT" --headless --path . --script res://tests/combat_feedback.gd
 "$GODOT" --headless --path . --script res://tests/evolutions.gd
 "$GODOT" --headless --path . --script res://tests/synergies.gd
+"$GODOT" --headless --path . --script res://tests/art.gd
+"$GODOT" --windowed --resolution 1280x720 --path . --script res://tests/art.gd
+"$GODOT" --windowed --resolution 960x540 --path . --script res://tests/art.gd
 ```
 
 The suites use isolated profiles. Progression and arsenal checks also write and remove unique test files in the Godot user directory. Each suite exits with a nonzero status on failed checks. Check the output for the final summary and any engine errors. Use a window for visual checks.

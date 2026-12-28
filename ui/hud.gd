@@ -4,6 +4,7 @@ const Turret := preload("res://combat/turret.gd")
 const RunState := preload("res://run/run_state.gd")
 
 const Defenses := preload("res://run/defenses.gd")
+const Deck := preload("res://ui/flight_deck.gd")
 const UI := preload("res://ui/palette.gd")
 const Build := preload("res://ui/build_menu.gd")
 const ResearchTree := preload("res://ui/research_tree.gd")
@@ -54,6 +55,24 @@ func _ready() -> void:
     guide_button = UI.button($Layout, Rect2(20, 155, 174, 36), "Синергии [C]", Color("c9a4ff"), guide_requested.emit)
     sound = UI.button($Layout, Rect2(1084, 111, 84, 32), "", UI.PAPER, sound_requested.emit)
     motion = UI.button($Layout, Rect2(1174, 111, 86, 32), "", UI.PAPER, motion_requested.emit)
+    $Layout/Stats.add_theme_stylebox_override("panel", Deck.panel())
+    $Layout/Actions.add_theme_stylebox_override("panel", Deck.panel())
+    var title: Label = $Layout/Stats/Row/Title
+    var wordmark := FontVariation.new()
+    wordmark.base_font = ThemeDB.fallback_font
+    wordmark.variation_embolden = 1.1
+    wordmark.variation_transform = Transform2D(Vector2.RIGHT, Vector2(-0.15, 1), Vector2.ZERO)
+    title.add_theme_font_override("font", wordmark)
+    title.add_theme_color_override("font_color", Deck.LIME)
+    var emblem: Control = $Layout/Stats/Row/Emblem
+    emblem.draw.connect(Deck.emblem.bind(emblem))
+    Deck.shortcut(lab_button, UI.MINT, Deck.Symbol.FLASK)
+    Deck.shortcut(modules, UI.GOLD, Deck.Symbol.CHIP)
+    Deck.shortcut(guide_button, Color("d1afff"), Deck.Symbol.LINK)
+    Deck.shortcut(lure, Color("ff97ac"), Deck.Symbol.BAIT)
+    Deck.button(%Research, Deck.LIME, false)
+    for action: Button in [damage_button, range_button, %Pulse, restart_button]:
+        Deck.button(action, Deck.CREAM if action != restart_button else Deck.LIME, false)
     sound.tooltip_text = tr("Звуки боя [S]")
     motion.tooltip_text = tr("Тряска камеры [V]")
     %Damage.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -83,8 +102,8 @@ func display_charge(volleys: int) -> void:
 func display_options(audio_enabled: bool, motion_enabled: bool) -> void:
     sound.text = tr("Звук +") if audio_enabled else tr("Звук −")
     motion.text = tr("Тряска +") if motion_enabled else tr("Тряска −")
-    UI.paint(sound, UI.MINT if audio_enabled else UI.PAPER, false)
-    UI.paint(motion, UI.MINT if motion_enabled else UI.PAPER, false)
+    Deck.button(sound, UI.MINT if audio_enabled else Deck.CREAM)
+    Deck.button(motion, UI.MINT if motion_enabled else Deck.CREAM)
 
 
 func display_run(state: RunState) -> void:
@@ -138,7 +157,7 @@ func _create_controls() -> void:
     results.size = Vector2(588, 282)
     results.add_theme_stylebox_override("panel", UI.panel(UI.INK, Color("f57998"), 18))
     UI.label(results, Rect2(31, 15, 520, 48), "КОРАБЛЬ ПОТЕРЯН", 28, Color("ff7897"))
-    UI.label(results, Rect2(31, 61, 520, 38), "Страховка не покрывает местную фауну.", 19, UI.PAPER)
+    UI.label(results, Rect2(31, 61, 534, 38), "Посылки съедены. Штраф за парковку остаётся в силе.", 17, UI.PAPER)
     summary = UI.label(results, Rect2(31, 101, 540, 85), "", 18, UI.GOLD)
     UI.button(results, Rect2(31, 201, 252, 50), "Исследования", UI.PAPER, research_requested.emit)
     UI.button(results, Rect2(302, 201, 252, 50), "Новый забег", UI.MINT, restart_requested.emit)
@@ -158,18 +177,18 @@ func update_pads(sites: Defenses) -> void:
         if not tower:
             pad.text = "+ %d" % (i + 1)
             pad.tooltip_text = tr("Установить оборону")
-            UI.paint(pad, UI.MINT, false)
+            Deck.button(pad, UI.MINT)
         elif tower.can_evolve():
             pad.text = "III +"
             pad.tooltip_text = tr("Площадка %d • %s • Выбрать эволюцию") % [i + 1, tower.title()]
-            UI.paint(pad, UI.GOLD, true)
+            Deck.button(pad, UI.GOLD)
         else:
             pad.text = "↑ %d" % tower.level
             pad.tooltip_text = tr("Площадка %d • %s") % [i + 1, tower.title()]
             if tower.form != Turret.Form.NONE:
                 pad.text = "III A" if tower.form == Turret.Evolution.PAIRS[tower.spec.kind][0] else "III B"
                 pad.tooltip_text += "\n" + tr(Turret.Evolution.DETAILS[tower.form])
-            UI.paint(pad, tower.tint(), false)
+            Deck.button(pad, tower.tint().lightened(0.18))
 
 
 func show_results(state: RunState, reward: int, saved: bool) -> void:
@@ -192,7 +211,7 @@ func display_boss(title: String, health: int, maximum: int) -> void:
 
 func update_modules(count: int) -> void:
     modules.text = "Модули  [M]   +%d" % count if count else "Модули  [M]"
-    UI.paint(modules, UI.GOLD, count > 0)
+    modules.add_theme_color_override("font_color", Color("792037") if count > 0 else Deck.INK)
 
 
 func update_lure(seconds: int) -> void:

@@ -1,6 +1,7 @@
 extends Button
 
 const UI := preload("res://ui/palette.gd")
+const Ink := preload("res://visuals/ink.gd")
 const Models := preload("res://visuals/models.gd")
 const Evolution := preload("res://data/defenses/evolution.gd")
 var heading: Label
@@ -43,9 +44,7 @@ func _ready() -> void:
     camera.position = Vector3(101, 146, 174)
     camera.look_at(Vector3(7, 29, 0))
     camera.current = true
-    var sun := DirectionalLight3D.new()
-    view.add_child(sun)
-    sun.look_at(Vector3(0.35, -1, -0.5))
+    Ink.attach(camera)
     gun = MeshInstance3D.new()
     mount = MeshInstance3D.new()
     view.add_child(gun)
