@@ -84,7 +84,6 @@ func _ready() -> void:
     sound.tooltip_text = tr("Звуки боя [S]")
     motion.tooltip_text = tr("Тряска камеры [V]")
     %Damage.mouse_filter = Control.MOUSE_FILTER_PASS
-    %Damage.tooltip_text = tr("Розовая шкала — следующий залп корабля критический.\nКаждое орудие наносит двойной прямой урон раз в шесть залпов.\nКритическое убийство вызывает цепной взрыв.")
     for i in Turret.CRIT_PERIOD - 1:
         var segment := ColorRect.new()
         segment.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -102,6 +101,7 @@ func _ready() -> void:
 
 
 func display_charge(volleys: int, period: int = Turret.CRIT_PERIOD) -> void:
+    %Damage.tooltip_text = tr("Розовая шкала — следующий залп корабля критический.\nДвойной прямой урон • каждый %d-й залп.\nКритическое убийство вызывает цепной взрыв.") % period
     var count := volleys % period
     var tint := Color("ff5685") if count == period - 1 else UI.GOLD
     for i in charge.size():

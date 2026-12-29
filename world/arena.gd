@@ -58,6 +58,10 @@ var preview := -1
 func _ready() -> void:
     add_child(encounters)
     encounters.summoned.connect(_summon)
+    encounters.cast_started.connect(func() -> void: fx.sound.emphasize(Cue.RAIL, 3))
+    encounters.resolved.connect(_cast_result)
+    reactor.damaged.connect(func(_amount: int) -> void: fx.hull_hit(false))
+    reactor.blocked.connect(func() -> void: fx.hull_hit(true))
     add_child(support)
     synergies.fields = fields
     synergies.arc.connect(feedback.beam)
@@ -145,7 +149,7 @@ func spawn_enemy(wave: int, spec: Director.Spec = Director.CRAWLER) -> Enemy:
         enemy.armor_cap = enemy.armor
         enemy.extra_salvage += 4
     enemy.contact.connect(synergies.contact.bind(enemy))
-    enemy.hit.connect(_on_hit)
+    enemy.hit.connect(_on_hit.bind(enemy))
     enemy.heal_nearby.connect(_heal_nearby)
     enemy.died.connect(_on_enemy_died.bind(enemy))
     enemy.struck.connect(_on_strike)
@@ -181,16 +185,25 @@ func _on_reaction(kind: Synergies.Reaction, center: Vector2, damage: int) -> voi
             fx.kick(1.6)
 
 
-func _on_hit(point: Vector2, hp: int, armor: int, lethal: bool, critical: bool, slot: int) -> void:
+func _on_hit(point: Vector2, hp: int, armor: int, lethal: bool, critical: bool, slot: int, enemy: Enemy) -> void:
     total_damage += hp + armor
     if slot >= 0:
         pad_damage[slot] += hp + armor
     feedback.show_hit(point, hp, armor, lethal, critical)
+    if critical or armor > 0 or lethal:
+        var tint := Color("71eaff") if armor else Color("ffca47")
+        fx.impact(enemy.position, Color("ff508f") if critical else tint, 26 if critical else 15)
     if critical:
-        fx.sound.play(Cue.CRITICAL)
+        fx.sound.emphasize(Cue.CRITICAL, 1)
         fx.kick(1.7)
     elif not lethal:
         fx.sound.play(Cue.HIT)
+
+
+func _cast_result(interrupted: bool) -> void:
+    fx.sound.emphasize(Cue.CRITICAL if interrupted else Cue.BLAST, 3)
+    if is_instance_valid(boss):
+        fx.impact(boss.position, Color("69ffda") if interrupted else Color("ff4968"), 51)
 
 
 func _on_strike(point: Vector2) -> void:

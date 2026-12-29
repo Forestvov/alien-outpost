@@ -1,6 +1,7 @@
 extends Node2D
 
 const Audio := preload("res://audio/combat_audio.gd")
+const Species := preload("res://data/enemies/spec.gd").Kind
 const Kind := preload("res://data/defenses/spec.gd").Kind
 const Chain := preload("res://combat/chain.gd")
 const Models := preload("res://visuals/models.gd")
@@ -11,8 +12,16 @@ const MAX_BURSTS := 48
 const MAX_SHOTS := 48
 const MAX_SCRAP := 48
 const MAX_BLASTS := 24
+const MAX_IMPACTS := 16
+
+class Impact:
+    var center: Vector2
+    var radius: float
+    var tint: Color
+    var age := 0.0
 
 class Burst:
+    var kind: int
     var origin: Vector2
     var tint: Color
     var scale: float
@@ -37,6 +46,10 @@ class Explosion:
     var depth: int
     var age := 0.0
 
+var flare_points := PackedVector2Array()
+var impacts: Array[Impact] = []
+var ripple := 0.0
+var shielded := false
 var bursts: Array[Burst] = []
 var shots: Array[Shot] = []
 var scrap: Array[Scrap] = []
@@ -50,7 +63,16 @@ var glint := 0.0
 @onready var sound: Audio = $Audio
 
 
+func _ready() -> void:
+    for i in 16:
+        var length := 0.39 if i % 2 else (1.2 if i % 4 == 0 else 0.74)
+        flare_points.append(Vector2.from_angle(TAU * i / 16) * length)
+
+
 func clear() -> void:
+    impacts.clear()
+    ripple = 0.0
+    shielded = false
     bursts.clear()
     shots.clear()
     scrap.clear()
@@ -106,6 +128,7 @@ func shatter(point: Vector2, kind: int, factor: float) -> void:
     if bursts.size() >= MAX_BURSTS:
         bursts.pop_front()
     var burst := Burst.new()
+    burst.kind = kind
     burst.origin = point
     burst.scale = clampf(factor, 0.6, 1.8)
     burst.tint = Models.SKIN[kind]
@@ -121,13 +144,39 @@ func shatter(point: Vector2, kind: int, factor: float) -> void:
     queue_redraw()
 
 
+func hull_hit(blocked: bool) -> void:
+    ripple = 0.38
+    shielded = blocked
+    sound.emphasize(Audio.Cue.CRYO if blocked else Audio.Cue.HIT, 2)
+    if not blocked:
+        kick(2.2)
+    queue_redraw()
+
+
+func impact(point: Vector2, tint: Color, radius: float) -> void:
+    if impacts.size() >= MAX_IMPACTS:
+        impacts.pop_front()
+    var spark := Impact.new()
+    spark.center = point + Vector2.UP * 21
+    spark.tint = tint
+    spark.radius = radius
+    impacts.append(spark)
+    queue_redraw()
+
+
 func advance(delta: float) -> void:
     sound.advance(delta)
     phase += delta
     shake = maxf(0, shake - 18.0 * delta)
     offset = Vector2(sin(phase * 115), cos(phase * 93)) * shake
-    if bursts.is_empty() and shots.is_empty() and scrap.is_empty() and blasts.is_empty() and glint <= 0:
+    if impacts.is_empty() and ripple <= 0 and bursts.is_empty() and shots.is_empty() \
+            and scrap.is_empty() and blasts.is_empty() and glint <= 0:
         return
+    ripple = maxf(0, ripple - delta)
+    for i in range(impacts.size() - 1, -1, -1):
+        impacts[i].age += delta
+        if impacts[i].age >= 0.19:
+            impacts.remove_at(i)
     glint = maxf(0, glint - delta)
     for i in range(shots.size() - 1, -1, -1):
         shots[i].age += delta
@@ -168,6 +217,12 @@ func _draw() -> void:
             var blast := blasts[i]
             var t := blast.age / 0.44
             draw_arc(blast.center, blast.radius * (1 - pow(1 - t, 3)), 0, TAU, 22, Color("ff9362", 1 - t), 2)
+    for spark in impacts:
+        var t := spark.age / 0.19
+        var scale := spark.radius * (0.65 + sin(t * PI) * 0.6)
+        _flare(spark.center, scale, spark.center.x, spark.tint, 1.0 - t * t)
+    if ripple > 0:
+        _shield()
     for chip in scrap:
         _collect(chip)
     if glint > 0:
@@ -188,12 +243,22 @@ func _shatter(b: Burst) -> void:
     draw_set_transform(Vector2.ZERO)
     if t >= 1:
         return
+    if b.kind == Species.BLINK:
+        draw_arc(b.origin, 20 + 43 * t, 0, TAU, 30, Color(b.tint, 1 - t), 4, true)
     for j in 8:
         var d := Vector2.from_angle(b.phase + j * 2.4)
         var p := b.origin + d * Vector2(1, 0.54) * (26 + (j * 17) % 44) * t * b.scale
         var lift := (1 - t) * (20 + (105 + 23 * (j % 4)) * t) * b.scale
         var center := p + Vector2.UP * lift
         var size := b.scale * (1 - t * t) * (7.5 if j < 3 else 3.5)
+        if j > 0 and j < 4 and b.kind in [Species.SHELL, Species.BOSS]:
+            draw_set_transform(center, b.phase + t * (8 + j))
+            draw_rect(Rect2(-size, -size, 2 * size, 1.6 * size), INK)
+            draw_rect(Rect2(-size, -size, 1.7 * size, size), b.tint)
+            draw_set_transform(Vector2.ZERO)
+            continue
+        if b.kind in [Species.SPITTER, Species.BROOD]:
+            draw_line(center, center - d * size * 2.8, ACID, maxf(1, size), true)
         draw_circle(center, size + 1, INK)
         draw_circle(center, size, Color("fff7d4") if j == 0 else (b.tint if j < 3 else ACID))
         if j == 0:
@@ -209,6 +274,8 @@ func _report(shot: Shot) -> void:
     var point := shot.origin
     if t < 0.23:
         var flash := 1 - t / 0.23
+        if flash > 0.2:
+            _flare(point + axis * 10, 18 * flash, axis.angle(), shot.tint, flash)
         draw_circle(point, 19 * flash, Color(shot.tint, 0.36))
         draw_line(point - axis * 5, point + axis * 30 * flash, shot.tint, 9 * flash)
         draw_line(point, point + axis * 26 * flash, Color.WHITE, 4 * flash)
@@ -241,6 +308,8 @@ func _blast(b: Explosion) -> void:
         if heat > 0.0:
             draw_line(b.center, core, Color("ffae39", heat), heat * (11 + (j % 3) * 4))
             draw_line(b.center, core * 0.7 + b.center * 0.3, Color("fffac7", heat), heat * 6)
+    if motion:
+        _cloud(b.center, minf(96.0, b.radius), t, color)
 
 
 func _collect(chip: Scrap) -> void:
@@ -255,4 +324,46 @@ func _collect(chip: Scrap) -> void:
     draw_rect(Rect2(-6, -6, 12, 12), INK)
     draw_rect(Rect2(-5, -5, 10, 10), GOLD)
     draw_rect(Rect2(-3, -3, 5, 5), Color("fff9b1"))
+    draw_set_transform(Vector2.ZERO)
+
+
+# Ink silhouette, colored rim and a shorter hot core share the same points.
+func _flare(center: Vector2, radius: float, angle: float, tint: Color, alpha: float) -> void:
+    draw_set_transform(center, angle, Vector2.ONE * (radius + 2.5))
+    draw_colored_polygon(flare_points, Color(INK, alpha))
+    draw_set_transform(center, angle, Vector2.ONE * radius)
+    draw_colored_polygon(flare_points, Color(tint, alpha))
+    draw_set_transform(center, angle, Vector2.ONE * radius * 0.64)
+    draw_colored_polygon(flare_points, Color("fff7d6", alpha))
+    draw_set_transform(Vector2.ZERO)
+
+
+func _cloud(center: Vector2, radius: float, t: float, tint: Color) -> void:
+    var opacity := minf(1, (1 - t) * 2.1)
+    var scale := radius * (0.25 + 0.75 * sin(PI * t))
+    # Lift the smoke after the flash. Keep the annulus clear for targeting.
+    for i in 7:
+        var d := Vector2.from_angle(0.7 + TAU * i / 7)
+        var p := center + d * radius * (0.12 + t * 0.39) + Vector2.UP * (radius * t * t * 0.64)
+        var r := scale * (0.11 + 0.045 * (i % 3))
+        var smoke := tint.lerp(Color("683a71"), smoothstep(0.22, 0.66, t))
+        draw_circle(p, r + 2, Color(INK, opacity), true, -1, true)
+        draw_circle(p, r, Color(smoke, opacity), true, -1, true)
+        var light := Color("ffe069").lerp(Color("ac7bb3"), smoothstep(0.25, 0.7, t))
+        draw_circle(p - Vector2.ONE * r * 0.28, r * 0.55, Color(light, opacity), true, -1, true)
+    if t < 0.46:
+        _flare(center, scale * 0.78, center.y, tint, 1.0 - t / 0.46)
+
+
+func _shield() -> void:
+    var t := 1.0 - ripple / 0.38
+    var radius := 85.0 + 34.0 * t if motion else 94.0
+    var tint := Color("72faff") if shielded else Color("ff526e")
+    draw_set_transform(collector, 0, Vector2(1.0, 0.67))
+    for j in 10:
+        var angle := TAU * j / 10
+        draw_arc(Vector2.ZERO, radius, angle, angle + 0.5, 10, Color(INK, 1 - t), 9, true)
+        draw_arc(Vector2.ZERO, radius, angle, angle + 0.5, 10, Color(tint, 1 - t), 5, true)
+        if shielded:
+            draw_arc(Vector2.ZERO, radius - 7, angle, angle + 0.5, 10, Color(Color.WHITE, 1 - t), 2)
     draw_set_transform(Vector2.ZERO)

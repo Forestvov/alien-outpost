@@ -90,14 +90,24 @@ func _process(_delta: float) -> void:
         var p := ground(enemy.position)
         var pace := 15.0 if enemy.spec.kind == Critters.Kind.RUNNER else 8.5
         var step := sin(enemy.age * pace) if enemy.frozen <= 0.0 else 0.0
-        var strike := clampf((enemy.attack_timer - 0.68) / 0.22, 0.0, 1.0)
-        var lunge := p.direction_to(ground(arena.reactor.position)) * strike * 15.0
+        # Match the actual attack clock, including the longer spitter recovery.
+        var ranged := enemy.spec.kind == Critters.Kind.SPITTER
+        var cycle := 1.6 if ranged else enemy.ATTACK_INTERVAL
+        var strike := maxf(0, 1.0 - (cycle - enemy.attack_timer) / 0.22)
+        var windup := 0.0
+        if enemy.attack_timer > 0 and enemy.attack_timer < 0.22:
+            windup = sin(PI * enemy.attack_timer / 0.22)
+        if enemy.frozen > 0 or not arena.fx.motion:
+            windup = 0
+            strike = 0
+        var kick := strike * (-11.0 if ranged else 16.0) - windup * 6.0
+        var lunge := p.direction_to(ground(arena.reactor.position)) * kick
         model.position = p + lunge + Vector3.UP * (2.0 + 2.0 * step)
         model.rotation.z = step * 0.11 + enemy.flash * 1.45
         model.rotation.y = clampf((640 - enemy.position.x) * 0.0016, -0.6, 0.6)
         enemy.get_node("Shadow").position = p + Vector3.UP * 1.0
         model.position.y += 52.0 * enemy.flash
-        var squash := step * 0.068 - enemy.flash * 0.9
+        var squash := step * 0.068 - enemy.flash * 0.9 - windup * 0.20 + strike * 0.16
         var size := enemy.size_factor * (0.92 if enemy.slow > 0.0 else 1.0)
         model.scale = Vector3(1.0 - squash * 0.5, 1.0 + squash, 1.0 - squash * 0.5) * size
     _draw_gun(arena.turret)
@@ -130,7 +140,10 @@ func _draw_gun(tower: Turret) -> void:
             mount.mesh = mounts[key]
     if model.mesh != guns[key]:
         model.mesh = guns[key]
-    model.get_node("Flash").visible = tower.flash > 0.0
+    var flare := model.get_node("Flash") as MeshInstance3D
+    flare.visible = tower.flash > 0.0
+    if flare.visible:
+        flare.scale = Vector3(0.35 + tower.flash * 14, 0.45 + tower.flash * 6, 1)
     model.position = ground(tower.position) + Vector3.UP * (9 if tower.spec else Models.SHIP_MOUNT)
     model.rotation.y = -atan2(tower.aim.y * 2, tower.aim.x)
     var recoil := pow(tower.flash * 10, 2)

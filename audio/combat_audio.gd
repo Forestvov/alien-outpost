@@ -9,6 +9,9 @@ const GAP := [0.09, 0.065, 0.16, 0.16, 0.095, 0.21, 0.19, 0.17, 0.16, 0.075, 0.0
 var voices: Array[AudioStreamPlayer] = []
 var cooldown: Array[float] = []
 var enabled := true
+var focus_time := 0.0
+var focus_cue := -1
+var priority := 0
 var variation := 0
 var playback := DisplayServer.get_name() != "headless"
 
@@ -31,6 +34,7 @@ func _ready() -> void:
 func clear() -> void:
     for voice in voices:
         voice.stop()
+    _release()
     cooldown.fill(0.0)
     variation = 0
 
@@ -41,15 +45,49 @@ func set_enabled(value: bool) -> void:
         clear()
 
 
+# Keep a single voice in front of the weapon mix. Never stack gain or voices.
+func emphasize(cue: Cue, rank: int) -> void:
+    if not enabled or rank < priority or (rank == priority and focus_time > 0.1):
+        return
+    priority = rank
+    focus_cue = cue
+    focus_time = 0.17 if rank == 1 else 0.34
+    _mix(1.0)
+    _start(cue)
+
+
+func _mix(weight: float) -> void:
+    for i in voices.size():
+        var gain := 3.0 if i == focus_cue else (-9.0 if priority > 1 else -4.0)
+        voices[i].volume_db = GAIN_DB[i] + weight * gain
+
+
+func _release() -> void:
+    focus_time = 0.0
+    priority = 0
+    focus_cue = -1
+    _mix(0.0)
+
+
 func advance(delta: float) -> void:
+    if focus_time > 0:
+        focus_time -= delta
+        if focus_time <= 0:
+            _release()
+        elif focus_time < 0.10:
+            _mix(focus_time * 10)
     for i in cooldown.size():
         if cooldown[i] > 0.0:
             cooldown[i] -= delta
 
 
 func play(cue: int) -> void:
-    if not enabled or cooldown[cue] > 0.0:
+    if not enabled or cooldown[cue] > 0.0 or (focus_cue == cue and focus_time > 0.10):
         return
+    _start(cue)
+
+
+func _start(cue: int) -> void:
     cooldown[cue] = GAP[cue]
     variation = (variation + 3) % 7
     var voice := voices[cue]

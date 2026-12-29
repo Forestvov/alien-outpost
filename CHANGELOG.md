@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.4 — Combat presentation
+
+- Added attack anticipation, impact flashes, species debris, animated blasts and hull ripples. Prioritized boss and hull cues using the existing 14 sounds.
+- Separated voluntary hull payments from attack alerts and updated the critical indicator tooltip for shorter volley cycles.
+
 ## 0.6.3 — Incoming transmissions
 
 - Added seven optional transmissions with wave modifiers, risky trades and a pausable event panel.

@@ -54,6 +54,7 @@ func _ready() -> void:
     arena.enemy_killed.connect(_kill)
     reactor.damaged.connect(_on_reactor_damaged)
     reactor.repaired.connect(_health)
+    reactor.paid.connect(_health)
     reactor.blocked.connect(func() -> void: hud.show_status(tr("Купол поглотил удар.")))
     for index in hud.pads.size():
         hud.pads[index].mouse_entered.connect(_preview.bind(index))

@@ -1,6 +1,7 @@
 extends Node2D
 # The ship's reactor is the sole damage target and owns hull integrity.
 signal damaged(amount: int)
+signal paid
 signal repaired
 signal blocked
 
@@ -47,5 +48,5 @@ func pay(amount: int) -> bool:
     if amount <= 0 or hp <= amount:
         return false
     hp -= amount
-    damaged.emit(amount)
+    paid.emit()
     return true

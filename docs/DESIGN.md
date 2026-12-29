@@ -118,6 +118,10 @@ Pink critical text overrides the usual HP color. Armor remains cyan. Salvage fra
 
 The 14 mono WAVs in `audio/sfx/` are original edits of a Sound-generated effects reel. The edits use isolated transients, pitch changes, layering, gain adjustments and fades. The bank covers the onboard gun, eight defense types, ordinary hits, alien deaths, detonations, collection and critical hits. Each cue has one voice and a short retrigger delay. Pitch variation is independent of gameplay randomness. Headless checks load the same files without starting playback.
 
+The 0.6.4 mix reuses this bank. Boss telegraphs and resolutions take priority over hull alarms and shield blocks, followed by critical hits. The selected voice gains 3 dB while the others drop by 9 dB for warnings or 4 dB for criticals. Windows last 340 or 170 ms respectively, with a 100 ms release. Salvage trades and hull purchases do not trigger damage alerts.
+
+[Impact stars](effects.png) track the target body separately from floating damage numbers. Up to 16 can coexist. Fragments depend on the species. Blue segments around the ship indicate absorption, red segments indicate hull damage. The attack pose follows the contact timer with a 220 ms windup before repeat attacks, a forward lunge for melee and recoil for spitters. V also reduces these poses, card motion, shockwave motion and smoke detail.
+
 The gun assembly recoils independently of the mount. Camera kick shifts the projected world and combat overlay together, leaving controls stationary. Sound and shake default to enabled. Both toggles survive a new run and reset when the application closes.
 
 ### Run modules

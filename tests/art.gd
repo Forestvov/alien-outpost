@@ -88,3 +88,51 @@ func _window() -> void:
     game._restart()
     await process_frame
     _check(not is_instance_valid(body), "No surviving body")
+
+    _controls(game)
+
+
+func _click(point: Vector2) -> void:
+    var motion := InputEventMouseMotion.new()
+    motion.position = point
+    root.push_input(motion, true)
+    for down: bool in [true, false]:
+        var event := InputEventMouseButton.new()
+        event.position = point
+        event.button_index = MOUSE_BUTTON_LEFT
+        event.pressed = down
+        root.push_input(event, true)
+
+
+func _key(code: Key) -> void:
+    for down: bool in [true, false]:
+        var event := InputEventKey.new()
+        event.physical_keycode = code
+        event.pressed = down
+        root.push_input(event, true)
+
+
+func _controls(game: Main) -> void:
+    var hud := game.hud
+    game.state.kills = 8
+    game._process(0.01)
+    _click(hud.radio.get_global_rect().get_center())
+    _check(hud.transmission.visible and game._paused(), "Read transmission by mouse")
+    _key(KEY_ESCAPE)
+    _check(not game._paused() and hud.radio.visible, "Postpone signal")
+    _key(KEY_E)
+    _check(hud.transmission.visible, "Reopen signal by keyboard")
+    var credits := game.state.credits
+    _click(hud.transmission.decline.get_global_rect().get_center())
+    _check(game.state.credits == credits + 5 and not game._paused(), "Decline by mouse")
+    _key(KEY_M)
+    _check(hud.pick.visible and hud.pick.cards[0].visible, "Open draft by keyboard")
+    _click(hud.pick.refresh.get_global_rect().get_center())
+    _check(game.modules.rerolls == 1, "Reroll by mouse")
+    _click(hud.pick.cards[0].get_global_rect().get_center())
+    _check(not game._paused() and game.modules.owned.size() == 1, "Install by mouse")
+    game.reactor.hp = 0
+    game._process(0.01)
+    _check(hud.results.visible, "Report shown")
+    _click(hud.results.position + Vector2(640, 522))
+    _check(not hud.results.visible and game.state.wave == 1 and game.reactor.hp == 100, "Restart from report")

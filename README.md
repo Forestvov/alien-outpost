@@ -1,4 +1,4 @@
-# Alien Outpost 0.6.3
+# Alien Outpost 0.6.4
 
 A single-player isometric tower defense, roguelite and incremental prototype for PC. Defend a crashed ship, build defenses and recover permanent technology after defeat. The working title may change before release. The original prototype is tagged `v0.2`.
 
@@ -14,6 +14,8 @@ A healer leads waves 3, 8 and 13, then every five waves. Watch for fast and armo
 
 Even waves offer a [transmission](docs/transmission.png). Read it with E, accept the terms, decline for five salvage or leave it until later in the same wave.
 
+[Combat effects](docs/effects.png) distinguish armor hits, critical impacts and blocked attacks. Boss warnings briefly lower other sounds.
+
 ## Play
 
 1. Open Godot 4.8 Standard.
@@ -28,7 +30,7 @@ For a quick test, place a free machine gun and spend 25 then 40 salvage on its u
 
 To try [weapon synergies](docs/DESIGN.md#weapon-synergies), place a free cryo turret on pad 1 and a flamethrower on pad 7 for 35 salvage. Watch for Thermal Shock when both hit the same enemy. Use B to increase crawler health once mutations unlock. Press C to inspect the best pad pairs, trigger counts and damage during a run or after defeat.
 
-Every sixth volley from each weapon deals double direct damage. When all five marks under ship damage turn pink, its next volley is critical. A critical kill sets off a chain of up to three blast generations. Try it on a pack from the lure.
+By default, every sixth volley from each weapon deals double direct damage. When all five marks under ship damage turn pink, its next volley is critical. A critical kill sets off a chain of up to three blast generations. Try it on a pack from the lure.
 
 White numbers show HP lost, cyan shows armor spent and gold marks a lethal hit. Pink numbers and the critical label take priority on critical hits. Salvage is available immediately as the golden fragments fly home. All six panels pause combat.
 
@@ -42,7 +44,7 @@ White numbers show HP lost, cyan shows armor spent and gold marks a lethal hit. 
 | B | Enable discovered species, adjust their size and rewards or increase swarm density |
 | R | Attract six extra enemies immediately, with an 18 s cooldown |
 | S | Toggle combat sound for this session |
-| V | Toggle camera shake for this session |
+| V | Toggle camera shake and reduce combat and card motion |
 | T | Open or close research. Select a node and confirm in the details panel |
 | Q | Fire the pulse after unlocking it and beginning a new run |
 | E | Read or postpone a transmission |
@@ -68,6 +70,7 @@ export GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
 "$GODOT" --headless --path . --script res://tests/delivery.gd
 "$GODOT" --headless --path . --script res://tests/encounters.gd
 "$GODOT" --headless --path . --script res://tests/transmissions.gd
+"$GODOT" --headless --path . --script res://tests/presentation.gd
 "$GODOT" --headless --path . --script res://tests/art.gd
 "$GODOT" --windowed --resolution 1280x720 --path . --script res://tests/art.gd
 "$GODOT" --windowed --resolution 960x540 --path . --script res://tests/art.gd

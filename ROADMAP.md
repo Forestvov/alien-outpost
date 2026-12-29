@@ -1,6 +1,6 @@
 # Alien Outpost roadmap
 
-**Current milestone** — Playable 0.6.3 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
+**Current milestone** — Playable 0.6.4 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
 
 ## Delivered
 
@@ -21,6 +21,7 @@
 | 0.6.1 | Expanded to 30 modules with weighted tiers, rerolls and boss offers. Added a defeat report with actual damage by pad, synergy totals and persistent bests. |
 | 0.6.2 | Added two new bosses, interruptible attacks, a healing mini-boss and two elite traits. |
 | 0.6.3 | Added seven optional transmissions with wave modifiers, risky trades and a pausable event panel. |
+| 0.6.4 | Added attack anticipation, impact flashes, species debris, animated blasts and hull ripples. Prioritized boss and hull cues using the existing 14 sounds. |
 
 ## Vertical slice plan
 
@@ -29,8 +30,8 @@ Keep one polished map for the 4–6 week target. Reassess timing after playtests
 | Priority | Work | Evidence to collect |
 | --- | --- | --- |
 | 1. First run | Test free placement, first module pick, discovery prompts, mutation rewards and weapon reach. Compare builds in the design notes | Time to first purchase, first laboratory edit, first defeat, first boss kill and voluntary retry |
-| 2. Pacing | Tune the HP curve after wave four, add clearer boss attack cues and assess the value of each mutually exclusive mode | Wave reached, damage sources, unused nodes and dominant strategies |
-| 3. Presentation | Improve attack, destruction and damage animations. Refine ship lighting, silhouettes and effects. Tune combat audio and add English UI | Readability at several resolutions, audio mix and localization pass |
+| 2. Pacing | Tune the HP curve after wave four, test interruption thresholds for all three bosses and assess the value of each mutually exclusive mode | Wave reached, damage sources, unused nodes and dominant strategies |
+| 3. Presentation | Test readability of attack cues, ship lighting and silhouettes. Review the mix with headphones and speakers and add English UI | Readability at several resolutions, audio mix and localization pass |
 | 4. PC build | Profile sustained multi-tower runs, check persistence across builds, test a standalone PC export and gather external feedback | Frame-time distribution, save integrity, restart cleanup and playtest notes |
 
 Playtest how soon players trigger their first reaction. Compare branch picks and boss damage with the reaction totals in the guide. Check whether consuming a gravity well or napalm pool pays off against both scattered and dense waves. Compare the value of high-tier drafts against the damage report.
@@ -51,8 +52,17 @@ Resolve the working title before public branding. Consider new maps, a larger tr
 - Test each reaction, same-type recovery, independent groups, field consumption and lethal triggers. Inspect coverage after recalibration and confirm totals reset.
 - Check sixth-volley charge, per-target armor, chain depth, sound, motion, and the 200-enemy chain payout.
 - Test restart after defeat twice, including controls, timers, model cleanup and activated abilities. Run the [load scenarios](README.md#measure-combat-load) in a window and headless.
+- Verify module offer rarity, boss guarantees and rerolls near exhaustion. Check per-pad totals and records after defeat.
+- Exercise all three boss casts, interruptions, recovery, summon rewards and an early quota before the boss arrives.
+- Check wave-limited offers, nonlethal payments, shield feedback, audio priorities, motion settings and restart.
 
-## Current prototype checks
+## 0.6.4 checks
+
+Godot 4.8 Standard passed 523 headless checks across 11 suites. Windowed checks passed 84 per resolution at 1280 × 720 and 960 × 540, including mouse and keyboard interaction with transmissions, module cards and the restart button. The 600-step disposable launch and headless 200-kill chain test passed.
+
+The 200-target synergy trial with 12 evolved towers reproduced 328 reactions and the same damage per reaction in headless and windowed runs. On an M3 Pro at 1280 × 720 with VSync disabled, 3,600 measured frames averaged 11.35 ms with p95 at 15.86 ms. Node counts returned to 385 in a window and 361 headless. These measurements cover a synthetic encounter. Test late waves with players on target PCs before setting final budgets.
+
+## 0.6.0 checks
 
 Godot 4.8 Standard passed 360 gameplay checks and 46 art checks headless. Both 1280 × 720 and 960 × 540 passed the 46 art checks plus 27 windowed checks. In the 200-target synergy trial, 3,600 measured frames on the M3 Pro at 1280 × 720 with VSync disabled averaged 9.87 ms with p95 at 14.22 ms. The encounter produced the same 328 reactions as 0.5.2 and returned to 282 nodes in a window. Verify readability on target PCs before locking the style.
 
