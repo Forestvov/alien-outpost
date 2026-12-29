@@ -109,7 +109,7 @@ func _restart() -> void:
 
 
 func _health() -> void:
-    hud.display_health(reactor.hp, Reactor.MAX_HP)
+    hud.display_health(reactor.hp, reactor.capacity)
 
 
 func _paused() -> bool:
@@ -361,7 +361,7 @@ func _on_reactor_damaged(amount: int) -> void:
 func _kill(boss: bool, bonus: int, sample: bool) -> void:
     var extra := bonus + (2 if "salvager" in arena.skills else 0)
     if "tax" in arena.skills and (state.total_kills + 1) % 10 == 0:
-        extra += 4 * (RunState.KILL_REWARD + extra + (25 if boss else 0))
+        extra += 4 * (RunState.KILL_REWARD + extra + (RunState.BOSS_REWARD if boss else 0))
     state.record_kill(boss, extra)
     if state.total_kills % 15 == 0 and "repairbot" in arena.skills:
         reactor.repair(6)

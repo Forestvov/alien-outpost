@@ -21,6 +21,7 @@ const PADS := [
 ]
 var slots: Array[Turret] = []
 var free_build := true
+var available_slots := PADS.size()
 
 
 func reset() -> void:
@@ -62,7 +63,7 @@ func install(index: int, kind: int, layer: Node2D, fire: Callable) -> void:
 func automate(wave: int, skills: Array[String], layer: Node2D, fire: Callable) -> void:
     if "bot" in skills and wave % 3 == 0:
         var index := slots.find(null)
-        if index >= 0:
+        if index >= 0 and index < available_slots:
             var kind := 1 if "siege" in skills else (2 if "winter" in skills else 0)
             install(index, kind, layer, fire)
     if "factory" in skills:

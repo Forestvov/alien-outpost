@@ -1,4 +1,6 @@
-# Crash site defense
+# Crash site defense • classic mode
+
+The [0.7.9 expedition guide](EXPEDITION.md) covers the default game. The following tuning applies to the classic scene.
 
 ## The decision loop
 

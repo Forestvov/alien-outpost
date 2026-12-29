@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Kind := preload("res://data/defenses/spec.gd").Kind
+const Session := preload("res://scripts/expedition.gd")
 const Main := preload("res://scripts/main.gd")
 const GAME := preload("res://main.tscn")
 const WARMUP := 30
@@ -18,7 +19,17 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-    game = GAME.instantiate() as Main
+    var expedition := "--expedition" in OS.get_cmdline_user_args()
+    if expedition:
+        var session := preload("res://expedition.tscn").instantiate() as Session
+        session.checkpoint.path = ""
+        session.tree.levels["slots"] = 3
+        for key: String in session.systems.TOWERS:
+            if key:
+                session.tree.levels[key] = 1
+        game = session
+    else:
+        game = GAME.instantiate() as Main
     game.research.path = ""
     root.add_child(game)
     game.set_process(false)

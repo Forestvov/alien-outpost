@@ -22,6 +22,7 @@ var cooldown := 0.0
 var attack_range: float
 var slot := -1
 var crit_period := CRIT_PERIOD
+var extra_critical := false
 var shot_count := 0
 var last_report := -1
 var split_period := 0
@@ -93,7 +94,7 @@ func advance(delta: float, enemies: Array[Enemy]) -> void:
 
 
 func critical_volley() -> bool:
-    return shot_count > 0 and shot_count % crit_period == 0
+    return shot_count > 0 and (extra_critical or shot_count % crit_period == 0)
 
 
 func try_fire(enemies: Array[Enemy]) -> void:

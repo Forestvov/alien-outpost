@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.7.9
+
+- Validated versioned checkpoints and the read-only classic journal import. Added mouse and keyboard checks, economy regression cases, campaign simulation and expedition profiling.
+
+## 0.7.8
+
+- Measured first purchase and five-minute strategies. Added eight seconds of farm recovery on overload. Exercised all 18 assaults with materials supplied to eligible builds.
+
+## 0.7.7
+
+- Added a discovery-driven material strip, per-pad DPS, rolling rates, a bestiary, achievements, lifetime totals and prestige history.
+
+## 0.7.6
+
+- Implemented five voluntary prestiges with previews, persistent cores, nine permanent upgrades, cumulative mechanics and final free play.
+
+## 0.7.5
+
+- Added three roster-based trials per cycle with optional preview, escalating pressure, interruptible bosses and one-time clearance payouts.
+
+## 0.7.4
+
+- Gated tower families and sockets, connected combat research, added scatter volleys, penetration, drone escorts and renewable barriers.
+
+## 0.7.3
+
+- Added a draggable, zoomable research map with five branches, dependency navigation and level-scaled prices.
+
+## 0.7.2
+
+- Added configurable material and drop tables, a wallet with atomic multi-currency payments, extraction levels and a rolling income display.
+
+## 0.7.1
+
+- Added weighted farm species, reversible intensity controls, mutation ranks, paid unlocks and a population cap.
+
+## 0.7.0
+
+- Added the default expedition scene with continuous farming, manual trials, non-paying emergency evacuation and separate checkpoint saves.
+
 ## 0.6.4 — Combat presentation
 
 - Added attack anticipation, impact flashes, species debris, animated blasts and hull ripples. Prioritized boss and hull cues using the existing 14 sounds.

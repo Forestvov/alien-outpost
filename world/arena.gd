@@ -21,6 +21,7 @@ const Fields := preload("res://combat/fields.gd")
 const Impacts := preload("res://combat/evolved_impacts.gd")
 const Special := preload("res://combat/special_fire.gd")
 const Fauna := preload("res://progression/fauna.gd")
+signal harvested(enemy: Enemy)
 signal enemy_killed(boss: bool, bonus: int, sample: bool)
 
 @onready var fields: Fields = $Fields
@@ -44,6 +45,10 @@ var shots: Array[Projectile] = []
 var effects: Array[Vector4] = []
 var colors: Array[Color] = []
 var boss: Enemy
+var hatchling_limit := 0
+var crit_chance := 0.0
+var crit_bonus := 0
+var fire_multiplier := 1.0
 var current_damage := 1
 var total_damage := 0
 var pad_damage: Array[int] = []
@@ -74,15 +79,30 @@ func _ready() -> void:
         fx.explode(point, 0, radius))
 
 
-func reset(attack_range: float, programs: Array[String] = []) -> void:
+func clear_threats() -> void:
     for shot in shots:
         shot.free()
     shots.clear()
     enemies.clear()
     for enemy in enemy_layer.get_children():
         enemy.free()
-    signals_log.reset()
+    boss = null
     encounters.clear()
+    for tower in defenses.slots:
+        if tower:
+            tower.jam = 0
+    chain.pending.clear()
+    fields.clear()
+    synergies.pending.clear()
+    synergies.recent.clear()
+    support.rebounds.clear()
+    support.countdown = 0
+    support.wipes = 0
+
+
+func reset(attack_range: float, programs: Array[String] = []) -> void:
+    clear_threats()
+    signals_log.reset()
     support.clear()
     total_damage = 0
     pad_damage.resize(Defenses.PADS.size())
@@ -106,6 +126,7 @@ func reset(attack_range: float, programs: Array[String] = []) -> void:
     turret.flash = 0.0
     turret.shot_count = 0
     turret.last_report = -1
+    turret.extra_critical = false
     turret.aim = Vector2.RIGHT
     turret.split_period = 2 if "salvo" in skills else (4 if "fork" in skills else 0)
     turret.attack_range = attack_range
@@ -245,6 +266,8 @@ func _on_enemy_died(enemy: Enemy) -> void:
         _area(enemy.position, 100, 0, 2.0)
     if enemy.spec.kind == Director.Spec.Kind.BROOD:
         for side in [-1, 1]:
+            if hatchling_limit > 0 and enemies.size() >= hatchling_limit:
+                break
             var child := spawn_enemy(1)
             child.position = enemy.position + Vector2(18 * side, 0)
             child.hatchling = true
@@ -254,6 +277,7 @@ func _on_enemy_died(enemy: Enemy) -> void:
             child.hp = 1
             child.speed = 55
             child.extra_salvage = 1 if signals_log.active == Events.Event.ORE else -3
+    harvested.emit(enemy)
     enemy_killed.emit(is_boss, enemy.extra_salvage, not enemy.hatchling)
 
 
@@ -266,6 +290,7 @@ func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
     var mount_height := 35.0 if source else Models.SHIP_MOUNT + Models.SHIP_BARREL
     var muzzle := gun.position + Vector2(barrel.x * 36, barrel.y * 18 - mount_height * 0.866)
     if gun.shot_count != gun.last_report:
+        gun.extra_critical = crit_chance > 0 and randf() < crit_chance
         gun.last_report = gun.shot_count
         fx.muzzle(muzzle, gun.aim, int(gun.spec.kind) if gun.spec else -1,
             gun.tint() if gun.spec else Color("58faff"), gun.critical_volley())
@@ -277,12 +302,28 @@ func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
     shot.target = target
     shot.source = source
     shot.critical = gun.critical_volley()
+    shot.crit_bonus = crit_bonus
     shot.visual_offset = muzzle - origin + Vector2(0, 16)
     if source and source.spec:
         shot.tint = source.tint()
         shot.form = source.form
     shots.append(shot)
     shot_layer.add_child(shot)
+    if source and source.spec.kind == Turret.Spec.Kind.GUN and "scatter" in skills:
+        var left := 2
+        for other in enemies:
+            var axis := other.position - origin
+            if other != target and axis.length() <= 150 and axis.normalized().dot(gun.aim) >= 0.72:
+                var pellet := PROJECTILE_SCENE.instantiate() as Projectile
+                pellet.position = origin
+                pellet.source = source
+                pellet.target = other
+                pellet.tint = Color("ffc06c")
+                shots.append(pellet)
+                shot_layer.add_child(pellet)
+                left -= 1
+                if left == 0:
+                    break
 
 
 func pulse() -> void:
@@ -305,6 +346,19 @@ func _area(center: Vector2, radius: float, damage: int, slow: float, exclude: En
 
 func _impact(shot: Projectile) -> void:
     var tower := shot.source
+    if not tower and "pierce" in skills:
+        var axis := reactor.position.direction_to(shot.position)
+        var victim: Enemy
+        var distance := 180.0
+        for other in enemies:
+            var offset := other.position - shot.position
+            var forward := offset.dot(axis)
+            if forward > 0 and forward < distance and absf(offset.cross(axis)) < 22:
+                victim = other
+                distance = forward
+        if victim:
+            feedback.beam(shot.position, victim.position, Color("7dfaff"))
+            victim.take_damage(current_damage)
     if "bounce" in skills and (not tower or tower.spec.kind == Turret.Spec.Kind.GUN):
         var start := tower.position if tower else reactor.position
         support.bounce(shot.position, start, tower.power() if tower else current_damage, tower.slot if tower else -1, shot.target.get_instance_id())
@@ -367,8 +421,8 @@ func advance(delta: float, damage: int) -> void:
     for i in range(enemies.size() - 1, -1, -1):
         enemies[i].advance(delta, reactor, movement)
     support.advance(delta, enemies, skills, feedback, fx)
-    var boost := 1.0 + (1.0 - reactor.hp / 100.0 if "budget" in skills else 0.0)
-    boost *= signals_log.rate()
+    var boost := 1.0 + (1.0 - float(reactor.hp) / reactor.capacity if "budget" in skills else 0.0)
+    boost *= signals_log.rate() * fire_multiplier
     turret.advance(delta * boost, enemies)
     for tower in defenses.slots:
         if tower:

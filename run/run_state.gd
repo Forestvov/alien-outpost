@@ -6,10 +6,14 @@ enum Upgrade { DAMAGE, RANGE }
 
 const START_RANGE := 310.0
 const KILL_REWARD := 5
+const BOSS_REWARD := 25
 
 var elapsed := 0.0
 var earned := 0
-var credits: int
+var wallet := preload("res://expedition/wallet.gd").new()
+var credits: int:
+    get: return wallet.amount("scrap")
+    set(value): wallet.balances["scrap"] = value
 var wave: int
 var kills: int
 var turret_damage: int
@@ -53,7 +57,7 @@ func record_kill(boss: bool = false, extra: int = 0) -> void:
     if "charge" in programs:
         pulse_time = maxf(0.0, pulse_time - 1.0)
     if boss:
-        earn(25)
+        earn(BOSS_REWARD)
         if "symbiosis" in programs:
             bonus += 2
     earn(KILL_REWARD + extra)

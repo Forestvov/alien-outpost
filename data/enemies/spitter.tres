@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+drop_table = "spitter"
 kind = 6
 title = "Плевун"
 health = 4

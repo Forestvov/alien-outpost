@@ -1,6 +1,10 @@
 # Alien Outpost roadmap
 
-**Current milestone** — Playable 0.6.4 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
+**Current milestone** — Playable 0.7.9 incremental campaign on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [expedition guide](docs/EXPEDITION.md) for mechanics and tuning.
+
+## Incremental campaign
+
+See the [0.7.x implementation plan](docs/EXPEDITION.md) for tasks, dependencies, verification gates and economy design.
 
 ## Delivered
 
@@ -22,6 +26,9 @@
 | 0.6.2 | Added two new bosses, interruptible attacks, a healing mini-boss and two elite traits. |
 | 0.6.3 | Added seven optional transmissions with wave modifiers, risky trades and a pausable event panel. |
 | 0.6.4 | Added attack anticipation, impact flashes, species debris, animated blasts and hull ripples. Prioritized boss and hull cues using the existing 14 sounds. |
+| 0.7.0–0.7.2 | Added continuous farming, population controls, progressive material discovery and mixed payments |
+| 0.7.3–0.7.5 | Delivered 64 research nodes, gated weapon families and three manual encounters per cycle |
+| 0.7.6–0.7.9 | Added five prestiges, nine permanent technologies, a journal, versioned saves and balance experiments |
 
 ## Vertical slice plan
 
@@ -38,7 +45,11 @@ Playtest how soon players trigger their first reaction. Compare branch picks and
 
 Resolve the working title before public branding. Consider new maps, a larger tree and Steam integration after validating the slice. Confirm major concept changes with the owner.
 
-## Regression checklist
+## 0.7.9 verification
+
+Godot 4.8 passed 611 headless checks and 99 checks per window size at 1280 × 720 and 960 × 540. The combined result includes the classic suites. The [campaign guide](docs/EXPEDITION.md) distinguishes the economy simulation from the supplied-material combat run. Next verify real time to the first prestige with players, income per material, build diversity and late-wave difficulty.
+
+## Classic regression checklist
 
 - Launch with 100 hull, zero salvage on a fresh profile, wave 1, ship damage 1 and range 310. The first spawn is due after one second.
 - Preserve the 0.55 s ship firing interval, nearest-target selection, projectile speed of 620 px/s and damage upgrades at impact. Exercise a stationary target at 60 and 15 Hz.

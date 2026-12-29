@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+drop_table = "boss"
 kind = 3
 title = "Директор кратера"
 health = 34

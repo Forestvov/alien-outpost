@@ -1,6 +1,31 @@
-# Alien Outpost 0.6.4
+# Alien Outpost 0.7.9
 
-A single-player isometric tower defense, roguelite and incremental prototype for PC. Defend a crashed ship, build defenses and recover permanent technology after defeat. The working title may change before release. The original prototype is tagged `v0.2`.
+Single-player incremental tower defense in Godot 4.8 Standard. Import `project.godot` and press F5 to launch the new expedition. The interface is currently in Russian.
+
+![Staged expedition with all materials discovered](docs/expedition.png)
+
+[Technology map](docs/blueprints.png) · [Population](docs/population.png) · [Assault preview](docs/assault.png) · [Economy and technical guide](docs/EXPEDITION.md)
+
+## Play the expedition
+
+Place the free machine gun on a central socket. The field stays in farm mode until you start an assault. Spend 30 salvage on the runner to earn biomass. Use the first clearance and 12 biomass plus 110 salvage to unlock shells for chitin. After wave two, unlock the spitter for plasma. Inspect drop tables in the laboratory. Target the resources you need by lowering other species weights. A zero-weight population defaults to crawlers.
+
+| Key | Action |
+| --- | --- |
+| T | Open the 64-node research map. Use the wheel to zoom, drag to move and click a node for details |
+| B | Set population weights and intensity within unlocked limits |
+| W | Preview and confirm the next trial. After three clears, preview a voluntary prestige |
+| K | Spend quantum cores on nine permanent technologies after your first prestige |
+| J | Review cycle DPS, lifetime totals, species, achievements and prestige history |
+| M, C, R | Choose modules, inspect weapon synergies or lure a group |
+| 1–6, Shift + 1–6 | Select a socket. Unlock the outer ring through research |
+| Q, S, V, Esc | Fire an unlocked pulse, toggle audio, reduce motion or close a panel |
+
+Overloading the hull clears the field without evacuation loot. Purchased equipment survives. The last trial at prestige five unlocks perpetual farming. Expedition progress uses `user://expedition_v2.cfg`. A load resumes the economy and installed weapons in farm mode. In-progress trials restart on request. Launch with `-- --no-profile` for a disposable session.
+
+## Classic mode • 0.6.4
+
+Open `main.tscn` in the editor and use F6 for automatic waves, transmissions and the original research profile. The following instructions describe this classic scene only.
 
 ![Courier under attack in a staged 0.6 encounter](docs/courier_battle.png)
 
@@ -16,11 +41,11 @@ Even waves offer a [transmission](docs/transmission.png). Read it with E, accept
 
 [Combat effects](docs/effects.png) distinguish armor hits, critical impacts and blocked attacks. Boss warnings briefly lower other sounds.
 
-## Play
+### Classic controls
 
 1. Open Godot 4.8 Standard.
 2. Import `project.godot` from this folder.
-3. Press F5 to run the project. The current interface is in Russian.
+3. Open `main.tscn` and press F6.
 
 The ship fires automatically. Try a free arc coil on the inner ring and use the lure to draw a pack. After four kills, pick a module. Four adult kills also unlock the first optional species. Enable it in the laboratory for more salvage. A boss arrives every fifth wave.
 
@@ -61,6 +86,12 @@ From the repository root, set `GODOT` to the Godot executable. For example, on m
 
 ```sh
 export GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
+"$GODOT" --headless --path . --script res://tests/expedition.gd
+"$GODOT" --headless --path . --script res://tests/campaign.gd
+"$GODOT" --headless --path . --script res://tests/pacing.gd
+"$GODOT" --windowed --resolution 1280x720 --path . --script res://tests/expedition_ui.gd
+"$GODOT" --windowed --resolution 960x540 --path . --script res://tests/expedition_ui.gd
+"$GODOT" --windowed --disable-vsync --path . --script res://tests/combat_load.gd -- --synergies --expedition
 "$GODOT" --headless --path . --script res://tests/gameplay.gd
 "$GODOT" --headless --path . --script res://tests/progression.gd
 "$GODOT" --headless --path . --script res://tests/arsenal.gd

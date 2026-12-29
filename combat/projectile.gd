@@ -13,6 +13,7 @@ var visited: Array[Enemy] = []
 var tint := Color("4cffff")
 var impact := false
 var critical := false
+var crit_bonus := 0
 var visual_offset := Vector2.ZERO
 var flight := 0.0
 
@@ -36,6 +37,8 @@ func advance(delta: float, damage: int, skills: Array[String]) -> bool:
             target.chill(source.spec.chill + (2 if "honey" in skills else 0))
     elif "hunt" in skills and target.hp * 3 <= target.max_hp:
         damage *= 2
+    if critical:
+        damage += crit_bonus
     target.take_damage(target.direct_damage(damage, skills), critical, 0, source.slot if source else -1)
     return true
 

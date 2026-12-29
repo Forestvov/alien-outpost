@@ -6,6 +6,7 @@ signal repaired
 signal blocked
 
 const MAX_HP := 100
+var capacity := MAX_HP
 var hp := MAX_HP
 var barrier := false
 var insurance := false
@@ -14,7 +15,8 @@ var reflect := false
 
 
 func reset(skills: Array[String] = []) -> void:
-    hp = MAX_HP
+    capacity = MAX_HP
+    hp = capacity
     barrier = "shield" in skills
     insurance = false
     spare = "revive" in skills
@@ -22,8 +24,8 @@ func reset(skills: Array[String] = []) -> void:
 
 
 func repair(amount: int) -> void:
-    if hp > 0 and hp < MAX_HP:
-        hp = mini(MAX_HP, hp + amount)
+    if hp > 0 and hp < capacity:
+        hp = mini(capacity, hp + amount)
         repaired.emit()
 
 
