@@ -25,6 +25,8 @@ signal enemy_killed(boss: bool, bonus: int, sample: bool)
 
 @onready var fields: Fields = $Fields
 @onready var reactions: ReactionFX = $Reactions
+const Encounters := preload("res://combat/encounters.gd")
+var encounters := Encounters.new()
 const Support := preload("res://combat/support.gd")
 var support := Support.new()
 var synergies := Synergies.new()
@@ -52,6 +54,8 @@ var preview := -1
 
 
 func _ready() -> void:
+    add_child(encounters)
+    encounters.summoned.connect(_summon)
     add_child(support)
     synergies.fields = fields
     synergies.arc.connect(feedback.beam)
@@ -71,6 +75,7 @@ func reset(attack_range: float, programs: Array[String] = []) -> void:
     enemies.clear()
     for enemy in enemy_layer.get_children():
         enemy.free()
+    encounters.clear()
     support.clear()
     total_damage = 0
     pad_damage.resize(Defenses.PADS.size())
@@ -145,6 +150,18 @@ func spawn_enemy(wave: int, spec: Director.Spec = Director.CRAWLER) -> Enemy:
     return enemy
 
 
+func _summon(point: Vector2) -> void:
+    for i in 4:
+        var child := spawn_enemy(3, Director.RUNNER)
+        child.position = point + Vector2.from_angle(i * PI / 2) * 48
+        child.hatchling = true
+        child.size_factor = 0.8
+        child.hp = 5
+        child.max_hp = 5
+        child.rank = 0
+        child.extra_salvage = -3
+
+
 func _on_reaction(kind: Synergies.Reaction, center: Vector2, damage: int) -> void:
     reactions.show_reaction(kind, center, damage)
     match kind:
@@ -187,6 +204,7 @@ func _unregister_enemy(enemy: Enemy) -> void:
     enemies.erase(enemy)
     if boss == enemy:
         boss = null
+        encounters.cancel()
 
 
 func _on_enemy_died(enemy: Enemy) -> void:
@@ -311,6 +329,7 @@ func advance(delta: float, damage: int) -> void:
     fx.advance(delta)
     position = fx.offset
     synergies.advance(delta)
+    encounters.advance(delta, boss, defenses, reactor, feedback)
     chain.advance(delta, enemies)
     fields.advance(delta, enemies, reactor.position)
     for i in range(effects.size() - 1, -1, -1):
@@ -325,6 +344,9 @@ func advance(delta: float, damage: int) -> void:
     turret.advance(delta * boost, enemies)
     for tower in defenses.slots:
         if tower:
+            if tower.jam > 0:
+                tower.flash = 0
+                continue
             tower.advance(delta * boost, enemies)
     for i in range(shots.size() - 1, -1, -1):
         var shot := shots[i]

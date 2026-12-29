@@ -38,6 +38,7 @@ const Report := preload("res://ui/run_report.gd")
 var results := Report.new()
 var boss_bar: ProgressBar
 var boss_title: Label
+var telegraph: Label
 @onready var builder: Build = $Build
 @onready var research: ResearchTree = $ResearchTree
 @onready var damage_button: Button = %BuyDamage
@@ -153,6 +154,11 @@ func _create_controls() -> void:
     boss_title = UI.label(boss_bar, Rect2(0, 0, 348, 28), "", 16, Color.WHITE)
     boss_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     boss_bar.hide()
+    telegraph = UI.label($Layout, Rect2(360, 637, 560, 31), "", 16, UI.PAPER)
+    telegraph.add_theme_stylebox_override("normal", UI.panel(Color("371732"), Color("ff657a")))
+    telegraph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    telegraph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    telegraph.hide()
     $Layout.add_child(results)
     results.retry.connect(restart_requested.emit)
     results.research_requested.connect(research_requested.emit)

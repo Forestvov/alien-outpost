@@ -15,7 +15,13 @@ The main gun starts at 1 damage, 310 range and a 0.55 s firing interval. Damage 
 | Crawler | Wave 1 | Approaches the hull directly | Cover lanes with fast direct fire |
 | Runner | Wave 2 | Sprints for the final 0.6 s of a 3.2 s cycle | Slow the approach before a rush |
 | Shell | Wave 3 | Absorbs the first two points of damage | Use heavy hits and exploit clustering |
-| Crater Director | Every fifth wave | Armored boss with a rush and heavy contact damage | Keep firing through the escort. The next wave waits for the boss to die |
+| Crater Director | Waves 5, 20, 35, … | Armored boss with a rush and heavy contact damage | Keep firing through the escort. The next wave waits for the boss to die |
+
+### Customs patrol
+
+The Director charges a nine-point fine. At wave 10 the Sorter releases four small runners. At wave 15 the Inspector disables up to three nearby turrets for three seconds or deals six damage when no turret is present. The rotation repeats. A 2.4 s cast is interrupted by 12% of maximum HP in damage, rounded up with a minimum of four. Armor loss counts. Interruption stuns for 0.8 s. The next cast starts after five seconds of recovery. The wave cannot end before its boss appears.
+
+Every fifth wave starting at wave three opens with a Shell captain. It heals its group every three seconds and pays 15 extra salvage. From wave four every ninth regular arrival alternates between sprint and armor. These elites pay six extra salvage. The laboratory roster and IDs stay unchanged.
 
 ### Laboratory
 
@@ -141,4 +147,4 @@ Defeat pays 1 point plus one per two waves reached and one per 20 kills, plus an
 
 ## Prototype limits
 
-Only one field and one boss archetype are implemented. The current meta progression is finite. Tune choices with external players before expanding the graph. The 3D models are procedural prototypes. Animation, lighting, sound, translations and longer survival balance still need production passes.
+One field and three boss archetypes are implemented. The current meta progression is finite. Tune choices with external players before expanding the graph. The 3D models are procedural prototypes. Animation, lighting, sound, translations and longer survival balance still need production passes.

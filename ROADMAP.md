@@ -1,6 +1,6 @@
 # Alien Outpost roadmap
 
-**Current milestone** — Playable 0.6.1 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
+**Current milestone** — Playable 0.6.2 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
 
 ## Delivered
 
@@ -19,6 +19,7 @@
 | 0.5.2 | Added five weapon synergies, shared range hints, status markers and per-reaction damage tracking |
 | 0.6.0 | Built the illustrated courier crash site, cel-shaded cast, flight deck and shared outlines for gameplay and previews |
 | 0.6.1 | Expanded to 30 modules with weighted tiers, rerolls and boss offers. Added a defeat report with actual damage by pad, synergy totals and persistent bests. |
+| 0.6.2 | Added two new bosses, interruptible attacks, a healing mini-boss and two elite traits. |
 
 ## Vertical slice plan
 

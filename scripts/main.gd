@@ -26,6 +26,7 @@ func _ready() -> void:
         research.path = ""
     research.load_profile()
     arena.fauna = research.fauna
+    arena.encounters.warning.connect(func(message: String) -> void: hud.show_status(message, true))
     hud.sound_requested.connect(_toggle_sound)
     hud.motion_requested.connect(_toggle_motion)
     hud.display_options(arena.fx.sound.enabled, arena.fx.motion)
@@ -96,6 +97,7 @@ func _restart() -> void:
     hud.display_charge(0)
     hud.display_pulse(0)
     hud.boss_bar.hide()
+    hud.telegraph.hide()
     if research.writable:
         hud.show_status(tr("Нажми «+» на площадке. Первая постройка бесплатна."))
     else:
@@ -203,7 +205,8 @@ func _lure() -> void:
 
 func _spawn() -> void:
     contacts += 1
-    arena.spawn_enemy(state.wave, director.next_enemy(state.wave))
+    var unit := arena.spawn_enemy(state.wave, director.next_enemy(state.wave))
+    arena.encounters.promote(unit, state.wave, director.index)
     var fauna := research.fauna
     if contacts % 3 == 0:
         var extra := fauna.optional(int(contacts / 3) - 1)
@@ -391,8 +394,12 @@ func _process(delta: float) -> void:
         hud.display_boss(boss.spec.title, boss.hp + boss.armor, boss.max_hp + boss.spec.armor)
     elif hud.boss_bar.visible:
         hud.boss_bar.hide()
+    var hint := arena.encounters.hint()
+    hud.telegraph.visible = not hint.is_empty() and reactor.hp > 0
+    hud.telegraph.text = hint
     var previous_wave := state.wave
-    state.finish_frame(reactor.hp == 0, arena.boss != null)
+    var awaiting_boss := state.wave % Director.BOSS_PERIOD == 0 and director.index == 0
+    state.finish_frame(reactor.hp == 0, arena.boss != null or awaiting_boss)
     if state.game_over:
         _defeat()
     elif state.wave != previous_wave:
@@ -404,6 +411,6 @@ func _process(delta: float) -> void:
         arena.begin_wave(state.wave)
         hud.update_pads(arena.defenses)
         if state.wave % Director.BOSS_PERIOD == 0:
-            hud.show_status(tr("Босс! Директор кратера требует освободить парковку."), true)
+            hud.show_status(tr("Босс • %s. Стреляй во время заряда, чтобы сорвать атаку!") % Director.chief(state.wave).title, true)
         else:
             hud.show_status(tr("Волна %d. Врагов становится больше.") % state.wave)

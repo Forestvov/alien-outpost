@@ -43,6 +43,8 @@ func _run() -> void:
     plane.free()
     for i in Critters.Kind.size():
         _mesh(Critters.new().build(i as Critters.Kind), "Enemy %d" % i)
+    for variant in [1, 2]:
+        _mesh(Critters.new().build(Critters.Kind.BOSS, variant), "Boss %d" % variant)
     _mesh(Models.gun(-1, 1), "Ship cannon")
     for kind in Defenses.OPTIONS.size():
         _mesh(Models.gun(kind, 1), "Gun %d" % kind)

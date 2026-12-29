@@ -2,6 +2,9 @@ extends Node2D
 
 const Reactor := preload("res://world/reactor.gd")
 const Spec := preload("res://data/enemies/spec.gd")
+enum Elite { NONE, RUSH, PLATED, CAPTAIN }
+var elite := Elite.NONE
+var armor_cap := 0
 enum Element { COLD, HEAT, ARC, RAIL }
 signal contact(element: Element)
 signal died
@@ -43,6 +46,7 @@ func setup(wave: int, spawn: Vector2, definition: Spec) -> void:
         max_hp += 10 * (wave - 5)
     hp = max_hp
     armor = spec.armor
+    armor_cap = armor
     speed = (24.0 + minf(wave * 1.4, 24.0)) * spec.pace
     damage = spec.contact + int(wave / 4)
     size_factor = [1.0, 0.82, 1.24, 2.0, 1.12, 1.28, 1.0, 0.93][spec.kind]
@@ -54,6 +58,23 @@ func mutate(level: int, bonus: int) -> void:
     size_factor *= 1.0 + 0.2 * rank
     max_hp = ceili(max_hp * (1.0 + 0.5 * rank))
     hp = max_hp
+
+
+func promote(role: Elite) -> void:
+    if elite != Elite.NONE or spec.kind == Spec.Kind.BOSS or role == Elite.NONE:
+        return
+    elite = role
+    var captain := elite == Elite.CAPTAIN
+    max_hp = ceili(max_hp * (2.5 if captain else 1.4))
+    hp = max_hp
+    size_factor *= 1.38 if captain else 1.12
+    extra_salvage += 15 if captain else 6
+    if elite == Elite.RUSH:
+        speed *= 1.52
+    else:
+        armor += 6 if captain else 4
+        armor_cap = armor
+    queue_redraw()
 
 
 func chill(duration: float) -> void:
@@ -74,7 +95,7 @@ func ignite(duration: float, power: int, slot: int = -1) -> void:
 
 
 func direct_damage(amount: int, skills: Array[String]) -> int:
-    if "first" in skills and hp == max_hp and armor == spec.armor:
+    if "first" in skills and hp == max_hp and armor == armor_cap:
         amount += 2
     if "borer" in skills and armor > 0:
         amount += 3
@@ -126,7 +147,7 @@ func advance(delta: float, reactor: Reactor) -> void:
     skill_timer -= delta
     if skill_timer <= 0.0:
         skill_timer = 3
-        if spec.kind == Spec.Kind.MEDIC:
+        if spec.kind == Spec.Kind.MEDIC or elite == Elite.CAPTAIN:
             heal_nearby.emit(position)
         elif spec.kind == Spec.Kind.BLINK and slow <= 0.0:
             position += position.direction_to(reactor.position) * clampf(position.distance_to(reactor.position) - 46.0, 0, 54)
@@ -184,9 +205,18 @@ func _draw() -> void:
             draw_circle(marker + Vector2.RIGHT * 22, 3.5, Color("62edff"))
     if spec == null or spec.kind == Spec.Kind.BOSS:
         return
+    if elite != Elite.NONE:
+        var tint: Color = [Color.WHITE, Color("ff765a"), Color("57eeff"), Color("ffdb54")][elite]
+        draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.48))
+        draw_arc(Vector2.ZERO, 29 * size_factor, 0, TAU, 30, tint, 3.2, true)
+        draw_set_transform(Vector2.ZERO)
+        var mark := Vector2(-21, -56) * size_factor
+        draw_circle(mark, 11, Color("251831"), true, -1, true)
+        draw_string(ThemeDB.fallback_font, mark + Vector2(-10, 5), ["","»","◆","★"][elite],
+            HORIZONTAL_ALIGNMENT_CENTER, 20, 15, tint)
     var y := -56.0 * size_factor
     var width := 32.0 * size_factor
     draw_rect(Rect2(-width / 2 - 1, y - 1, width + 2, 6), Color("17102f"))
     draw_rect(Rect2(-width / 2, y, width * hp / max_hp, 4), Color("ff617e"))
     if armor > 0:
-        draw_rect(Rect2(-width / 2, y - 4, width * armor / spec.armor, 3), Color("5eecff"))
+        draw_rect(Rect2(-width / 2, y - 4, width * armor / maxi(armor_cap, 1), 3), Color("5eecff"))

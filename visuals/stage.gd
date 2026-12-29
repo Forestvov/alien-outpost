@@ -44,6 +44,8 @@ func _ready() -> void:
     ship.rotation.y = -0.67
     for i in Critters.Kind.size():
         bodies.append(Critters.new().build(i as Critters.Kind))
+    for variant in [1, 2]:
+        bodies.append(Critters.new().build(Critters.Kind.BOSS, variant))
     var shape := Geo.new()
     shape.disk(Vector3.ZERO, Vector2(20, 16), Color("56314f"))
     shadow = shape.finish()
@@ -77,7 +79,9 @@ func _process(_delta: float) -> void:
     for enemy in arena.enemies:
         var model := enemy.get_node_or_null("Body") as MeshInstance3D
         if not model:
-            model = _instance(enemy, bodies[enemy.spec.kind])
+            var variant: int = enemy.spec.variant
+            var body_id: int = int(enemy.spec.kind) if variant == 0 else Critters.Kind.size() + variant - 1
+            model = _instance(enemy, bodies[body_id])
             model.name = "Body"
             model.scale = Vector3.ONE * enemy.size_factor
             var mark := _instance(enemy, shadow)

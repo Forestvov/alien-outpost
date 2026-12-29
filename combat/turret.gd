@@ -17,6 +17,7 @@ var spec: Spec
 var level := 1
 var form := Form.NONE
 var spin := 0
+var jam := 0.0
 var cooldown := 0.0
 var attack_range: float
 var slot := -1

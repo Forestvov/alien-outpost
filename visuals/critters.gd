@@ -13,8 +13,10 @@ var g := Geometry.new()
 var skin: Color
 
 
-func build(kind: Kind) -> ArrayMesh:
+func build(kind: Kind, variant: int = 0) -> ArrayMesh:
     skin = Models.SKIN[kind]
+    if variant > 0:
+        skin = Color("aeed46") if variant == 1 else Color("598ffe")
     var width := 13.0 if kind == Kind.RUNNER else 19.0
     var shell := kind in [Kind.SHELL, Kind.BOSS]
     if shell:
@@ -54,7 +56,7 @@ func build(kind: Kind) -> ArrayMesh:
             g.band(Vector3(-7, 27, -2), Vector2.ONE * 3, Vector2.ONE * 2, 15, skin, 7, true, Vector2(-9, 0))
             g.orb(Vector3(-16, 42, -2), Vector3.ONE * 4, Color("f5ff69"))
     else:
-        _eye(Vector3(-9, 32, 9), 11.6, 0.24, kind == Kind.BOSS)
+        _eye(Vector3(-9, 32, 9), 11.6, 0.24, kind == Kind.BOSS and variant == 0)
         _eye(Vector3(10, 30, 11), 9.5, -0.07)
     if kind == Kind.MEDIC:
         # A stitched dressing identifies the healer.
@@ -62,7 +64,26 @@ func build(kind: Kind) -> ArrayMesh:
         for i in 3:
             g.box(Vector3(-7 + 7 * i, 45, 0), Vector3(3, 10, 15), Color("257d77"), 0.26)
     elif kind == Kind.BOSS:
-        _director()
+        match variant:
+            1:
+                for i in 5:
+                    var x := (i - 2) * 11
+                    var sac := Vector3(x, 41 - absf(x) * 0.35, -7)
+                    g.orb(sac, Vector3(9, 14, 11), Color("4cb44b"), 12)
+                    _eye(sac + Vector3(0, 10, 6), 7.5, 0.12)
+                for side: int in [-1, 1]:
+                    g.orb(Vector3(side * 28, 12, 12), Vector3(10, 9, 11), GOLD)
+            2:
+                g.drum(Vector3.UP * 38, 27, 21, 12, INK, 18)
+                g.drum(Vector3.UP * 41, 28, 27, 4, MINT, 18)
+                g.orb(Vector3.UP * 48, Vector3(20, 14, 20), Color("47c3ee"), 16)
+                _eye(Vector3(0, 55, 13), 13, -0.1)
+                for side: int in [-1, 1]:
+                    var ear := Vector3(26 * side, 26, 0)
+                    g.drum(ear, 6, 2, 33, INK)
+                    g.orb(ear + Vector3.UP * 33, Vector3.ONE * 6, TONGUE)
+            _:
+                _director()
     return g.finish()
 
 
