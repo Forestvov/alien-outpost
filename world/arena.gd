@@ -25,6 +25,8 @@ signal enemy_killed(boss: bool, bonus: int, sample: bool)
 
 @onready var fields: Fields = $Fields
 @onready var reactions: ReactionFX = $Reactions
+const Support := preload("res://combat/support.gd")
+var support := Support.new()
 var synergies := Synergies.new()
 var chain := Chain.new()
 @onready var fx: FX = $CombatFX
@@ -38,6 +40,9 @@ var shots: Array[Projectile] = []
 var effects: Array[Vector4] = []
 var colors: Array[Color] = []
 var boss: Enemy
+var current_damage := 1
+var total_damage := 0
+var pad_damage: Array[int] = []
 var preview := -1
 
 @onready var reactor: Reactor = $Reactor
@@ -47,6 +52,7 @@ var preview := -1
 
 
 func _ready() -> void:
+    add_child(support)
     synergies.fields = fields
     synergies.arc.connect(feedback.beam)
     synergies.triggered.connect(_on_reaction)
@@ -65,6 +71,10 @@ func reset(attack_range: float, programs: Array[String] = []) -> void:
     enemies.clear()
     for enemy in enemy_layer.get_children():
         enemy.free()
+    support.clear()
+    total_damage = 0
+    pad_damage.resize(Defenses.PADS.size())
+    pad_damage.fill(0)
     feedback.clear()
     fx.clear()
     chain.pending.clear()
@@ -109,6 +119,8 @@ func sync_weapons() -> void:
 
 func add_module(id: String) -> void:
     skills.append(id)
+    if id == "insurance":
+        reactor.insurance = true
     if id == "repair":
         reactor.repair(35)
     sync_weapons()
@@ -145,7 +157,10 @@ func _on_reaction(kind: Synergies.Reaction, center: Vector2, damage: int) -> voi
             fx.kick(1.6)
 
 
-func _on_hit(point: Vector2, hp: int, armor: int, lethal: bool, critical: bool) -> void:
+func _on_hit(point: Vector2, hp: int, armor: int, lethal: bool, critical: bool, slot: int) -> void:
+    total_damage += hp + armor
+    if slot >= 0:
+        pad_damage[slot] += hp + armor
     feedback.show_hit(point, hp, armor, lethal, critical)
     if critical:
         fx.sound.play(Cue.CRITICAL)
@@ -183,6 +198,11 @@ func _on_enemy_died(enemy: Enemy) -> void:
     if is_boss:
         fx.explode(enemy.position, 0, 115)
         fx.kick(4.0)
+    if "genes" in skills and not is_boss and not enemy.hatchling:
+        support.recruit(enemy)
+    if "winterfall" in skills and enemy.frozen > 0:
+        _area(enemy.position, 135, 0, 4, null, true)
+        _effect(enemy.position, 135, 2)
     if "spores" in skills:
         _area(enemy.position, 100, 0, 2.0)
     if enemy.spec.kind == Director.Spec.Kind.BROOD:
@@ -233,7 +253,7 @@ func pulse() -> void:
     _effect(reactor.position, radius, 2)
 
 
-func _area(center: Vector2, radius: float, damage: int, slow: float, exclude: Enemy = null, cold: bool = false) -> void:
+func _area(center: Vector2, radius: float, damage: int, slow: float, exclude: Enemy = null, cold: bool = false, slot: int = -1) -> void:
     for i in range(enemies.size() - 1, -1, -1):
         var enemy := enemies[i]
         if enemy != exclude and enemy.position.distance_squared_to(center) <= radius * radius:
@@ -242,11 +262,14 @@ func _area(center: Vector2, radius: float, damage: int, slow: float, exclude: En
             else:
                 enemy.slow = maxf(enemy.slow, slow)
             if damage > 0:
-                enemy.take_damage(damage)
+                enemy.take_damage(damage, false, 0, slot)
 
 
 func _impact(shot: Projectile) -> void:
     var tower := shot.source
+    if "bounce" in skills and (not tower or tower.spec.kind == Turret.Spec.Kind.GUN):
+        var start := tower.position if tower else reactor.position
+        support.bounce(shot.position, start, tower.power() if tower else current_damage, tower.slot if tower else -1, shot.target.get_instance_id())
     var fragments := tower != null and tower.spec.kind in [Turret.Spec.Kind.GUN, Turret.Spec.Kind.SNIPER] and "shrapnel" in skills
     if tower and tower.spec.kind == Turret.Spec.Kind.MORTAR:
         synergies.mortar(shot.position, tower.get_instance_id())
@@ -255,7 +278,7 @@ func _impact(shot: Projectile) -> void:
     if tower and tower.spec and tower.spec.splash > 0.0:
         var spec := tower.spec
         var radius := spec.splash * (1.5 if "fuse" in skills else 1.0)
-        _area(shot.position, radius, spec.power + tower.level - 1, spec.chill, shot.target, true)
+        _area(shot.position, radius, spec.power + tower.level - 1, spec.chill, shot.target, true, tower.slot)
         if spec.kind == Turret.Spec.Kind.MORTAR:
             fx.explode(shot.position, 0, radius)
         else:
@@ -263,15 +286,15 @@ func _impact(shot: Projectile) -> void:
     elif shot.form in [Form.BURST, Form.WARHEAD, Form.PLASMA]:
         var radius := 105.0 if shot.form == Form.WARHEAD else 65.0
         var splash := 6 if shot.form == Form.WARHEAD else (3 if shot.form == Form.PLASMA else 2)
-        _area(shot.position, radius, splash, 0, shot.target)
+        _area(shot.position, radius, splash, 0, shot.target, false, tower.slot)
         if fragments:
-            _area(shot.position, 70, 2, 0, shot.target)
+            _area(shot.position, 70, 2, 0, shot.target, false, tower.slot)
         if shot.form == Form.WARHEAD:
             fx.explode(shot.position, 0, radius)
         else:
             _effect(shot.position, radius, 1 if shot.form == Form.PLASMA else -1)
     elif fragments:
-        _area(shot.position, 70, 2, 0, shot.target)
+        _area(shot.position, 70, 2, 0, shot.target, false, tower.slot)
         _effect(shot.position, 70, -1)
     elif not tower and "blast" in skills:
         _area(shot.position, 65, 1, 0.0, shot.target)
@@ -281,6 +304,7 @@ func _impact(shot: Projectile) -> void:
 
 
 func advance(delta: float, damage: int) -> void:
+    current_damage = damage
     feedback.boss_visible = boss != null
     feedback.advance(delta)
     reactions.advance(delta)
@@ -296,10 +320,12 @@ func advance(delta: float, damage: int) -> void:
             colors.remove_at(i)
     for i in range(enemies.size() - 1, -1, -1):
         enemies[i].advance(delta, reactor)
-    turret.advance(delta, enemies)
+    support.advance(delta, enemies, skills, feedback, fx)
+    var boost := 1.0 + (1.0 - reactor.hp / 100.0 if "budget" in skills else 0.0)
+    turret.advance(delta * boost, enemies)
     for tower in defenses.slots:
         if tower:
-            tower.advance(delta, enemies)
+            tower.advance(delta * boost, enemies)
     for i in range(shots.size() - 1, -1, -1):
         var shot := shots[i]
         if shot.advance(delta, damage, skills):

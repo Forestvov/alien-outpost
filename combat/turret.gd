@@ -19,6 +19,8 @@ var form := Form.NONE
 var spin := 0
 var cooldown := 0.0
 var attack_range: float
+var slot := -1
+var crit_period := CRIT_PERIOD
 var shot_count := 0
 var last_report := -1
 var split_period := 0
@@ -66,6 +68,7 @@ func power(attack_form: Form = form) -> int:
 
 
 func sync_modules(skills: Array[String]) -> void:
+    crit_period = 4 if "crit" in skills else CRIT_PERIOD
     haste = 1.25 if "overdrive" in skills else 1.0
     if spec:
         attack_range = spec.distance + (60 if "lens" in skills else 0)
@@ -89,7 +92,7 @@ func advance(delta: float, enemies: Array[Enemy]) -> void:
 
 
 func critical_volley() -> bool:
-    return shot_count > 0 and shot_count % CRIT_PERIOD == 0
+    return shot_count > 0 and shot_count % crit_period == 0
 
 
 func try_fire(enemies: Array[Enemy]) -> void:

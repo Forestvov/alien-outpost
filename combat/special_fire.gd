@@ -19,11 +19,11 @@ static func fire(tower: Turret, muzzle: Vector2, target: Enemy, enemies: Array[E
     var point := target.position
     match tower.form:
         Form.FIELD:
-            fields.add(Form.FIELD, point, 94, 1.5, 0.5, 1)
+            fields.add(Form.FIELD, point, 94, 1.5, 0.5, 1, Vector2.ZERO, 0, tower.slot)
         Form.SAW:
-            fields.add(Form.SAW, point, 64, 0.94, 0.3, 2)
+            fields.add(Form.SAW, point, 64, 0.94, 0.3, 2, Vector2.ZERO, 0, tower.slot)
         Form.NAPALM:
-            fields.add(Form.NAPALM, point, 74, 2.4, 0.2, 3 if "smelter" in skills else 1)
+            fields.add(Form.NAPALM, point, 74, 2.4, 0.2, 3 if "smelter" in skills else 1, Vector2.ZERO, 0, tower.slot)
     if tower.spec.kind in [Kind.ARC, Kind.DISC]:
         _bounce(tower, muzzle, target, enemies, skills, fx)
     elif tower.spec.kind == Kind.RAIL:
@@ -59,7 +59,7 @@ static func _bounce(tower: Turret, muzzle: Vector2, target: Enemy, enemies: Arra
             current.position += tower.position.direction_to(hit) * (31 if "ricochet" in skills else 18)
         if not disc:
             current.contact.emit(Enemy.Element.ARC)
-        current.take_damage(current.direct_damage(tower.power(), skills), tower.critical_volley())
+        current.take_damage(current.direct_damage(tower.power(), skills), tower.critical_volley(), 0, tower.slot)
         if jump + 1 >= count:
             break
         current = next_target(hit, enemies, used, 205.0 if lightning else 145.0)
@@ -90,7 +90,7 @@ static func _rail(tower: Turret, muzzle: Vector2, point: Vector2, enemies: Array
         var end := tower.position + ray * tower.attack_range
         fx.beam(muzzle, end + Vector2.UP * 18, tower.tint())
         if tower.form == Form.LASER:
-            fields.add(Form.LASER, tower.position, width, 0.8, 0.25, 2, end)
+            fields.add(Form.LASER, tower.position, width, 0.8, 0.25, 2, end, 0, tower.slot)
     for i in range(enemies.size() - 1, -1, -1):
         var enemy := enemies[i]
         var offset := enemy.position - tower.position
@@ -99,7 +99,7 @@ static func _rail(tower: Turret, muzzle: Vector2, point: Vector2, enemies: Array
         for ray in axes:
             if ray.dot(offset) >= 0 and absf(ray.cross(offset)) <= width:
                 enemy.contact.emit(Enemy.Element.RAIL)
-                enemy.take_damage(enemy.direct_damage(tower.power(), skills), tower.critical_volley())
+                enemy.take_damage(enemy.direct_damage(tower.power(), skills), tower.critical_volley(), 0, tower.slot)
                 break
 
 
@@ -111,6 +111,6 @@ static func _fire_cone(tower: Turret, muzzle: Vector2, point: Vector2, enemies: 
         var offset := enemy.position - tower.position
         if offset.length_squared() > tower.attack_range * tower.attack_range or axis.dot(offset) < offset.length() * 0.84:
             continue
-        enemy.ignite(2.1, 3 if "smelter" in skills else 1)
+        enemy.ignite(2.1, 3 if "smelter" in skills else 1, tower.slot)
         fx.beam(muzzle, enemy.position + Vector2.UP * 18, tower.tint())
-        enemy.take_damage(enemy.direct_damage(tower.power(), skills), tower.critical_volley())
+        enemy.take_damage(enemy.direct_damage(tower.power(), skills), tower.critical_volley(), 0, tower.slot)

@@ -34,8 +34,8 @@ var lure: Button
 var modules: Button
 var lab_button: Button
 var pads: Array[Button] = []
-var results: Panel
-var summary: Label
+const Report := preload("res://ui/run_report.gd")
+var results := Report.new()
 var boss_bar: ProgressBar
 var boss_title: Label
 @onready var builder: Build = $Build
@@ -92,14 +92,16 @@ func _ready() -> void:
     restart_button.pressed.connect(restart_requested.emit)
 
 
-func display_charge(volleys: int) -> void:
-    var count := volleys % Turret.CRIT_PERIOD
-    var tint := Color("ff5685") if count == charge.size() else UI.GOLD
+func display_charge(volleys: int, period: int = Turret.CRIT_PERIOD) -> void:
+    var count := volleys % period
+    var tint := Color("ff5685") if count == period - 1 else UI.GOLD
     for i in charge.size():
+        charge[i].visible = i < period - 1
         charge[i].color = tint if i < count else Color("423853")
 
 
 func display_options(audio_enabled: bool, motion_enabled: bool) -> void:
+    pick.motion = motion_enabled
     sound.text = tr("Звук +") if audio_enabled else tr("Звук −")
     motion.text = tr("Тряска +") if motion_enabled else tr("Тряска −")
     Deck.button(sound, UI.MINT if audio_enabled else Deck.CREAM)
@@ -151,16 +153,9 @@ func _create_controls() -> void:
     boss_title = UI.label(boss_bar, Rect2(0, 0, 348, 28), "", 16, Color.WHITE)
     boss_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     boss_bar.hide()
-    results = Panel.new()
     $Layout.add_child(results)
-    results.position = Vector2(346, 205)
-    results.size = Vector2(588, 282)
-    results.add_theme_stylebox_override("panel", UI.panel(UI.INK, Color("f57998"), 18))
-    UI.label(results, Rect2(31, 15, 520, 48), "КОРАБЛЬ ПОТЕРЯН", 28, Color("ff7897"))
-    UI.label(results, Rect2(31, 61, 534, 38), "Посылки съедены. Штраф за парковку остаётся в силе.", 17, UI.PAPER)
-    summary = UI.label(results, Rect2(31, 101, 540, 85), "", 18, UI.GOLD)
-    UI.button(results, Rect2(31, 201, 252, 50), "Исследования", UI.PAPER, research_requested.emit)
-    UI.button(results, Rect2(302, 201, 252, 50), "Новый забег", UI.MINT, restart_requested.emit)
+    results.retry.connect(restart_requested.emit)
+    results.research_requested.connect(research_requested.emit)
     results.hide()
     %Research.pressed.connect(research_requested.emit)
     %Pulse.pressed.connect(pulse_requested.emit)
@@ -189,12 +184,6 @@ func update_pads(sites: Defenses) -> void:
                 pad.text = "III A" if tower.form == Turret.Evolution.PAIRS[tower.spec.kind][0] else "III B"
                 pad.tooltip_text += "\n" + tr(Turret.Evolution.DETAILS[tower.form])
             Deck.button(pad, tower.tint().lightened(0.18))
-
-
-func show_results(state: RunState, reward: int, saved: bool) -> void:
-    var info := "Очки доступа   +%d   •   Изучи технологии перед стартом" % reward if saved else "Ошибка записи прогресса на диск"
-    summary.text = "Волна   %d     /     Убито   %d\n%s" % [state.wave, state.total_kills, info]
-    results.show()
 
 
 func display_pulse(remaining: int) -> void:

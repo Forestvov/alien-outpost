@@ -50,6 +50,9 @@ const Fauna := preload("res://progression/fauna.gd")
 var fauna := Fauna.new()
 
 var path := "user://research_v1.cfg"
+var best_wave := 0
+var best_kills := 0
+var best_damage := 0
 var points := 0
 var carry := 0
 var known: Array[String] = []
@@ -72,6 +75,9 @@ func load_profile() -> void:
         writable = false
         return
     fauna.read(file)
+    best_wave = _record(file, "wave")
+    best_kills = _record(file, "kills")
+    best_damage = _record(file, "damage")
     points = maxi(0, funds)
     carry = clampi(reserve, 0, 40)
     for id in IDS:
@@ -82,6 +88,11 @@ func load_profile() -> void:
                 selected.append(id)
 
 
+func _record(file: ConfigFile, key: String) -> int:
+    var number: Variant = file.get_value("records", key, 0)
+    return maxi(number, 0) if number is int else 0
+
+
 func save_profile() -> bool:
     if path.is_empty():
         return true
@@ -89,6 +100,9 @@ func save_profile() -> bool:
         return false
     var file := ConfigFile.new()
     fauna.write(file)
+    file.set_value("records", "wave", best_wave)
+    file.set_value("records", "kills", best_kills)
+    file.set_value("records", "damage", best_damage)
     file.set_value("profile", "version", VERSION)
     file.set_value("profile", "points", points)
     file.set_value("profile", "carry", carry)

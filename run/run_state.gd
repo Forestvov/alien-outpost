@@ -7,6 +7,8 @@ enum Upgrade { DAMAGE, RANGE }
 const START_RANGE := 310.0
 const KILL_REWARD := 5
 
+var elapsed := 0.0
+var earned := 0
 var credits: int
 var wave: int
 var kills: int
@@ -24,6 +26,8 @@ func _init() -> void:
 
 
 func reset(skills: Array[String] = [], reserve: int = 0) -> void:
+    elapsed = 0
+    earned = 0
     credits = reserve
     programs = skills
     total_kills = 0
@@ -37,17 +41,22 @@ func reset(skills: Array[String] = [], reserve: int = 0) -> void:
     changed.emit()
 
 
+func earn(amount: int) -> void:
+    credits += amount
+    earned += amount
+
+
 func record_kill(boss: bool = false, extra: int = 0) -> void:
     total_kills += 1
     if "bounty" in programs and total_kills % 5 == 0:
-        credits += 5
+        earn(5)
     if "charge" in programs:
         pulse_time = maxf(0.0, pulse_time - 1.0)
     if boss:
-        credits += 25
+        earn(25)
         if "symbiosis" in programs:
             bonus += 2
-    credits += KILL_REWARD + extra
+    earn(KILL_REWARD + extra)
     kills += 1
     changed.emit()
 
@@ -60,7 +69,7 @@ func finish_frame(reactor_destroyed: bool, boss_alive: bool = false) -> void:
         game_over = true
     elif not boss_alive and kills >= wave * 8:
         if "grant" in programs:
-            credits += 10
+            earn(10)
         wave += 1
         kills = 0
     else:
@@ -83,10 +92,14 @@ func purchase(upgrade: Upgrade) -> bool:
     if game_over or cost < 0 or credits < cost:
         return false
     credits -= cost
+    improve(upgrade)
+    return true
+
+
+func improve(upgrade: Upgrade) -> void:
     match upgrade:
         Upgrade.DAMAGE:
             turret_damage += 1
         Upgrade.RANGE:
             turret_range += 35.0
     changed.emit()
-    return true

@@ -33,10 +33,10 @@ func advance(delta: float, damage: int, skills: Array[String]) -> bool:
     if source and source.spec:
         damage = source.power(form)
         if source.spec.chill > 0.0:
-            target.chill(source.spec.chill)
+            target.chill(source.spec.chill + (2 if "honey" in skills else 0))
     elif "hunt" in skills and target.hp * 3 <= target.max_hp:
         damage *= 2
-    target.take_damage(target.direct_damage(damage, skills), critical)
+    target.take_damage(target.direct_damage(damage, skills), critical, 0, source.slot if source else -1)
     return true
 
 

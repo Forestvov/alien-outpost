@@ -7,6 +7,7 @@ signal blocked
 const MAX_HP := 100
 var hp := MAX_HP
 var barrier := false
+var insurance := false
 var spare := false
 var reflect := false
 
@@ -14,6 +15,7 @@ var reflect := false
 func reset(skills: Array[String] = []) -> void:
     hp = MAX_HP
     barrier = "shield" in skills
+    insurance = false
     spare = "revive" in skills
     reflect = "mirror" in skills
 
@@ -35,4 +37,15 @@ func take_damage(amount: int) -> void:
     if hp == 0 and spare:
         spare = false
         hp = 30
+    elif hp == 0 and insurance:
+        hp = 25
+        insurance = false
     damaged.emit(amount)
+
+
+func pay(amount: int) -> bool:
+    if amount <= 0 or hp <= amount:
+        return false
+    hp -= amount
+    damaged.emit(amount)
+    return true

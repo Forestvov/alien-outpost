@@ -34,6 +34,8 @@ func _ready() -> void:
     hud.lab.edited.connect(_save)
     hud.modules_requested.connect(_pick)
     hud.pick.picked.connect(_install)
+    hud.pick.refresh_requested.connect(_reroll)
+    hud.pick.trade_requested.connect(_trade)
     hud.lure_requested.connect(_lure)
     hud.upgrade_requested.connect(_purchase)
     hud.restart_requested.connect(_restart)
@@ -45,7 +47,7 @@ func _ready() -> void:
     hud.pulse_requested.connect(_pulse)
     state.changed.connect(hud.display_run.bind(state))
     arena.turret.fired.connect(func(_origin: Vector2, _target: Arena.Enemy) -> void:
-        hud.display_charge(arena.turret.shot_count))
+        hud.display_charge(arena.turret.shot_count, arena.turret.crit_period))
     arena.enemy_killed.connect(_kill)
     reactor.damaged.connect(_on_reactor_damaged)
     reactor.repaired.connect(_health)
@@ -148,28 +150,49 @@ func _pick() -> void:
     var was_open := hud.pick.visible
     _close_menus()
     if not was_open:
-        hud.pick.open(modules)
+        hud.pick.open(modules, reactor.hp)
+
+
+func _reroll() -> void:
+    if hud.pick.visible and not state.game_over and modules.reroll():
+        hud.pick.open(modules, reactor.hp)
+
+
+func _trade(upgrade: RunState.Upgrade) -> void:
+    if state.game_over or not hud.pick.visible or "market" not in modules.owned:
+        return
+    if upgrade in [RunState.Upgrade.DAMAGE, RunState.Upgrade.RANGE] and reactor.pay(12):
+        state.improve(upgrade)
+        arena.turret.attack_range = state.turret_range
+        hud.pick.open(modules, reactor.hp)
 
 
 func _install(index: int) -> void:
     if hud.pick.visible and not state.game_over and modules.take(index):
         var id: String = Modules.IDS[index]
         arena.add_module(id)
+        hud.display_charge(arena.turret.shot_count, arena.turret.crit_period)
+        if id == "grant_run":
+            state.earn(15)
+            state.changed.emit()
+        if id == "magnet":
+            lure_time = minf(lure_time, 10.0)
+            hud.update_lure(ceili(lure_time))
         hud.update_modules(modules.pending)
         hud.pick.hide()
         hud.show_status(tr("Модуль установлен • %s") % Modules.TITLES[index])
 
 
-func _award() -> void:
-    modules.award()
+func _award(boss: bool = false) -> void:
+    modules.award(boss)
     hud.update_modules(modules.pending)
 
 
 func _lure() -> void:
     if state.game_over or _paused() or lure_time > 0:
         return
-    lure_time = 18.0
-    hud.update_lure(18)
+    lure_time = 10.0 if "magnet" in arena.skills else 18.0
+    hud.update_lure(ceili(lure_time))
     var center := Vector2(214, 365) if randi() % 2 == 0 else Vector2(1066, 365)
     for i in 6:
         var spec := research.fauna.optional(i)
@@ -290,7 +313,14 @@ func _on_reactor_damaged(amount: int) -> void:
 
 
 func _kill(boss: bool, bonus: int, sample: bool) -> void:
-    state.record_kill(boss, bonus + (2 if "salvager" in arena.skills else 0))
+    var extra := bonus + (2 if "salvager" in arena.skills else 0)
+    if "tax" in arena.skills and (state.total_kills + 1) % 10 == 0:
+        extra += 4 * (RunState.KILL_REWARD + extra + (25 if boss else 0))
+    state.record_kill(boss, extra)
+    if state.total_kills % 15 == 0 and "repairbot" in arena.skills:
+        reactor.repair(6)
+    if state.total_kills % 100 == 0 and "doom" in arena.skills:
+        arena.support.wipes += 1
     if state.total_kills == 4:
         _award()
     if sample:
@@ -320,16 +350,27 @@ func _defeat() -> void:
     var reward := 1 + int(state.wave / 2) + int(state.total_kills / 20) + state.bonus
     research.points += reward
     research.carry = mini(40, int(state.credits / 5)) if "cargo" in state.programs else 0
+    var records: Array[String] = []
+    if state.wave > research.best_wave:
+        records.append(tr("волна"))
+        research.best_wave = state.wave
+    if state.total_kills > research.best_kills:
+        records.append(tr("убийства"))
+        research.best_kills = state.total_kills
+    if arena.total_damage > research.best_damage:
+        records.append(tr("урон"))
+        research.best_damage = arena.total_damage
     var saved := research.save_profile()
     if not saved:
         research.writable = false
     hud.show_status(tr("Корабль уничтожен. Попробуй ещё раз."), true)
-    hud.show_results(state, reward, saved)
+    hud.results.present(state, arena, research, reward, saved, records)
 
 
 func _process(delta: float) -> void:
     if state.game_over or _paused():
         return
+    state.elapsed += delta
     if state.pulse_time > 0:
         var remaining := ceili(state.pulse_time)
         state.pulse_time = maxf(0.0, state.pulse_time - delta)
@@ -356,7 +397,10 @@ func _process(delta: float) -> void:
         _defeat()
     elif state.wave != previous_wave:
         director.index = 0
-        _award()
+        _award(previous_wave % Director.BOSS_PERIOD == 0)
+        if "grant_run" in arena.skills:
+            state.earn(15)
+            state.changed.emit()
         arena.begin_wave(state.wave)
         hud.update_pads(arena.defenses)
         if state.wave % Director.BOSS_PERIOD == 0:

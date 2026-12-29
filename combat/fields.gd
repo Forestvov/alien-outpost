@@ -6,6 +6,7 @@ const Form := Evolution.Form
 signal bomb_exploded(center: Vector2, radius: float)
 
 class Zone:
+    var slot := -1
     var owner_id := 0
     var spent := false
     var form: Form
@@ -27,8 +28,9 @@ func clear() -> void:
 
 
 func add(form: Form, point: Vector2, radius: float, lifetime: float, period: float = 0.0,
-        damage: int = 0, end: Vector2 = Vector2.ZERO, owner_id: int = 0) -> void:
+        damage: int = 0, end: Vector2 = Vector2.ZERO, owner_id: int = 0, slot: int = -1) -> void:
     var zone := Zone.new()
+    zone.slot = slot
     zone.owner_id = owner_id
     zone.form = form
     zone.center = point
@@ -77,13 +79,13 @@ func _tick(zone: Zone, enemies: Array[Enemy]) -> void:
         if center.distance_squared_to(enemy.position) > zone.radius * zone.radius:
             continue
         if zone.form == Form.NAPALM:
-            enemy.ignite(1.5, zone.damage)
+            enemy.ignite(1.5, zone.damage, zone.slot)
         else:
             if zone.form == Form.FIELD:
                 enemy.contact.emit(Enemy.Element.ARC)
             elif zone.form == Form.LASER:
                 enemy.contact.emit(Enemy.Element.RAIL)
-            enemy.take_damage(zone.damage)
+            enemy.take_damage(zone.damage, false, 0, zone.slot)
 
 
 func _draw() -> void:

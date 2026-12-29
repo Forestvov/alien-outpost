@@ -6,7 +6,7 @@ enum Element { COLD, HEAT, ARC, RAIL }
 signal contact(element: Element)
 signal died
 signal struck(point: Vector2)
-signal hit(point: Vector2, lost: int, blocked: int, lethal: bool, critical: bool)
+signal hit(point: Vector2, lost: int, blocked: int, lethal: bool, critical: bool, slot: int)
 signal heal_nearby(point: Vector2)
 
 const ATTACK_DISTANCE := 52.0
@@ -27,6 +27,7 @@ var rank := 0
 var extra_salvage := 0
 var hatchling := false
 var skill_timer := 3.0
+var burn_slot := -1
 var burn := 0.0
 var burn_timer := 0.5
 var burn_power := 1
@@ -63,15 +64,22 @@ func chill(duration: float) -> void:
     contact.emit(Element.COLD)
 
 
-func ignite(duration: float, power: int) -> void:
+func ignite(duration: float, power: int, slot: int = -1) -> void:
     if burn <= 0.0:
         queue_redraw()
     burn = maxf(burn, duration)
+    burn_slot = slot
     burn_power = power
     contact.emit(Element.HEAT)
 
 
 func direct_damage(amount: int, skills: Array[String]) -> int:
+    if "first" in skills and hp == max_hp and armor == spec.armor:
+        amount += 2
+    if "borer" in skills and armor > 0:
+        amount += 3
+    if "ember" in skills and burn > 0:
+        amount += 2
     if slow > 0.0:
         amount += int("venom" in skills) + 2 * int("frostbite" in skills)
     if "hunter" in skills and (rank > 0 or spec.kind == Spec.Kind.BOSS):
@@ -103,7 +111,7 @@ func advance(delta: float, reactor: Reactor) -> void:
         burn_timer -= delta
         if burn_timer <= 0:
             burn_timer += 0.5
-            take_damage(burn_power)
+            take_damage(burn_power, false, 0, burn_slot)
             if hp == 0:
                 return
     if frozen > 0.0:
@@ -142,7 +150,7 @@ func advance(delta: float, reactor: Reactor) -> void:
             take_damage(3)
 
 
-func take_damage(amount: int, critical: bool = false, chain_depth: int = 0) -> int:
+func take_damage(amount: int, critical: bool = false, chain_depth: int = 0, slot: int = -1) -> int:
     if hp <= 0 or amount <= 0:
         return 0
     if critical:
@@ -152,7 +160,7 @@ func take_damage(amount: int, critical: bool = false, chain_depth: int = 0) -> i
     var lost := mini(hp, amount - absorbed)
     hp -= lost
     flash = 0.12
-    hit.emit(position - Vector2(0, 48 * size_factor), lost, absorbed, hp == 0, critical)
+    hit.emit(position - Vector2(0, 48 * size_factor), lost, absorbed, hp == 0, critical, slot)
     if hp == 0:
         blast_depth = 1 if critical else chain_depth
         died.emit()

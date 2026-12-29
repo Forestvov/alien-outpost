@@ -52,6 +52,7 @@ func install(index: int, kind: int, layer: Node2D, fire: Callable) -> void:
         slots[index].level += 1
         return
     var tower := TOWER.instantiate() as Turret
+    tower.slot = index
     tower.configure(OPTIONS[kind], PADS[index])
     tower.fired.connect(fire.bind(tower))
     slots[index] = tower

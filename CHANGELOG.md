@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 — Special deliveries
+
+- Expanded to 30 modules with weighted tiers, rerolls and boss offers. Added a defeat report with actual damage by pad, synergy totals and persistent bests.
+
 ## 0.6.0 — Unlicensed landing
 
 ### Added

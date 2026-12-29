@@ -1,6 +1,6 @@
 # Alien Outpost roadmap
 
-**Current milestone** — Playable 0.6.0 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
+**Current milestone** — Playable 0.6.1 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
 
 ## Delivered
 
@@ -18,6 +18,7 @@
 | 0.5.1 | Added two exclusive evolution paths per tower, 3D choice cards, active fields and 16 distinct models |
 | 0.5.2 | Added five weapon synergies, shared range hints, status markers and per-reaction damage tracking |
 | 0.6.0 | Built the illustrated courier crash site, cel-shaded cast, flight deck and shared outlines for gameplay and previews |
+| 0.6.1 | Expanded to 30 modules with weighted tiers, rerolls and boss offers. Added a defeat report with actual damage by pad, synergy totals and persistent bests. |
 
 ## Vertical slice plan
 
@@ -30,7 +31,7 @@ Keep one polished map for the 4–6 week target. Reassess timing after playtests
 | 3. Presentation | Improve attack, destruction and damage animations. Refine ship lighting, silhouettes and effects. Tune combat audio and add English UI | Readability at several resolutions, audio mix and localization pass |
 | 4. PC build | Profile sustained multi-tower runs, check persistence across builds, test a standalone PC export and gather external feedback | Frame-time distribution, save integrity, restart cleanup and playtest notes |
 
-Playtest how soon players trigger their first reaction. Compare branch picks and boss damage with the reaction totals in the guide. Check whether consuming a gravity well or napalm pool pays off against both scattered and dense waves. Module rarity and broader run statistics are deferred while the team evaluates the 0.6 art direction.
+Playtest how soon players trigger their first reaction. Compare branch picks and boss damage with the reaction totals in the guide. Check whether consuming a gravity well or napalm pool pays off against both scattered and dense waves. Compare the value of high-tier drafts against the damage report.
 
 Resolve the working title before public branding. Consider new maps, a larger tree and Steam integration after validating the slice. Confirm major concept changes with the owner.
 

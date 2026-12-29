@@ -117,9 +117,9 @@ func _draft() -> void:
     game.hud.pick.cards[0].pressed.emit()
     _check(modules.owned.size() == 1 and modules.owned[0] in game.arena.skills, "Apply selected module")
     _check(not game._paused() and not modules.take(options[0]), "No duplicate claim")
-    for i in 20:
+    for i in Modules.IDS.size() + 1:
         modules.award()
-    for i in 11:
+    for i in Modules.IDS.size() - 1:
         _check(modules.take(modules.choices.front()), "Claim unique module")
     _check(modules.owned.size() == Modules.IDS.size() and modules.pending == 0, "Draft capped")
     game._restart()

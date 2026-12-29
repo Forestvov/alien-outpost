@@ -100,7 +100,7 @@ The gun assembly recoils independently of the mount. Camera kick shifts the proj
 
 ### Run modules
 
-Earn a pick on the fourth kill and on each wave completion until all 12 modules are accounted for. Pending choices queue. Reopening the panel preserves the offer of up to three distinct unowned modules. At least one general option is offered while available. All picks expire at restart.
+Earn a pick on the fourth kill and on each wave completion until all 30 modules are accounted for. Pending choices queue. Reopening the panel preserves the offer of up to three distinct unowned modules. The first pick favors universal modules. Each card rolls among remaining tiers with weights 55/28/13/4. The first card after a boss wave guarantees epic or better while available. Two rerolls per run preserve that guarantee and change at least one card. All picks expire at restart.
 
 | Module IDs | Effect in listed order |
 | --- | --- |
@@ -108,6 +108,14 @@ Earn a pick on the fourth kill and on each wave completion until all 12 modules 
 | `fuse`, `frostbite`, `capacitor` | +50% mortar and cryo radius, +2 direct damage to slowed enemies, two more arc targets and double rail width |
 | `ricochet`, `smelter`, `shrapnel` | Two more disc hits and stronger knockback, triple burn damage, machine gun and harpoon splash |
 | `salvager`, `repair`, `hunter` | +2 salvage per kill, restore 35 hull now and 5 per wave, double direct damage against bosses and mutants |
+
+| `bounce`, `genes`, `orbit`, `doom` | Bank ship and machine-gun hits off the field edge into a different enemy, recruit every eighth ordinary adult for 12 s, strike a sampled cluster every 9 s, deal 35 to all enemies every 100th kill |
+| `tax`, `grant_run`, `market`, `exchange` | Multiply every tenth target payout by five, receive 15 salvage now and per wave, spend 12 nonlethal hull on a ship upgrade from M, gain three rerolls |
+| `budget`, `insurance`, `repairbot`, `magnet` | +1% firing speed per missing hull, survive a lethal hit with 25 hull after any research rescue, repair 6 per 15 kills, shorten lure cooldown to 10 s |
+| `first`, `borer`, `ember`, `crit` | +2 direct damage to intact targets, +3 against armor, +2 against burning targets, crit every fourth volley |
+| `winterfall`, `honey` | Chilling burst on frozen deaths, +2 s chill on primary cryo hits |
+
+The defeat report measures active time, gross salvage earned and armor plus HP spent. Pads own direct hits, splash, fields, burns and bank shots. Synergies have separate rows. The residual includes ship fire, reflected damage, critical chains and support. Version 1 profiles store best wave, kills and damage in an optional records section.
 
 ## Persistent research
 
