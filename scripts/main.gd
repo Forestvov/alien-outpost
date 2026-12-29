@@ -30,6 +30,8 @@ func _ready() -> void:
     hud.sound_requested.connect(_toggle_sound)
     hud.motion_requested.connect(_toggle_motion)
     hud.display_options(arena.fx.sound.enabled, arena.fx.motion)
+    hud.radio_requested.connect(_radio)
+    hud.transmission.decided.connect(_decide)
     hud.guide_requested.connect(_guide)
     hud.lab_requested.connect(_lab)
     hud.lab.edited.connect(_save)
@@ -92,6 +94,7 @@ func _restart() -> void:
         if not research.save_profile():
             research.writable = false
     arena.reset(state.turret_range, state.programs)
+    _sync_radio()
     _health()
     hud.update_pads(arena.defenses)
     hud.display_charge(0)
@@ -109,10 +112,11 @@ func _health() -> void:
 
 
 func _paused() -> bool:
-    return hud.guide.visible or hud.builder.visible or hud.research.visible or hud.lab.visible or hud.pick.visible
+    return hud.transmission.visible or hud.guide.visible or hud.builder.visible or hud.research.visible or hud.lab.visible or hud.pick.visible
 
 
 func _close_menus() -> void:
+    hud.transmission.hide()
     hud.guide.hide()
     hud.lab.hide()
     hud.pick.hide()
@@ -130,6 +134,42 @@ func _notification(what: int) -> void:
     if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
         if research.writable and state.total_kills > 0 and not state.game_over:
             _save()
+
+
+func _sync_radio() -> void:
+    var feed := arena.signals_log
+    hud.radio.visible = not state.game_over and (feed.current >= 0 or feed.active >= 0)
+    hud.radio.disabled = feed.current < 0
+    if feed.active >= 0:
+        hud.radio.text = tr("%s • до конца") % tr(feed.LABELS[feed.active])
+        hud.radio.tooltip_text = tr(feed.BENEFITS[feed.active]) + "\n" + tr(feed.COSTS[feed.active])
+    else:
+        hud.radio.text = tr("Новый сигнал [E]")
+        hud.radio.tooltip_text = tr("Решение доступно до конца волны")
+
+
+func _radio() -> void:
+    var feed := arena.signals_log
+    if state.game_over or feed.current < 0:
+        return
+    var closing := hud.transmission.visible
+    _close_menus()
+    if not closing:
+        hud.transmission.open(feed.current, feed.eligible(state, reactor, modules), reactor.hp, state.credits)
+
+
+func _decide(accept: bool) -> void:
+    var feed := arena.signals_log
+    var id := feed.current
+    if not hud.transmission.visible or not feed.choose(accept, state, reactor, modules):
+        return
+    if accept and id == Arena.Events.Event.HITCHHIKERS:
+        for i in 10:
+            arena.spawn_enemy(state.wave)
+    hud.transmission.hide()
+    hud.update_modules(modules.pending)
+    _sync_radio()
+    hud.show_status(tr("Принято • %s") % tr(feed.TITLES[id]) if accept else tr("Отказ • получено 5 лома"))
 
 
 func _guide() -> void:
@@ -226,6 +266,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
             _toggle_sound()
         KEY_V:
             _toggle_motion()
+        KEY_E:
+            _radio()
         KEY_C:
             _guide()
         KEY_B:
@@ -251,7 +293,7 @@ func _research() -> void:
 
 
 func _open_pad(index: int) -> void:
-    if state.game_over or hud.guide.visible or hud.research.visible or hud.lab.visible or hud.pick.visible:
+    if state.game_over or hud.transmission.visible or hud.guide.visible or hud.research.visible or hud.lab.visible or hud.pick.visible:
         return
     hud.builder.open(index, arena.defenses, state.credits, state.programs)
 
@@ -367,6 +409,7 @@ func _defeat() -> void:
     if not saved:
         research.writable = false
     hud.show_status(tr("Корабль уничтожен. Попробуй ещё раз."), true)
+    _sync_radio()
     hud.results.present(state, arena, research, reward, saved, records)
 
 
@@ -408,9 +451,14 @@ func _process(delta: float) -> void:
         if "grant_run" in arena.skills:
             state.earn(15)
             state.changed.emit()
+        arena.signals_log.begin(state.wave)
+        _sync_radio()
         arena.begin_wave(state.wave)
         hud.update_pads(arena.defenses)
         if state.wave % Director.BOSS_PERIOD == 0:
             hud.show_status(tr("Босс • %s. Стреляй во время заряда, чтобы сорвать атаку!") % Director.chief(state.wave).title, true)
         else:
-            hud.show_status(tr("Волна %d. Врагов становится больше.") % state.wave)
+            var text := tr("Волна %d. Врагов становится больше.") % state.wave
+            if arena.signals_log.current >= 0:
+                text = tr("Волна %d • Поступил сигнал [E]. Решение доступно до конца волны.") % state.wave
+            hud.show_status(text)

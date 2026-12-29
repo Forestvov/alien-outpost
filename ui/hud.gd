@@ -8,6 +8,10 @@ const Deck := preload("res://ui/flight_deck.gd")
 const UI := preload("res://ui/palette.gd")
 const Build := preload("res://ui/build_menu.gd")
 const ResearchTree := preload("res://ui/research_tree.gd")
+const Transmission := preload("res://ui/transmission.gd")
+var transmission := Transmission.new()
+var radio: Button
+signal radio_requested
 signal guide_requested
 signal sound_requested
 signal motion_requested
@@ -74,6 +78,9 @@ func _ready() -> void:
     Deck.button(%Research, Deck.LIME, false)
     for action: Button in [damage_button, range_button, %Pulse, restart_button]:
         Deck.button(action, Deck.CREAM if action != restart_button else Deck.LIME, false)
+    radio = UI.button($Layout, Rect2(1084, 155, 176, 36), "Сигнал [E]", UI.GOLD, radio_requested.emit)
+    Deck.button(radio, UI.GOLD)
+    radio.hide()
     sound.tooltip_text = tr("Звуки боя [S]")
     motion.tooltip_text = tr("Тряска камеры [V]")
     %Damage.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -88,6 +95,7 @@ func _ready() -> void:
     add_child(lab)
     add_child(pick)
     add_child(guide)
+    add_child(transmission)
     damage_button.pressed.connect(upgrade_requested.emit.bind(RunState.Upgrade.DAMAGE))
     range_button.pressed.connect(upgrade_requested.emit.bind(RunState.Upgrade.RANGE))
     restart_button.pressed.connect(restart_requested.emit)

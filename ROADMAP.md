@@ -1,6 +1,6 @@
 # Alien Outpost roadmap
 
-**Current milestone** — Playable 0.6.2 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
+**Current milestone** — Playable 0.6.3 crash-site prototype on Godot 4.8 Standard. The owner clarified the concept after the initial combat extraction. The single-player Steam target combines tower defense, roguelite choices and incremental progression. See the [design notes](docs/DESIGN.md) for mechanics and tuning.
 
 ## Delivered
 
@@ -20,6 +20,7 @@
 | 0.6.0 | Built the illustrated courier crash site, cel-shaded cast, flight deck and shared outlines for gameplay and previews |
 | 0.6.1 | Expanded to 30 modules with weighted tiers, rerolls and boss offers. Added a defeat report with actual damage by pad, synergy totals and persistent bests. |
 | 0.6.2 | Added two new bosses, interruptible attacks, a healing mini-boss and two elite traits. |
+| 0.6.3 | Added seven optional transmissions with wave modifiers, risky trades and a pausable event panel. |
 
 ## Vertical slice plan
 
@@ -43,7 +44,7 @@ Resolve the working title before public branding. Consider new maps, a larger tr
 - Confirm that a removed target cancels shots without reward, and that two lethal projectiles give one reward.
 - Verify 5 salvage per ordinary kill, a quota of eight kills times the wave number and a live boss preventing wave completion. Defeat must take priority.
 - Verify one free manual build, paid construction, tower upgrade caps, area damage and slowing. Ship upgrades initially cost 35 and 25.
-- Verify that all five panels pause combat and purchases apply once. Confirm research prerequisites, alternative modes, profile reload and one-use salvage recovery.
+- Verify that all six panels pause combat and purchases apply once. Confirm research prerequisites, alternative modes, profile reload and one-use salvage recovery.
 - Check both rings, all eight attacks, calibration and temporary module cleanup. Confirm actual armor and HP loss and test a lethal splash.
 - Check legacy profiles, species discovery, changes to future spawns, rewards for larger enemies, lure cooldown and persistence on close.
 - Check both forms per defense, postponed choices, automated upgrades, branch isolation, in-flight shots and field cleanup.

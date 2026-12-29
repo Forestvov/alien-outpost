@@ -25,6 +25,8 @@ signal enemy_killed(boss: bool, bonus: int, sample: bool)
 
 @onready var fields: Fields = $Fields
 @onready var reactions: ReactionFX = $Reactions
+const Events := preload("res://run/transmissions.gd")
+var signals_log := Events.new()
 const Encounters := preload("res://combat/encounters.gd")
 var encounters := Encounters.new()
 const Support := preload("res://combat/support.gd")
@@ -75,6 +77,7 @@ func reset(attack_range: float, programs: Array[String] = []) -> void:
     enemies.clear()
     for enemy in enemy_layer.get_children():
         enemy.free()
+    signals_log.reset()
     encounters.clear()
     support.clear()
     total_damage = 0
@@ -137,6 +140,10 @@ func spawn_enemy(wave: int, spec: Director.Spec = Director.CRAWLER) -> Enemy:
     var index := Fauna.SPECIES.find(spec)
     if index >= 0:
         enemy.mutate(maxi(0, fauna.ranks[index]), fauna.bonus(index))
+    if signals_log.active == Events.Event.ORE:
+        enemy.armor += 3
+        enemy.armor_cap = enemy.armor
+        enemy.extra_salvage += 4
     enemy.contact.connect(synergies.contact.bind(enemy))
     enemy.hit.connect(_on_hit)
     enemy.heal_nearby.connect(_heal_nearby)
@@ -159,7 +166,7 @@ func _summon(point: Vector2) -> void:
         child.hp = 5
         child.max_hp = 5
         child.rank = 0
-        child.extra_salvage = -3
+        child.extra_salvage = 1 if signals_log.active == Events.Event.ORE else -3
 
 
 func _on_reaction(kind: Synergies.Reaction, center: Vector2, damage: int) -> void:
@@ -233,7 +240,7 @@ func _on_enemy_died(enemy: Enemy) -> void:
             child.max_hp = 1
             child.hp = 1
             child.speed = 55
-            child.extra_salvage = -3
+            child.extra_salvage = 1 if signals_log.active == Events.Event.ORE else -3
     enemy_killed.emit(is_boss, enemy.extra_salvage, not enemy.hatchling)
 
 
@@ -329,6 +336,12 @@ func advance(delta: float, damage: int) -> void:
     fx.advance(delta)
     position = fx.offset
     synergies.advance(delta)
+    if signals_log.discharge(delta):
+        reactor.take_damage(3)
+        fx.explode(reactor.position, 0, 360)
+        for i in range(enemies.size() - 1, -1, -1):
+            feedback.beam(enemies[i].position - Vector2(30, 95), enemies[i].position, Color("7ae3ff"))
+            enemies[i].take_damage(9)
     encounters.advance(delta, boss, defenses, reactor, feedback)
     chain.advance(delta, enemies)
     fields.advance(delta, enemies, reactor.position)
@@ -337,10 +350,12 @@ func advance(delta: float, damage: int) -> void:
         if effects[i].w >= 1.0:
             effects.remove_at(i)
             colors.remove_at(i)
+    var movement := signals_log.movement()
     for i in range(enemies.size() - 1, -1, -1):
-        enemies[i].advance(delta, reactor)
+        enemies[i].advance(delta, reactor, movement)
     support.advance(delta, enemies, skills, feedback, fx)
     var boost := 1.0 + (1.0 - reactor.hp / 100.0 if "budget" in skills else 0.0)
+    boost *= signals_log.rate()
     turret.advance(delta * boost, enemies)
     for tower in defenses.slots:
         if tower:

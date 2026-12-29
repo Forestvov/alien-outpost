@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3 — Incoming transmissions
+
+- Added seven optional transmissions with wave modifiers, risky trades and a pausable event panel.
+
 ## 0.6.2 — Customs patrol
 
 - Added two new bosses, interruptible attacks, a healing mini-boss and two elite traits.

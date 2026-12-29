@@ -118,7 +118,7 @@ func pull_toward(point: Vector2, distance: float, hull: Vector2) -> void:
         position = next
 
 
-func advance(delta: float, reactor: Reactor) -> void:
+func advance(delta: float, reactor: Reactor, movement: float = 1.0) -> void:
     age += delta
     flash = maxf(0, flash - delta)
     if chilled > 0.0:
@@ -153,7 +153,7 @@ func advance(delta: float, reactor: Reactor) -> void:
             position += position.direction_to(reactor.position) * clampf(position.distance_to(reactor.position) - 46.0, 0, 54)
 
     slow = maxf(0.0, slow - delta)
-    var pace := speed * (0.4 if slow > 0.0 else 1.0)
+    var pace := speed * movement * (0.4 if slow > 0.0 else 1.0)
     if spec.rush and fmod(age, 3.2) > 2.6:
         pace *= 2.4
     var distance := position.distance_to(reactor.position)

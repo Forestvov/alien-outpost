@@ -1,4 +1,4 @@
-# Alien Outpost 0.6.2
+# Alien Outpost 0.6.3
 
 A single-player isometric tower defense, roguelite and incremental prototype for PC. Defend a crashed ship, build defenses and recover permanent technology after defeat. The working title may change before release. The original prototype is tagged `v0.2`.
 
@@ -11,6 +11,8 @@ Earlier in-engine captures include the [synergy guide](docs/synergies.png), [ars
 See the [module draft](docs/modules.png) and [defeat report](docs/report.png) in staged examples. Press M for up to three offers, two free rerolls per run and the optional hull market. A completed boss wave offers an epic or legendary first card while available. Records update at defeat.
 
 A healer leads waves 3, 8 and 13, then every five waves. Watch for fast and armored elites from wave 4. Every fifth wave rotates among three bosses. Deal the indicated damage during a [special attack](docs/inspector.png) to interrupt it.
+
+Even waves offer a [transmission](docs/transmission.png). Read it with E, accept the terms, decline for five salvage or leave it until later in the same wave.
 
 ## Play
 
@@ -28,7 +30,7 @@ To try [weapon synergies](docs/DESIGN.md#weapon-synergies), place a free cryo tu
 
 Every sixth volley from each weapon deals double direct damage. When all five marks under ship damage turn pink, its next volley is critical. A critical kill sets off a chain of up to three blast generations. Try it on a pack from the lure.
 
-White numbers show HP lost, cyan shows armor spent and gold marks a lethal hit. Pink numbers and the critical label take priority on critical hits. Salvage is available immediately as the golden fragments fly home. All five panels pause combat.
+White numbers show HP lost, cyan shows armor spent and gold marks a lethal hit. Pink numbers and the critical label take priority on critical hits. Salvage is available immediately as the golden fragments fly home. All six panels pause combat.
 
 | Input | Action |
 | --- | --- |
@@ -43,6 +45,7 @@ White numbers show HP lost, cyan shows armor spent and gold marks a lethal hit. 
 | V | Toggle camera shake for this session |
 | T | Open or close research. Select a node and confirm in the details panel |
 | Q | Fire the pulse after unlocking it and beginning a new run |
+| E | Read or postpone a transmission |
 | Esc | Close the current panel |
 | New run button after defeat | Restart with the selected research build |
 
@@ -64,6 +67,7 @@ export GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
 "$GODOT" --headless --path . --script res://tests/synergies.gd
 "$GODOT" --headless --path . --script res://tests/delivery.gd
 "$GODOT" --headless --path . --script res://tests/encounters.gd
+"$GODOT" --headless --path . --script res://tests/transmissions.gd
 "$GODOT" --headless --path . --script res://tests/art.gd
 "$GODOT" --windowed --resolution 1280x720 --path . --script res://tests/art.gd
 "$GODOT" --windowed --resolution 960x540 --path . --script res://tests/art.gd

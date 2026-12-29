@@ -23,6 +23,22 @@ The Director charges a nine-point fine. At wave 10 the Sorter releases four smal
 
 Every fifth wave starting at wave three opens with a Shell captain. It heals its group every three seconds and pays 15 extra salvage. From wave four every ninth regular arrival alternates between sprint and armor. These elites pay six extra salvage. The laboratory roster and IDs stay unchanged.
 
+### Transmissions
+
+Each even wave draws one optional signal from a shuffled bag of seven. Consecutive bags cannot repeat the last signal immediately. Reading pauses combat. Closing with E or Esc retains the offer until the wave ends. Declining gives 5 salvage once. Unanswered offers expire without payment.
+
+| Signal | Benefit | Cost |
+| --- | --- | --- |
+| Redshift | 40% faster fire | 25% faster enemies |
+| Heavy air | 40% slower enemies | 20% slower fire |
+| Storm | 9 damage to all enemies every 6 seconds | 3 hull damage per discharge |
+| Living ore | New spawns pay 4 more salvage | New spawns gain 3 armor |
+| Strip for parts | 65 salvage | Pay 16 hull, must survive |
+| Unmarked parcel | One additional regular module draft if available | 45 salvage |
+| Stowaways | Repair up to 35 hull | Immediately spawn ten crawlers |
+
+The first four affect the rest of the wave. Ore applied on spawn stays on surviving enemies. The final three are one-time transactions. Storm damage follows ordinary barrier and revival rules. Hull payments bypass those protections.
+
 ### Laboratory
 
 Each adult kill, including the boss, yields one permanent sample. Samples are thresholds and are never spent. Unlocking a species gives the player the option to add or remove it. Every third scheduled spawn brings an extra enemy from the enabled species in rotation. The three core species remain on their normal schedule.
