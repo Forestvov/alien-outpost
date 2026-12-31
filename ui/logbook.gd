@@ -1,10 +1,14 @@
 extends Control
 
 const UI := preload("res://ui/palette.gd")
+const Book := preload("res://data/expedition/blueprints.gd")
 const Stats := preload("res://expedition/statistics.gd")
 var header: Label
 var summary: Label
 var journal: Label
+var switch_history: Button
+var outcomes := ""
+var inheritance := ""
 var records: Label
 var bars: Array[ColorRect] = []
 var titles: Array[Label] = []
@@ -17,7 +21,8 @@ func _ready() -> void:
     summary = UI.label(self,Rect2(102,125,1090,78),"",18,UI.PAPER)
     UI.label(self,Rect2(102,211,445,34),"СРЕДНИЙ УРОН / С   •   ЦИКЛ",16,UI.MINT)
     UI.label(self,Rect2(618,211,550,34),"ЖУРНАЛ ПРЕСТИЖЕЙ",16,UI.MINT)
-    journal = UI.label(self,Rect2(618,246,575,147),"",16,UI.PAPER)
+    switch_history = UI.button(self,Rect2(961,204,205,36),"",UI.MINT,_toggle_history)
+    journal = UI.label(self,Rect2(618,249,575,147),"",16,UI.PAPER)
     records = UI.label(self,Rect2(618,399,555,240),"",16,UI.PAPER)
     for label: Label in [journal,records]:
         label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -45,14 +50,40 @@ func open(stats: Stats, state: Stats.State, arena: Stats.Arena, wave: int, rank:
     var high := maxi(1,arena.pad_damage.max())
     for i in 12:
         var tower := arena.defenses.slots[i]
-        titles[i].text = "%02d    %s    •    %.2f" % [i+1, tower.title() if tower else "—", arena.pad_damage[i]/duration]
+        titles[i].text = "%02d    %s    •    %.2f" % [i+1, tr(tower.title()) if tower else "—", arena.pad_damage[i]/duration]
         bars[i].size = Vector2(458.0*arena.pad_damage[i]/high,28)
-    journal.text = tr("Запись появится после первого престижа.") if stats.history.is_empty() else ""
+    outcomes = tr("Запись появится после первого престижа.") if stats.history.is_empty() else ""
+    var book := Book.new()
+    var transfers := PackedStringArray()
     for i in stats.history.size():
         var row := stats.history[i]
-        journal.text += tr("П%d   •   %s   •   %d целей   •   %d лома   •   +%d ядер\n") % [i+1,_time(row.seconds),row.kills,row.scrap,row.cores]
-    records.text = tr("ИЗУЧЕННЫЕ ВИДЫ\n%s\n\nДОСТИЖЕНИЯ\n%s") % [", ".join(stats.species),", ".join(stats.achievements)]
+        var names := PackedStringArray()
+        for key: String in ["technology","blueprint"]:
+            var id: String = row.get(key,"")
+            if id:
+                names.append(tr(book.plans[id].title))
+        var carry := " + ".join(names) if names else tr("Без переноса")
+        transfers.append(tr("П%d   •   %s") % [i+1,carry])
+        outcomes += tr("П%d   •   %s   •   %d целей   •   %d лома   •   +%d ядер\n") % [i+1,_time(row.seconds),row.kills,row.scrap,row.cores]
+    records.text = tr("ИЗУЧЕННЫЕ ВИДЫ\n%s\n\nДОСТИЖЕНИЯ\n%s") % [_list(stats.species),_list(stats.achievements)]
+    inheritance = "\n".join(transfers)
+    switch_history.visible = not transfers.is_empty()
+    switch_history.text = tr("Наследие")
+    journal.text = outcomes
     show()
+
+
+func _list(values: Array[String]) -> String:
+    var items := PackedStringArray()
+    for value in values:
+        items.append(tr(value))
+    return ", ".join(items)
+
+
+func _toggle_history() -> void:
+    var show_carry := journal.text == outcomes
+    journal.text = inheritance if show_carry else outcomes
+    switch_history.text = tr("Итоги циклов") if show_carry else tr("Наследие")
 
 
 func _draw() -> void:

@@ -16,6 +16,7 @@ var critical := false
 var crit_bonus := 0
 var visual_offset := Vector2.ZERO
 var flight := 0.0
+var trail := Vector2.ZERO
 
 
 func advance(delta: float, damage: int, skills: Array[String]) -> bool:
@@ -26,6 +27,8 @@ func advance(delta: float, damage: int, skills: Array[String]) -> bool:
     if flight < 0.16:
         flight += delta
         queue_redraw()
+    trail = position.direction_to(target.position)*minf(43.0,flight*SPEED)
+    queue_redraw()
     position = position.move_toward(target.position, SPEED * delta)
     if position.distance_to(target.position) >= HIT_DISTANCE:
         return false
@@ -45,6 +48,9 @@ func advance(delta: float, damage: int, skills: Array[String]) -> bool:
 
 func _draw() -> void:
     var point := Vector2(0, -16) + visual_offset * maxf(0, 1.0 - flight / 0.16)
+    if not trail.is_zero_approx():
+        draw_line(point-trail,point,Color(tint,0.28),6,true)
+        draw_line(point-trail*0.65,point,Color(tint,0.76),2,true)
     if form == Form.SEEKER:
         draw_arc(point, 10, 0, TAU, 12, tint, 3.0)
         draw_line(point - Vector2(12, 0), point + Vector2(12, 0), Color.WHITE, 2.0)

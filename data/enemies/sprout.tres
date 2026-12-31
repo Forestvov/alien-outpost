@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/enemies/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rare = true
+drop_table = "sprout"
+kind = 1
+title = "Пылеглот"
+health = 5
+pace = 1.95
+contact = 5
+armor = 0
+rush = true

@@ -1,4 +1,32 @@
-# Art direction for 0.6
+# Art direction
+
+## 0.10.8 field presentation
+
+[Battle controls](../ui/expedition_hud.gd) use original vector symbols drawn in Godot. The [opening field](field.png) and [systems drawer](systems.png) use a disposable profile. The [crowded encounter](encounter.png) uses staged research, weapon grades and resources to exercise all five balance cells and combat shortcuts.
+
+[Moonlight](../visuals/moonlight.gdshader) shades the existing painted crater. It uses the ground plane's 1,312 × 738 projected footprint to place engine light, cabin light and up to two transient light pools. [Regolith](../visuals/regolith.gdshader) adds cool rims and warm highlights to the procedural meshes. The Courier now carries copper feeds and vents. Mounts have grade-colored supports. Runners bound and armored enemies roll, with phase offsets per creature. Reduced motion stops ambient light flicker, gait, moving exhaust, rising bubbles and embers. No external assets were introduced.
+
+## 0.9 additions
+
+The [launcher](menu.png) combines the existing crater painting with the original Courier mesh in an orthographic viewport. The [living terrain](encounter.png) uses hand-authored procedural craters, rocks, plant meshes, prestige crystals and changing ground tint. `visuals/biosphere.gd` builds the static and animated layers. Combat light pulses, projectile trails, residue and critical rings are cosmetic.
+
+The [six new families](armory.png) and their [specializations](branch.png) use `visuals/models.gd` in both the arena and the preview. The catalog maps their sound cues to existing project recordings. Menu, material, bounty and chart symbols are drawn with Godot primitives. No new external artwork, music or fonts were added. The encounter, arsenal and evolution captures use staged progression and balances.
+
+## 0.8.6–0.8.8 additions
+
+[Courier](../visuals/courier.gd) builds the original ship upgrades from mesh primitives. Each plating rank adds a panel per flank. Barrier emitters and drone mounts follow installed systems. Prestige adds permanent hardware in five steps. [Stage](../visuals/stage.gd) rebuilds the hull only when the loadout changes. The gun mount remains fixed.
+
+The [ship](ship.png), [prestige preview](prestige.png), [core chart](cores.png), [expanded chart](blueprints.png) and [population](population.png) show staged progression in Godot 4.8. The [swarm](swarm.png) shows an early farm after earning three upgrades in combat. No third-party assets were added.
+
+## 0.8.4 additions
+
+[Three rare strains](rares.png) reuse the regular combat kinds. The runner has orange skin and luminous pollen sacs. The shell carries a cyan crystal fan. The spitter has two eye stalks. [Critters](../visuals/critters.gd) builds these original meshes. The stage caches one mesh per rare kind. The gold diamond above each rare remains separate from elite and captain markings. The specimen lineup uses staged positions and a temporary caption. No external artwork was added.
+
+## 0.8.1 additions
+
+The chart uses original vector drawings in [tech_icons.gd](../ui/tech_icons.gd) and Godot canvas primitives. Weapon comparisons and the battlefield share [models.gd](../visuals/models.gd) and [evolution_models.gd](../visuals/evolution_models.gd). Extra hardware sits beside or behind the barrel to preserve muzzle alignment. The [map](blueprints.png) and [upgrade comparison](grades.png) are staged Godot captures. This pass added no external artwork or fonts.
+
+## 0.6
 
 [First landing](landing.png) · [Combat](courier_battle.png) · [Tower choices](courier_evolution.png)
 

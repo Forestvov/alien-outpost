@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/enemies/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rare = true
+drop_table = "beacon"
+kind = 6
+title = "Маячник"
+health = 10
+pace = 1.0
+contact = 7
+armor = 3
+rush = false

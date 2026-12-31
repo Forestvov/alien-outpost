@@ -33,6 +33,12 @@ func _mesh(mesh: ArrayMesh, label: String) -> void:
 func _run() -> void:
     _mesh(Courier.build(), "Courier")
     _mesh(Courier.exhaust(), "Exhaust")
+    var previous_ship := Courier.build().surface_get_array_len(0)
+    for rank in range(1,6):
+        var hull := Courier.build(rank,5,true,true)
+        _mesh(hull,"Prestige ship %d" % rank)
+        _check(hull.surface_get_array_len(0) > previous_ship,"Additional prestige hardware")
+        previous_ship = hull.surface_get_array_len(0)
     _mesh(Moon.new().build(Defenses.PADS), "Site")
     var sign := Moon.parking_sign()
     _mesh(sign.mesh as ArrayMesh, "Parking sign")
@@ -43,14 +49,26 @@ func _run() -> void:
     plane.free()
     for i in Critters.Kind.size():
         _mesh(Critters.new().build(i as Critters.Kind), "Enemy %d" % i)
+    for kind: Critters.Kind in [Critters.Kind.RUNNER,Critters.Kind.SHELL,Critters.Kind.SPITTER]:
+        var rare := Critters.new().build(kind,0,true)
+        _mesh(rare, "Rare strain %d" % kind)
+        _check(rare.get_aabb().size.y > Critters.new().build(kind).get_aabb().size.y,"Rare silhouette")
     for variant in [1, 2]:
         _mesh(Critters.new().build(Critters.Kind.BOSS, variant), "Boss %d" % variant)
     _mesh(Models.gun(-1, 1), "Ship cannon")
     for kind in Defenses.OPTIONS.size():
         _mesh(Models.gun(kind, 1), "Gun %d" % kind)
         _mesh(Models.gun(kind, 1, true), "Mount %d" % kind)
+        var second := Models.gun(kind, 2)
+        _mesh(second, "Reinforced %d" % kind)
+        _check(second.surface_get_array_len(0) > Models.gun(kind,1).surface_get_array_len(0), "Grade II hardware")
         for form: Evolution.Form in Evolution.PAIRS[kind]:
-            _mesh(Models.gun(kind, 3, false, form), Evolution.TITLES[form])
+            var previous := 0
+            for grade in [3,4,5]:
+                var model := Models.gun(kind, grade, false, form)
+                _mesh(model, Evolution.TITLES[form])
+                _check(model.surface_get_array_len(0) > previous, "Distinct hardware per grade")
+                previous = model.surface_get_array_len(0)
     if DisplayServer.get_name() != "headless":
         await _window()
     print("Art checks: %d passed, %d failed" % [checked - failed, failed])

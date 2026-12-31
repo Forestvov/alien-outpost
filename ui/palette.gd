@@ -20,7 +20,7 @@ static func button(parent: Control, rect: Rect2, title: String, tint: Color, act
     parent.add_child(item)
     item.position = rect.position
     item.size = rect.size
-    item.text = title
+    item.text = TranslationServer.translate(title)
     item.focus_mode = Control.FOCUS_NONE
     item.add_theme_font_size_override("font_size", 16)
     item.pressed.connect(action)
@@ -43,7 +43,7 @@ static func label(parent: Control, rect: Rect2, text: String, font_size: int, co
     parent.add_child(item)
     item.position = rect.position
     item.size = rect.size
-    item.text = text
+    item.text = TranslationServer.translate(text)
     item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     item.add_theme_font_size_override("font_size", font_size)
     item.add_theme_color_override("font_color", color)

@@ -2,15 +2,23 @@ extends Node2D
 
 const Arena := preload("res://world/arena.gd")
 const Growth := preload("res://expedition/growth.gd")
-const TOWERS := ["","mortar","cryo","arc","rail","fire","disc","sniper"]
+const TOWERS := ["","mortar","cryo","arc","rail","fire","disc","sniper","gravity", "acid", "orbital", "hive", "bio_gun", "quantum"]
 var shield_time := 0.0
 var repair_time := 0.0
 var drone_time := 0.0
 var drones: Array[Vector2] = []
 
 
+static func hull_capacity(plating: int) -> int:
+    return Arena.Reactor.MAX_HP + 20 * plating
+
+
+static func site_count(rings: int, dock: int) -> int:
+    return mini(12, 6 + 2 * rings + dock)
+
+
 func slots(tree: Growth) -> int:
-    return mini(12, 6 + 2 * tree.level("slots") + tree.level("dock"))
+    return site_count(tree.level("slots"),tree.level("dock"))
 
 
 func reset() -> void:
@@ -22,7 +30,7 @@ func reset() -> void:
 
 
 func apply(tree: Growth, arena: Arena) -> void:
-    arena.reactor.capacity = 100 + 20 * tree.level("plating")
+    arena.reactor.capacity = hull_capacity(tree.level("plating"))
     arena.crit_chance = 0.05 * tree.level("keen")
     arena.crit_bonus = tree.level("lethal")
     arena.defenses.available_slots = slots(tree)

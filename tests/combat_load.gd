@@ -23,6 +23,9 @@ func _run() -> void:
     if expedition:
         var session := preload("res://expedition.tscn").instantiate() as Session
         session.checkpoint.path = ""
+        # Keep the stationary benchmark independent of farm events.
+        session.migration.timer = 120
+        session.migration.spacing = 120
         session.tree.levels["slots"] = 3
         for key: String in session.systems.TOWERS:
             if key:
@@ -35,7 +38,9 @@ func _run() -> void:
     game.set_process(false)
     var headless := DisplayServer.get_name() == "headless"
     print("Display: ", DisplayServer.get_name(), " | Time in microseconds")
-    if "--chain" in OS.get_cmdline_user_args():
+    if "--advanced" in OS.get_cmdline_user_args() and expedition:
+        await _measure(200, 0, 1, true, true)
+    elif "--chain" in OS.get_cmdline_user_args():
         await _measure_chain()
     elif "--synergies" in OS.get_cmdline_user_args():
         await _measure(200, 0, 1, true, true, true)
@@ -64,13 +69,25 @@ func _measure(count: int, burst: int, repeats: int, full: bool = false,
             game.state.credits = 10000
             for pad in game.hud.pads.size():
                 game._open_pad(pad)
-                game._build(pad, SYNERGY_BUILD[pad] if synergies else pad % game.arena.defenses.OPTIONS.size())
+                var kind: int = SYNERGY_BUILD[pad] if synergies else pad % 8
+                if "--advanced" in OS.get_cmdline_user_args() and game is Session:
+                    kind = 8 + pad % 6
+                game._build(pad,kind)
                 if evolved:
                     for level in 2:
                         game._open_pad(pad)
                         game._build(pad, -1)
                     var branch := int(pad in [1, 2, 4, 5, 8]) if synergies else int(pad in [1, 2, 3, 5, 6, 8])
+                    if "--advanced" in OS.get_cmdline_user_args():
+                        branch = int(pad >= 6)
                     game._evolve(pad, branch)
+                    if game is Session:
+                        for grade in [4,5]:
+                            game._open_pad(pad)
+                            game._build(pad,-1)
+                            if game.arena.defenses.slots[pad].level != grade:
+                                push_error("Missing expedition weapon grade")
+                                failed = true
                     if game.arena.defenses.slots[pad].form == 0:
                         push_error("Missing evolution")
                         failed = true

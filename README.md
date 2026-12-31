@@ -1,27 +1,72 @@
-# Alien Outpost 0.7.9
+# Alien Outpost 0.10.8
 
-Single-player incremental tower defense in Godot 4.8 Standard. Import `project.godot` and press F5 to launch the new expedition. The interface is currently in Russian.
+Single-player incremental tower defense in Godot 4.8 Standard. Import `project.godot` and press F5. Select English or Russian and choose one of three independent expedition slots. The first slot resumes the original expedition. Sound, reduced motion and antialiasing can be toggled from the menu.
 
-![Staged expedition with all materials discovered](docs/expedition.png)
+![Expedition field](docs/field.png)
 
-[Technology map](docs/blueprints.png) · [Population](docs/population.png) · [Assault preview](docs/assault.png) · [Economy and technical guide](docs/EXPEDITION.md)
+[Launcher](docs/menu.png) · [Systems drawer](docs/systems.png) · [Field encounter](docs/encounter.png) · [Arsenal](docs/armory.png) · [Evolution choice](docs/branch.png) · [Mechanics and verification](docs/EXPEDITION.md#verification-notes)
+
+[First discoveries](docs/discovery.png) · [Technology map](docs/blueprints.png) · [Weapon comparison](docs/grades.png) · [Population](docs/population.png) · [Rare strains](docs/rares.png) · [Assault preview](docs/assault.png) · [Prestige choices](docs/prestige.png) · [Permanent tree](docs/cores.png) · [Upgraded ship](docs/ship.png) · [Economy and technical guide](docs/EXPEDITION.md)
 
 ## Play the expedition
 
-Place the free machine gun on a central socket. The field stays in farm mode until you start an assault. Spend 30 salvage on the runner to earn biomass. Use the first clearance and 12 biomass plus 110 salvage to unlock shells for chitin. After wave two, unlock the spitter for plasma. Inspect drop tables in the laboratory. Target the resources you need by lowering other species weights. A zero-weight population defaults to crawlers.
+The shield shows current and maximum hull integrity. Click the speed control beside it to change speed. The top right button previews the next trial or the next prestige cycle. Click a lit plus on a pad to build, or click a turret to inspect it. Hover to reveal its grade. Buy ship damage and range on the technology chart.
+
+Use the four squares beside Technology for species, modules, synergies, journal, permanent research and sound or motion settings. The lower right shows lure and unlocked pulse controls. The chip appears when a module is available. Hover a balance for its name, exact total and available income rate.
+
+Place the free machine gun on a central socket. The field stays in farm mode until you start an assault. Spend 30 salvage on the runner to earn biomass. Use the first clearance and 12 biomass plus 110 salvage to unlock shells for chitin. After wave two, unlock the spitter for plasma. Inspect drops, spawn shares and income per minute on the technology chart. Focus production by investing in a species, its guaranteed escorts and its kill rewards. Purchased ranks stay fully active for the cycle. Old saves resume with all paid ranks applied.
 
 | Key | Action |
 | --- | --- |
-| T | Open the 64-node research map. Use the wheel to zoom, drag to move and click a node for details |
-| B | Set population weights and intensity within unlocked limits |
-| W | Preview and confirm the next trial. After three clears, preview a voluntary prestige |
-| K | Spend quantum cores on nine permanent technologies after your first prestige |
-| J | Review cycle DPS, lifetime totals, species, achievements and prestige history |
+| T | Explore up to 95 nodes. Drag to pan, scroll to zoom, click for details. Обзор fits discovered nodes and Центр returns to the ship |
+| B | Jump to the crawler on the same chart. Use the bottom row for owned species and Частота и стая for group controls |
+| W | Preview threats, rewards and the next discovery. Confirm the next trial. After three clears, choose an inheritance and confirm a voluntary prestige |
+| K | Spend cores on 19 permanent technologies. Trade materials, switch weapon modifiers and manage unlocked systems |
+| F | Cycle through ×1, ×2 and ×3 simulation speed. Opening a menu pauses combat |
+| H | Hide or show the bottom controls and resources |
+| F11 | Switch between windowed and fullscreen display |
+| Esc | Close the drawer or active panel first. From the farm, save and return to the launcher. Finish the trial before leaving |
+| J | Review cycle DPS, lifetime totals, species, achievements, prestige history and inherited choices |
 | M, C, R | Choose modules, inspect weapon synergies or lure a group |
 | 1–6, Shift + 1–6 | Select a socket. Unlock the outer ring through research |
-| Q, S, V, Esc | Fire an unlocked pulse, toggle audio, reduce motion or close a panel |
+| Q, S, V | Fire an unlocked pulse, toggle audio or reduce motion |
 
-Overloading the hull clears the field without evacuation loot. Purchased equipment survives. The last trial at prestige five unlocks perpetual farming. Expedition progress uses `user://expedition_v2.cfg`. A load resumes the economy and installed weapons in farm mode. In-progress trials restart on request. Launch with `-- --no-profile` for a disposable session.
+A fresh map has six choices. Buy a first rank to reveal neighbors. Buy the runner and defeat one to reveal the material filter. Try Частота → Стая → Гнездо. A new farm starts with 16 attackers and gets four more every 1.5 seconds before upgrades. The second gigantism rank reveals a separate mutation chance. Compare crawler health and base salvage before buying. The species node increases both its share and arrival rate. A first purchase reveals Живучесть for more HP and salvage and Трофей for more loot. Follow the connecting line to Выводок to add up to three guaranteed members of that species per passive pack while there is space. Choose ×1, ×5 or Макс. and check the total price before confirming.
+
+Try Шмыг → Живучесть → Пылеглот to hunt rare biomass carriers. Панцирник and Плевун have rare strains for chitin and plasma. Gold diamonds mark rare arrivals. Increase Гнездо to raise the population limit. Prioritize turret upgrades and hull defenses before investing further in the horde.
+
+All fourteen placeable weapons can reach V in the expedition. Reopen an installed weapon to compare its model, damage and firing interval with the next grade. Choose one of two free specializations at III or press Esc to decide later. A gold III + means that choice is pending. Automatic upgrades wait for your decision on that weapon.
+
+Each trial grants salvage, a module choice and a benefit for this cycle.
+
+1. Choose a researched species with the arrows at the foot of the chart. R calls up to six of that species. Select По весам to use the usual distribution.
+2. Open the tower you want to improve. The next valid manual upgrade is free. The factory leaves this kit for you.
+3. Enable trophy hunting on the chart. R replaces the first member of the group with a healing captain worth triple loot. Switch it off for ordinary lures.
+
+These benefits reset on prestige. They remain available during final free play.
+
+After three victories press W to review the next cycle. Carry one eligible technology and one purchased weapon blueprint at rank I for free. Each list initially selects its first entry. Click a different choice to replace it or click again to deselect. Esc cancels the entire transfer. A runner and Tesla blueprint let you farm biomass and build a free electric coil immediately. Earlier choices must be selected again to carry them into another cycle. Use J → Наследие to review your choices.
+
+After prestige I, each cycle awards a core at 500, 2,500 and 10,000 kills. I unlocks exchange for discovered materials. II adds switchable weapon modifiers. III mutates every eighth farm or lure enemy. IV lets you automate construction after placing the first gun. V adds a choice of fire or ice for periodic shots by evolved towers. These abilities stack. The [ship](docs/ship.png) changes with each rank and with installed equipment.
+
+Overloading the hull clears the field without evacuation loot. Purchased equipment survives. The last trial at prestige five unlocks perpetual farming. The slots use `user://expedition_v2.cfg`, `user://expedition_2.cfg` and `user://expedition_3.cfg`. Shared preferences live in `user://display_v1.cfg`. A load resumes the economy and installed weapons in farm mode. In-progress trials restart on request. Launch with `-- --no-profile` for a disposable session.
+
+## Demo builds
+
+The first farm event starts after 52 active farm seconds. Meteor showers, golden hordes, magnetic storms, caravans, supply pods and time rifts rotate without replacement. A bounty marker shows the payout multiplier. Leaders heal their pack and the first alien in every 24th arriving pack is a titan.
+
+Six new blueprints branch off the existing chart. Try Medic Trophy → Acid Spray → Plague Gun, Piercing → Graviton, Air Wing → Hive, Satellite → Orbital or Blink → Quantum. Unlock the corresponding materials and trials first. See the [expedition guide](docs/EXPEDITION.md) for all gates.
+
+For a local rebuild, install matching Godot 4.8 Standard export templates and run from the project root.
+
+```sh
+mkdir -p build/0.10.8
+"$GODOT" --headless --path . --import
+"$GODOT" --headless --path . --export-release "macOS"
+"$GODOT" --headless --path . --export-release "Windows Desktop"
+```
+
+Extract `build/0.10.8/AlienOutpost-macOS.zip` before launching on macOS. The universal application is signed ad hoc for internal testing. `build/0.10.8/AlienOutpost.exe` is the Windows x86-64 build with embedded game data. Windows runtime testing and distribution signing are still pending. For a profile-free menu use `-- --no-profile`. Adding `--play` to those user arguments starts a disposable farm directly.
 
 ## Classic mode • 0.6.4
 
@@ -81,6 +126,16 @@ Access points are earned on defeat. New technology and mode selections apply fro
 Laboratory changes affect future spawns immediately and persist across runs. Old version 1 profiles start with zero samples and keep existing research. Samples are saved at species discoveries, every 25 samples, on profile changes, defeat and normal window close. Closing the window ends the run without defeat rewards.
 
 ## Run gameplay checks
+
+The demo suite without flags writes unique disposable files to test the three slots across a relaunch. The in-memory variant also checks RU → EN → RU and the no-profile path.
+
+```sh
+"$GODOT" --headless --path . --script res://tests/demo.gd
+"$GODOT" --headless --path . --script res://tests/demo.gd -- --no-profile
+"$GODOT" --windowed --resolution 1280x720 --path . --script res://tests/demo.gd -- --no-profile
+"$GODOT" --windowed --resolution 960x540 --path . --script res://tests/demo.gd -- --no-profile
+"$GODOT" --windowed --disable-vsync --path . --script res://tests/combat_load.gd -- --advanced --expedition
+```
 
 From the repository root, set `GODOT` to the Godot executable. For example, on macOS with the app in Downloads, run the following commands.
 

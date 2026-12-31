@@ -3,6 +3,7 @@ extends Resource
 enum Kind { CRAWLER, RUNNER, SHELL, BOSS, MEDIC, BROOD, SPITTER, BLINK }
 enum BossForm { DIRECTOR, SORTER, INSPECTOR }
 @export var variant: BossForm
+@export var rare := false
 @export var kind: Kind
 @export var title: String
 @export var drop_table := "crawler"

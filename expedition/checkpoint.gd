@@ -35,6 +35,7 @@ func capture(state: State, sites: Sites, modules: Modules) -> void:
     for key: String in ["owned", "awards", "choices", "rerolls"]:
         data.set_value("draft", key, modules.get(key))
     data.set_value("sites", "free", sites.free_build)
+    data.set_value("sites", "free_upgrade", sites.free_upgrade)
     for i in sites.slots.size():
         var tower := sites.slots[i]
         var row: Array[int] = []
@@ -50,6 +51,7 @@ func restore(state: State, sites: Sites, modules: Modules, arena: Node2D, fire: 
         modules.get(key).assign(data.get_value("draft", key, []))
     modules.rerolls = data.get_value("draft", "rerolls", 2)
     sites.free_build = data.get_value("sites", "free", true)
+    sites.free_upgrade = data.get_value("sites","free_upgrade",data.get_value("run","cleared",0) >= 2)
     for i in sites.slots.size():
         var row: Array = data.get_value("sites", str(i), [])
         if row.size() != 4:

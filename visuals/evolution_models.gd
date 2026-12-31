@@ -116,3 +116,41 @@ static func _tube(g: Geometry, center: Vector3, length: float, width: float, col
     var tip := center + Vector3.RIGHT * (length / 2)
     g.tube(tip - Vector3.RIGHT * 5, 8, width * 0.61 + 2.0, color)
     g.tube(tip, 3, width * 0.55, DARK)
+
+
+# Keep the muzzle fixed. Side assemblies leave the central weapon readable.
+static func reinforce(g: Geometry, form: Form, tint: Color, final_grade: bool) -> void:
+    for side: int in [-1, 1]:
+        var root := Vector3(-5, 28, side * 21)
+        g.box(root, Vector3(19, 9, 15), DARK)
+        match form:
+            Form.MINIGUN, Form.BURST, Form.LASER, Form.TRIPLE:
+                var length := 41 if form in [Form.MINIGUN, Form.LASER] else 26
+                _tube(g, root + Vector3.RIGHT * 10, length, 8, tint)
+                if final_grade:
+                    g.box(root + Vector3(-5, 10, 0), Vector3(26, 13, 9), STEEL, side * 0.3)
+                    g.box(root + Vector3(-5, 18, 0), Vector3(29, 4, 10), tint, side * 0.3)
+            Form.SHARDS, Form.ZERO, Form.LIGHTNING, Form.FIELD:
+                var height := 20 if form in [Form.ZERO, Form.FIELD] else 31
+                g.band(root, Vector2.ONE * 7, Vector2.ONE * 3, height, tint, 6, true, Vector2(-9,side * 6))
+                if final_grade:
+                    g.orb(root + Vector3(-9, height, side * 6), Vector3.ONE * 7, LIGHT)
+                    g.band(root, Vector2.ONE * 6, Vector2.ZERO, 22, LIGHT, 5, true, Vector2(18,side * 7))
+            Form.SEEKER, Form.SAW, Form.WINCH, Form.GRAVITY:
+                var radius := 13 if form in [Form.SAW, Form.GRAVITY] else 9
+                g.drum(root, radius, radius, 6, STEEL)
+                g.drum(root + Vector3.UP * 6, radius, radius, 4, tint)
+                if final_grade:
+                    for j in 3:
+                        g.drum(root + Vector3.UP * (10 + 5*j), radius-j*2, radius-j*2, 4, LIGHT if j == 2 else tint)
+            _:
+                var height := 23 if form in [Form.NAPALM, Form.CLUSTER] else 16
+                g.drum(root, 7, 7, height, tint, 8)
+                g.drum(root + Vector3.UP * height, 8, 3, 5, DARK, 8)
+                if final_grade:
+                    _tube(g,root + Vector3(20, 6, 0),30,11,LIGHT)
+                    g.orb(root + Vector3(34, 6, 0),Vector3(10,6,6),tint)
+    if final_grade:
+        g.box(Vector3(-20, 34, 0), Vector3(16, 16, 28), STEEL)
+        g.drum(Vector3(-20, 42, 0), 11, 6, 10, tint, 6)
+        g.drum(Vector3(-20, 52, 0), 5, 5, 3, LIGHT, 6)

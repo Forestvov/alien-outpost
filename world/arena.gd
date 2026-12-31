@@ -49,9 +49,14 @@ var hatchling_limit := 0
 var crit_chance := 0.0
 var crit_bonus := 0
 var fire_multiplier := 1.0
+var movement_scale := 1.0
+var hybrid_period := 0
+var hybrid_heat := false
+var hybrid_chain := false
 var current_damage := 1
 var total_damage := 0
 var pad_damage: Array[int] = []
+var advanced := preload("res://combat/advanced_fire.gd").new()
 var preview := -1
 
 @onready var reactor: Reactor = $Reactor
@@ -61,6 +66,7 @@ var preview := -1
 
 
 func _ready() -> void:
+    add_child(advanced)
     add_child(encounters)
     encounters.summoned.connect(_summon)
     encounters.cast_started.connect(func() -> void: fx.sound.emphasize(Cue.RAIL, 3))
@@ -93,6 +99,7 @@ func clear_threats() -> void:
             tower.jam = 0
     chain.pending.clear()
     fields.clear()
+    advanced.clear()
     synergies.pending.clear()
     synergies.recent.clear()
     support.rebounds.clear()
@@ -111,6 +118,7 @@ func reset(attack_range: float, programs: Array[String] = []) -> void:
     fx.clear()
     chain.pending.clear()
     fields.clear()
+    advanced.clear()
     synergies.clear()
     reactions.clear()
     position = Vector2.ZERO
@@ -157,6 +165,11 @@ func add_module(id: String) -> void:
     if id == "repair":
         reactor.repair(35)
     sync_weapons()
+
+
+func fire_rate() -> float:
+    var boost := 1.0 + (1.0 - float(reactor.hp) / reactor.capacity if "budget" in skills else 0.0)
+    return boost * signals_log.rate() * fire_multiplier
 
 
 func spawn_enemy(wave: int, spec: Director.Spec = Director.CRAWLER) -> Enemy:
@@ -293,7 +306,16 @@ func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
         gun.extra_critical = crit_chance > 0 and randf() < crit_chance
         gun.last_report = gun.shot_count
         fx.muzzle(muzzle, gun.aim, int(gun.spec.kind) if gun.spec else -1,
-            gun.tint() if gun.spec else Color("58faff"), gun.critical_volley())
+            gun.tint() if gun.spec else Color("58faff"), gun.critical_volley(), gun.level if gun.spec else 1, int(gun.form))
+        if source and source.form != Form.NONE and hybrid_period and source.shot_count % hybrid_period == 0:
+            _hybrid(muzzle,target,source.slot)
+            if hybrid_chain:
+                var other := Special.next_target(target.position,enemies,[target],145)
+                if other:
+                    _hybrid(target.position,other,source.slot)
+    if source and source.spec.kind >= Turret.Spec.Kind.GRAVITY:
+        advanced.fire(source,muzzle,target,enemies,fields,feedback,skills,crit_bonus)
+        return
     if source and Special.instant(source):
         Special.fire(source, muzzle, target, enemies, skills, feedback, fields)
         return
@@ -324,6 +346,14 @@ func launch(origin: Vector2, target: Enemy, source: Turret = null) -> void:
                 left -= 1
                 if left == 0:
                     break
+
+
+func _hybrid(origin: Vector2, target: Enemy, slot: int) -> void:
+    feedback.beam(origin,target.position,Color("ff833c") if hybrid_heat else Color("5cefff"))
+    if hybrid_heat:
+        target.ignite(2.5,2,slot)
+    else:
+        target.chill(2.5)
 
 
 func pulse() -> void:
@@ -412,17 +442,17 @@ func advance(delta: float, damage: int) -> void:
     encounters.advance(delta, boss, defenses, reactor, feedback)
     chain.advance(delta, enemies)
     fields.advance(delta, enemies, reactor.position)
+    advanced.advance(delta,enemies,feedback)
     for i in range(effects.size() - 1, -1, -1):
         effects[i].w += delta * 4.0
         if effects[i].w >= 1.0:
             effects.remove_at(i)
             colors.remove_at(i)
-    var movement := signals_log.movement()
+    var movement := signals_log.movement() * movement_scale
     for i in range(enemies.size() - 1, -1, -1):
         enemies[i].advance(delta, reactor, movement)
     support.advance(delta, enemies, skills, feedback, fx)
-    var boost := 1.0 + (1.0 - float(reactor.hp) / reactor.capacity if "budget" in skills else 0.0)
-    boost *= signals_log.rate() * fire_multiplier
+    var boost := fire_rate()
     turret.advance(delta * boost, enemies)
     for tower in defenses.slots:
         if tower:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/defenses/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 9
+title = "Кислотник"
+description = "Ядовитая лужа на 2 секунды"
+price = 72
+distance = 193
+interval = 1.43
+power = 2
+tint = Color(0.7294, 1.0, 0.2824, 1)

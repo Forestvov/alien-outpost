@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/defenses/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 11
+title = "Улей"
+description = "Запускает два боевых дрона"
+price = 94
+distance = 285
+interval = 1.92
+power = 2
+tint = Color(1.0, 0.7451, 0.2667, 1)

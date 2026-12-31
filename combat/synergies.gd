@@ -174,7 +174,9 @@ static func loadout(slots: Array[Tower], programs: Array[String], ship: Vector2)
                 mortars.append(i)
                 if tower.form == Form.GRAVITY:
                     gravity.append(i)
-            Kind.RAIL:
+            Kind.GRAVITY:
+                gravity.append(i)
+            Kind.RAIL, Kind.ORBITAL:
                 rail.append(i)
             Kind.FIRE:
                 if tower.form != Form.PLASMA:

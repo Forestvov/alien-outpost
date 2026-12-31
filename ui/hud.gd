@@ -11,6 +11,8 @@ const ResearchTree := preload("res://ui/research_tree.gd")
 const Transmission := preload("res://ui/transmission.gd")
 var transmission := Transmission.new()
 var radio: Button
+signal status_requested(text: String, warning: bool)
+var expedition := false
 signal radio_requested
 signal guide_requested
 signal sound_requested
@@ -29,7 +31,7 @@ const ModulePick := preload("res://ui/module_pick.gd")
 const SynergyGuide := preload("res://ui/synergy_guide.gd")
 var guide := SynergyGuide.new()
 var guide_button: Button
-var lab := Laboratory.new()
+var lab: Laboratory
 var pick := ModulePick.new()
 var charge: Array[ColorRect] = []
 var sound: Button
@@ -91,7 +93,6 @@ func _ready() -> void:
         segment.size = Vector2(13, 3)
         %Damage.add_child(segment)
         charge.append(segment)
-    add_child(lab)
     add_child(pick)
     add_child(guide)
     add_child(transmission)
@@ -101,6 +102,8 @@ func _ready() -> void:
 
 
 func display_charge(volleys: int, period: int = Turret.CRIT_PERIOD) -> void:
+    if expedition:
+        return
     %Damage.tooltip_text = tr("Розовая шкала — следующий залп корабля критический.\nДвойной прямой урон • каждый %d-й залп.\nКритическое убийство вызывает цепной взрыв.") % period
     var count := volleys % period
     var tint := Color("ff5685") if count == period - 1 else UI.GOLD
@@ -118,6 +121,9 @@ func display_options(audio_enabled: bool, motion_enabled: bool) -> void:
 
 
 func display_run(state: RunState) -> void:
+    %Pulse.visible = not state.game_over and "pulse" in state.programs
+    if expedition:
+        return
     %Credits.text = tr("Лом  %d") % state.credits
     %Wave.text = tr("Волна %d   %d/%d") % [state.wave, state.kills, state.wave * 8]
     %Damage.text = tr("Урон  %d") % state.turret_damage
@@ -130,7 +136,6 @@ func display_run(state: RunState) -> void:
     results.visible = state.game_over
     modules.visible = not state.game_over
     lure.visible = not state.game_over
-    %Pulse.visible = not state.game_over and "pulse" in state.programs
     for pad in pads:
         pad.visible = not state.game_over
 
@@ -142,6 +147,9 @@ func display_health(hp: int, maximum: int) -> void:
 
 
 func show_status(message: String, warning: bool = false) -> void:
+    if expedition:
+        status_requested.emit(message,warning)
+        return
     status_label.text = message
     status_label.modulate = Color(1.0, 0.56, 0.46) if warning else Color.WHITE
 
@@ -186,22 +194,28 @@ func update_pads(sites: Defenses) -> void:
         if not tower:
             pad.text = "+ %d" % (i + 1)
             pad.tooltip_text = tr("Установить оборону")
-            Deck.button(pad, UI.MINT)
+            if not expedition:
+                Deck.button(pad, UI.MINT)
         elif tower.can_evolve():
             pad.text = "III +"
-            pad.tooltip_text = tr("Площадка %d • %s • Выбрать эволюцию") % [i + 1, tower.title()]
-            Deck.button(pad, UI.GOLD)
+            pad.tooltip_text = tr("Площадка %d • %s • Выбрать эволюцию") % [i + 1, tr(tower.title())]
+            if not expedition:
+                Deck.button(pad, UI.GOLD)
         else:
             pad.text = "↑ %d" % tower.level
-            pad.tooltip_text = tr("Площадка %d • %s") % [i + 1, tower.title()]
+            pad.tooltip_text = tr("Площадка %d • %s") % [i + 1, tr(tower.title())]
             if tower.form != Turret.Form.NONE:
-                pad.text = "III A" if tower.form == Turret.Evolution.PAIRS[tower.spec.kind][0] else "III B"
+                pad.text = Turret.GRADES[tower.level] + (" A" if tower.form == Turret.Evolution.PAIRS[tower.spec.kind][0] else " B")
                 pad.tooltip_text += "\n" + tr(Turret.Evolution.DETAILS[tower.form])
-            Deck.button(pad, tower.tint().lightened(0.18))
+            if not expedition:
+                Deck.button(pad, tower.tint().lightened(0.18))
 
 
 func display_pulse(remaining: int) -> void:
-    %Pulse.text = "Импульс [Q]" if remaining == 0 else "Зарядка  %d с" % remaining
+    if expedition:
+        %Pulse.text = "Q" if not remaining else str(remaining)
+    else:
+        %Pulse.text = "Импульс [Q]" if remaining == 0 else tr("Зарядка  %d с") % remaining
     %Pulse.disabled = remaining > 0
 
 func display_boss(title: String, health: int, maximum: int) -> void:
@@ -209,14 +223,17 @@ func display_boss(title: String, health: int, maximum: int) -> void:
     if health > 0 and (boss_bar.value != health or boss_bar.max_value != maximum):
         boss_bar.max_value = maximum
         boss_bar.value = health
-        boss_title.text = "%s   %d / %d" % [title, health, maximum]
+        boss_title.text = "%s   %d / %d" % [tr(title), health, maximum]
 
 
 func update_modules(count: int) -> void:
-    modules.text = "Модули  [M]   +%d" % count if count else "Модули  [M]"
+    modules.text = tr("Модули  [M]   +%d") % count if count else "Модули  [M]"
     modules.add_theme_color_override("font_color", Color("792037") if count > 0 else Deck.INK)
 
 
 func update_lure(seconds: int) -> void:
     lure.disabled = seconds > 0
-    lure.text = "Приманка   %d с" % seconds if seconds > 0 else "Приманка  [R]"
+    if expedition:
+        lure.text = str(seconds) if seconds else "R"
+    else:
+        lure.text = tr("Приманка   %d с") % seconds if seconds > 0 else "Приманка  [R]"

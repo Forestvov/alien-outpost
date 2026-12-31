@@ -1,5 +1,104 @@
 # Changelog
 
+## 0.10.8
+
+- Replaced the expedition's full-width HUD and side columns with numeric hull health, speed, a trial action and a single bottom resource rail. Removed persistent damage, charge, range, prestige, kill, population and menu readouts. Ship upgrades remain on T. The four-square drawer contains secondary controls.
+- Made lit sockets and turret bodies clickable, moved grades to hover and preserved visible evolution prompts. Kept floating damage and injured enemy health. Moved event text into the HUD and added localized recovery quips.
+- Added local lighting, edge highlights, ship and weapon details, alien gait variations, crater crystals, scorch marks, embers and acid bubbles. The save format, economy and combat rules are unchanged.
+- Jumped directly from 0.9.9 to the visual milestone. Earlier proposed 0.10 features remain separate.
+
+## 0.9.9
+
+- Added local release presets for a universal macOS ZIP and a Windows x86-64 executable. Added regression scenarios for farm events, every new weapon branch, effect cleanup, the launcher and checkpoint isolation.
+- Fixed infection ticks referencing a host after its destruction. A new target can still be infected at the last known position. Cleared all temporary flights and fields at encounter boundaries.
+
+## 0.9.8
+
+- Added English expedition messages, RU/EN switching and local journal achievements for first titan, rare loot, sustained defense and five reactions. Retained existing species and achievement keys.
+- Added the advanced arsenal stress scenario and loadout recognition for Graviton and Orbital reactions.
+
+## 0.9.7
+
+- Added a main menu with independent save slots, automatic resume, sound, reduced motion, MSAA and fullscreen controls. Slot one keeps the original expedition path. Esc closes an open panel or returns from farming to the launcher after a successful save.
+
+## 0.9.6
+
+- Added six farm events with a separate random bag. Meteor showers, golden hordes, magnetic storms, caravans, supply pods and time rifts never run during trials. Preserve the next event timer across loads.
+
+## 0.9.5
+
+- Added Graviton, Acid Spray, Orbital, Hive, Plague Gun and Quantum. All six support five grades and two grade III branches. Updated the chart, build grid, inheritance, damage attribution, combat sounds, checkpoint handling and 3D previews.
+
+## 0.9.4
+
+- Added a compact HUD on H, distinct resource icons, income flashes, discovery counts and research tooltips with costs and effects.
+
+## 0.9.3
+
+- Added procedural craters, rocks, animated flora, prestige crystals and ground lighting driven by the combat clock.
+
+## 0.9.2
+
+- Added projectile trails, blast residue, rising acid bubbles, critical hit rings and additional grade V muzzle effects. Kept area damage independent of rendering limits.
+
+## 0.9.1
+
+- Mixed radial packs with flank attacks, pincer formations, leaders, mutant surges and titans. Added spacing for crowded farm groups and separate bounty indicators.
+
+## 0.9.0
+
+- Increased the scrap component of high research ranks. Boosted rare salvage and increased boss health after the first prestige. Trial one and the initial resource gates are unchanged.
+
+## 0.8.8
+
+- Replaced sparse arrivals with a 16-enemy opening and recurring packs of four at base frequency. Capacity grows from 48 to 192. Farm and lure enemies now approach from a wider ellipse at 74% movement speed. Trial rosters retain their own tuning.
+- Applied every purchased population rank in full, including legacy saves with reduced weights. Each of seven species has an escort path with three ranks. The 89-node chart includes projected shares and pack throughput.
+- Checked mixed purchases, older campaigns, all five rank transitions, natural resource progression to the first prestige, moving horde performance and the classic regression suites. See [measurements](docs/EXPEDITION.md#verification-notes).
+
+## 0.8.7
+
+- Added ×1, ×2 and ×3 simulation speed through F and the HUD. Stop accelerated steps at pauses, overloads and trial transitions.
+- Added ×1, ×5 and maximum affordable research purchases with cumulative costs, projected effects and a single checkpoint. Selecting a different node restores single purchases.
+
+## 0.8.6
+
+- Added five permanent ship refits and visible equipment for hull plating, barriers and drone support. Cache the hull mesh until equipment changes.
+
+## 0.8.5
+
+- Expanded the permanent chart to 19 nodes. Unlock material exchange, weapon modifier slots, genetic bursts, automatic construction and elemental hybrid volleys over five prestiges.
+- Award one core per cycle at each of three kill milestones after the first prestige. Persist settings and genetic progress as optional version 2 fields.
+
+## 0.8.4
+
+- Moved expedition population settings, drop previews, targeted lures and trophy hunting into the technology tree. B jumps to the crawler. The classic laboratory opens on demand.
+- Added 17 discoveries for seven species. Each has independent vitality and trophy upgrades. Runners, shells and spitters can unlock three rare strains with their own meshes, stats and loot.
+- Increased group growth, frequency and capacity. Active species ranks now increase total traffic. Spread each group around the ship and show actual gross income per material alongside modeled arrival rates.
+- Kept trial rosters and version 2 checkpoints compatible. Added coverage for upgrade snapshots, rare rewards, settings, reset, material specialization and density.
+
+## 0.8.3
+
+- Added distinct trial rewards. The first victory unlocks targeted lures, the second grants one free manual tower upgrade and the third unlocks optional trophy hunts.
+- Reworked the trial briefing to show progress, visible threats, boss HP, salvage including the active module bonus, the reward and the closest visible research step.
+- Added optional version 2 checkpoint fields for lure targeting, hunting and unused kits. Kept ordinary spawns, the trial captain and classic construction rules unchanged.
+
+## 0.8.2
+
+- Added optional inheritance of one purchased technology and one weapon blueprint at rank I per prestige. Kept core research and known paths across cycles.
+- Added a live preview of rewards, retained bonuses, starting stats and losses. Revalidated the transfer on confirmation and kept cancellation free of gameplay changes.
+- Added an inheritance view to the logbook. Existing version 2 histories without transfer entries remain readable.
+
+## 0.8.1
+
+- Raised the expedition weapon cap to V for eight families and 16 forms. Kept specialization at III and the classic cap at III. Automatic upgrades skip pending choices.
+- Added shared grade models, comparison cards, high-grade firing effects and HUD labels. Saved branch and calibration choices immediately. Added validation for grade IV and V checkpoints.
+- Added a controllable chance of an extra mutation and linked discovery to ranks, combined branches, runner samples and boss kills. Population settings affect future spawns. The chart previews baseline crawler health and salvage.
+
+## 0.8.0
+
+- Replaced branch tabs with a connected chart around the ship. Five initial choices lead to hidden neighbors with animated reveals, rank badges, mixed costs, drag, cursor zoom and a discovery-only overview.
+- Separated remembered paths from purchased levels. Preserved existing research IDs and accepted checkpoints without discovery fields. Applied the same visibility rules to quick purchases, laboratory and trial unlock previews.
+
 ## 0.7.9
 
 - Validated versioned checkpoints and the read-only classic journal import. Added mouse and keyboard checks, economy regression cases, campaign simulation and expedition profiling.

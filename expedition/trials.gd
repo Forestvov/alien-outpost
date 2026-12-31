@@ -1,6 +1,8 @@
 extends RefCounted
 
+const Materials := preload("res://data/expedition/materials.gd")
 const Data := preload("res://data/expedition/assaults.gd")
+const Population := preload("res://expedition/population.gd")
 const Arena := preload("res://world/arena.gd")
 const Growth := preload("res://expedition/growth.gd")
 enum Mode { FARM, COUNTDOWN, ASSAULT }
@@ -14,28 +16,48 @@ func count(rank: int) -> int:
     return Data.COUNT[cleared] + 8 * rank
 
 
-func prize(rank: int) -> int:
-    return Data.REWARD[cleared] + rank * 50
+func prize(rank: int, skills: Array[String] = []) -> int:
+    return Data.REWARD[cleared] + rank * 50 + (15 if "grant_run" in skills else 0)
 
 
-func preview(tree: Growth) -> String:
+func roster(tree: Growth) -> String:
     var names := PackedStringArray()
+    var unknown := false
     for i: int in Data.ROSTERS[cleared]:
-        var title: String = Arena.Fauna.SPECIES[i].title
+        if i and not tree.discovered.has(Population.IDS[i]):
+            unknown = true
+            continue
+        var title := tr(Arena.Fauna.SPECIES[i].title)
         if not title in names:
-            names.append(tr(title))
-    var boss := tr("Нет")
+            names.append(title)
+    if unknown:
+        names.append(tr("неизученные виды"))
+    return ", ".join(names)
+
+
+func warning(tree: Growth) -> String:
+    var info := tr(Data.NOTES[cleared])
     if cleared == 2:
-        boss = tr(Arena.Director.chief(Data.BOSS_WAVES[tree.prestige]).title)
-        boss += "  •  %d ОЗ" % Data.BOSS_HP[tree.prestige]
-    var opens := PackedStringArray()
-    for plan: Growth.Book.Plan in tree.book.plans.values():
-        if plan.wave == cleared + 1 and plan.prestige <= tree.prestige:
-            opens.append(tr(plan.title))
+        var boss := Arena.Director.chief(Data.BOSS_WAVES[tree.prestige])
+        info = tr("%s   •   %d ОЗ") % [tr(boss.title),Data.BOSS_HP[tree.prestige]] + "\n" + info
+    return info
+
+
+func discovery(tree: Growth) -> String:
     if cleared == 2:
-        opens.append(tr("Свободный режим") if tree.prestige == 5 else tr("Престиж"))
-    return tr("Целей в отряде  •  %d     /     %s\n\n%s\nБосс  •  %s\n\nНаграда  •  %d лома и выбор модуля\nДоступ после победы  •  %s\n\nПоражение вернёт тебя на фарм. Все покупки сохранятся.") % [
-        count(tree.prestige), ", ".join(names), tr(Data.NOTES[cleared]), boss, prize(tree.prestige), ", ".join(opens)]
+        return tr("Свободный режим без новых сбросов") if tree.prestige == 5 else tr("Добровольный престиж и выбор наследия [W]")
+    # Show the closest visible step of the material chain, never a hidden descendant.
+    var target := "shell" if cleared == 0 else "spitter"
+    var visible := target
+    while not tree.discovered.has(visible):
+        visible = Growth.Routes.parent(visible)
+    var plan := tree.book.plans[visible]
+    if visible != target:
+        return tr("Путь к новому виду   •   изучи «%s» [T]") % tr(plan.title)
+    var lock := tree.lock(plan,cleared+1)
+    if lock:
+        return tr("Новый вид   •   %s [T]   /   %s") % [tr(plan.title),lock]
+    return tr("%s [T]   •   %s") % [tr(plan.title), Materials.format_cost(plan.cost(0))]
 
 
 func start(rank: int) -> bool:

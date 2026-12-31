@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/defenses/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 13
+title = "Квант"
+description = "Цепочка взрывов между целями"
+price = 156
+distance = 252
+interval = 2.42
+power = 4
+tint = Color(0.5216, 0.549, 1.0, 1)

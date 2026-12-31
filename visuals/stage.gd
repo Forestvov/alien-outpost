@@ -9,9 +9,15 @@ const Models := preload("res://visuals/models.gd")
 const Geo := preload("res://visuals/facets.gd")
 const Turret := preload("res://combat/turret.gd")
 
+const Landscape := preload("res://visuals/biosphere.gd")
+var landscape: Landscape
+var moonlight := ShaderMaterial.new()
 var camera: Camera3D
+var ship: MeshInstance3D
+var refit_id := Vector4i.ZERO
 var mounts: Dictionary[int, ArrayMesh] = {}
 var bodies: Array[ArrayMesh] = []
+var rare_bodies: Dictionary[int,ArrayMesh] = {}
 var guns: Dictionary[int, ArrayMesh] = {}
 var shadow: ArrayMesh
 var flame: ArrayMesh
@@ -33,13 +39,20 @@ func _ready() -> void:
     camera.look_at(Vector3.ZERO)
     camera.current = true
     Ink.attach(camera)
-    add_child(Moon.ground())
+    var plate := Moon.ground()
+    add_child(plate)
+    var paint := plate.mesh.surface_get_material(0) as StandardMaterial3D
+    moonlight.shader = preload("res://visuals/moonlight.gdshader")
+    moonlight.set_shader_parameter("paint",paint.albedo_texture)
+    plate.material_override = moonlight
+    landscape = Landscape.new()
+    add_child(landscape)
     _instance(self, Moon.new().build(arena.defenses.PADS))
     add_child(Moon.parking_sign())
     var vapor := Courier.exhaust()
     for i in 4:
         smoke.append(_instance(self, vapor))
-    var ship := _instance(self, Courier.build())
+    ship = _instance(self, Courier.build())
     ship.position = ground(arena.reactor.position)
     ship.rotation.y = -0.67
     for i in Critters.Kind.size():
@@ -56,6 +69,15 @@ func _ready() -> void:
     _draw_gun(arena.turret)
 
 
+func refit(rank: int, plating: int, field: bool, drones: bool) -> void:
+    var next := Vector4i(rank,plating,int(field),int(drones))
+    if ship and next != refit_id:
+        landscape.refit(rank)
+        moonlight.set_shader_parameter("rank",float(rank))
+        refit_id = next
+        ship.mesh = Courier.build(rank,plating,field,drones)
+
+
 func ground(point: Vector2) -> Vector3:
     return Vector3(point.x - 640, 0, 2 * (point.y - 360))
 
@@ -68,11 +90,24 @@ func _instance(parent: Node, mesh: ArrayMesh) -> MeshInstance3D:
 
 
 func _process(_delta: float) -> void:
+    var clock := arena.fx.phase if arena.fx.motion else 0.0
+    landscape.animate(clock)
+    moonlight.set_shader_parameter("cycle",clock)
+    var blast_light := Vector3.ZERO
+    var impact_light := Vector3.ZERO
+    if arena.fx.motion and not arena.fx.blasts.is_empty():
+        var flash := arena.fx.blasts[-1]
+        blast_light = Vector3(flash.center.x-640,flash.center.y-360,maxf(0,1.0-flash.age*3.0))
+    if arena.fx.motion and not arena.fx.impacts.is_empty():
+        var spark := arena.fx.impacts[-1]
+        impact_light = Vector3(spark.center.x-640,spark.center.y-360,maxf(0,1.0-spark.age*6.0))
+    moonlight.set_shader_parameter("blast",blast_light)
+    moonlight.set_shader_parameter("impact",impact_light)
     camera.h_offset = -arena.position.x
     camera.v_offset = arena.position.y
     # Use the arena clock so pausing and restart also stop and reset the plume.
     for i in smoke.size():
-        var t := fmod(arena.fx.phase * 0.47 + i * 0.25, 1.0)
+        var t := fmod(clock * 0.47 + i * 0.25, 1.0)
         var size := 0.06 + sin(PI * t) * 0.87
         smoke[i].scale = Vector3.ONE * size
         smoke[i].position = Vector3(-112 - 51 * t + sin(t * TAU) * 8, 24 + 74 * t, -14)
@@ -81,15 +116,26 @@ func _process(_delta: float) -> void:
         if not model:
             var variant: int = enemy.spec.variant
             var body_id: int = int(enemy.spec.kind) if variant == 0 else Critters.Kind.size() + variant - 1
-            model = _instance(enemy, bodies[body_id])
+            var mesh := bodies[body_id]
+            if enemy.spec.rare:
+                if not rare_bodies.has(body_id):
+                    rare_bodies[body_id] = Critters.new().build(enemy.spec.kind,0,true)
+                mesh = rare_bodies[body_id]
+            model = _instance(enemy,mesh)
             model.name = "Body"
             model.scale = Vector3.ONE * enemy.size_factor
             var mark := _instance(enemy, shadow)
             mark.name = "Shadow"
             mark.scale = model.scale
         var p := ground(enemy.position)
-        var pace := 15.0 if enemy.spec.kind == Critters.Kind.RUNNER else 8.5
-        var step := sin(enemy.age * pace) if enemy.frozen <= 0.0 else 0.0
+        # Stagger the gait within a pack. Heavy shells roll while runners bound.
+        var sprint := enemy.spec.kind == Critters.Kind.RUNNER
+        var armored := enemy.spec.kind in [Critters.Kind.SHELL,Critters.Kind.BOSS]
+        var pace := 15.0 if sprint else (6.0 if armored else 8.5)
+        var moving := arena.fx.motion and enemy.frozen <= 0.0
+        var stride := enemy.age*pace + (enemy.get_instance_id()%73)*2.4
+        var step := sin(stride) if moving else 0.0
+        var lift := maxf(0,step) * (7.5 if sprint else (1.5 if armored else 3.8))
         # Match the actual attack clock, including the longer spitter recovery.
         var ranged := enemy.spec.kind == Critters.Kind.SPITTER
         var cycle := 1.6 if ranged else enemy.ATTACK_INTERVAL
@@ -102,10 +148,13 @@ func _process(_delta: float) -> void:
             strike = 0
         var kick := strike * (-11.0 if ranged else 16.0) - windup * 6.0
         var lunge := p.direction_to(ground(arena.reactor.position)) * kick
-        model.position = p + lunge + Vector3.UP * (2.0 + 2.0 * step)
-        model.rotation.z = step * 0.11 + enemy.flash * 1.45
+        model.position = p + lunge + Vector3.UP * (1.0 + lift)
+        model.rotation.x = 0.18*windup - 0.23*strike + (0.085*cos(stride) if moving else 0.0)
+        model.rotation.z = step * (0.16 if armored else 0.09) + enemy.flash * 1.45
         model.rotation.y = clampf((640 - enemy.position.x) * 0.0016, -0.6, 0.6)
-        enemy.get_node("Shadow").position = p + Vector3.UP * 1.0
+        var contact := enemy.get_node("Shadow") as MeshInstance3D
+        contact.position = p + Vector3.UP
+        contact.scale = Vector3.ONE*enemy.size_factor*(1.0-0.028*lift)
         model.position.y += 52.0 * enemy.flash
         var squash := step * 0.068 - enemy.flash * 0.9 - windup * 0.20 + strike * 0.16
         var size := enemy.size_factor * (0.92 if enemy.slow > 0.0 else 1.0)
@@ -119,7 +168,7 @@ func _process(_delta: float) -> void:
 func _draw_gun(tower: Turret) -> void:
     var model := tower.get_node_or_null("Weapon") as MeshInstance3D
     var kind := int(tower.spec.kind) if tower.spec else -1
-    var key := (kind + 1) * 10 + tower.level + 100 * tower.form
+    var key := (kind + 1) * 10 + tower.level + 1000 * tower.form
     if not guns.has(key):
         guns[key] = Models.gun(kind, tower.level, false, tower.form)
     if not model:

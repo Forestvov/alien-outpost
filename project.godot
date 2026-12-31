@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Alien Outpost"
-config/version="0.7.9"
-run/main_scene="res://expedition.tscn"
+config/version="0.10.8"
+run/main_scene="res://launch.tscn"
 config/features=PackedStringArray("4.8")
 
 [display]
@@ -22,6 +22,10 @@ window/size/viewport_height=720
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
+
+[internationalization]
+
+locale/fallback="ru"
 
 [rendering]
 

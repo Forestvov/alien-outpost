@@ -10,7 +10,9 @@ signal fired(origin: Vector2, target: Enemy)
 
 const FIRE_INTERVAL := 0.55
 const MUZZLE_OFFSET := Vector2(0, -18)
-const MAX_LEVEL := 3
+const EVOLUTION_LEVEL := 3
+const MAX_LEVEL := 5
+const GRADES := ["", "I", "II", "III", "IV", "V"]
 const CRIT_PERIOD := 6
 
 var spec: Spec
@@ -39,8 +41,12 @@ func configure(definition: Spec, point: Vector2) -> void:
     attack_range = spec.distance
 
 
+func can_upgrade(cap: int) -> bool:
+    return level < cap and (level < EVOLUTION_LEVEL or form != Form.NONE)
+
+
 func can_evolve() -> bool:
-    return spec != null and level == MAX_LEVEL and form == Form.NONE
+    return spec != null and level == EVOLUTION_LEVEL and form == Form.NONE
 
 
 func evolve(branch: int, skills: Array[String]) -> bool:
@@ -59,14 +65,14 @@ func tint() -> Color:
     return spec.tint if form == Form.NONE else Evolution.COLORS[form]
 
 
-func interval() -> float:
+func interval(grade: int = level) -> float:
     if not spec:
         return FIRE_INTERVAL
-    return spec.interval / ((1.0 + 0.2 * (level - 1)) * (1.0 + spin * 0.25))
+    return spec.interval / ((1.0 + 0.2 * (grade - 1)) * (1.0 + spin * 0.25))
 
 
-func power(attack_form: Form = form) -> int:
-    return 6 if attack_form == Form.PLASMA else spec.power + level - 1
+func power(attack_form: Form = form, grade: int = level) -> int:
+    return 6 + maxi(0, grade - EVOLUTION_LEVEL) if attack_form == Form.PLASMA else spec.power + grade - 1
 
 
 func sync_modules(skills: Array[String]) -> void:

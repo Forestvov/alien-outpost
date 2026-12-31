@@ -34,7 +34,6 @@ func _ready() -> void:
     hud.transmission.decided.connect(_decide)
     hud.guide_requested.connect(_guide)
     hud.lab_requested.connect(_lab)
-    hud.lab.edited.connect(_save)
     hud.modules_requested.connect(_pick)
     hud.pick.picked.connect(_install)
     hud.pick.refresh_requested.connect(_reroll)
@@ -113,13 +112,14 @@ func _health() -> void:
 
 
 func _paused() -> bool:
-    return hud.transmission.visible or hud.guide.visible or hud.builder.visible or hud.research.visible or hud.lab.visible or hud.pick.visible
+    return hud.transmission.visible or hud.guide.visible or hud.builder.visible or hud.research.visible or (hud.lab != null and hud.lab.visible) or hud.pick.visible
 
 
 func _close_menus() -> void:
     hud.transmission.hide()
     hud.guide.hide()
-    hud.lab.hide()
+    if hud.lab:
+        hud.lab.hide()
     hud.pick.hide()
     hud.builder.hide()
     hud.research.hide()
@@ -181,6 +181,10 @@ func _guide() -> void:
 
 
 func _lab() -> void:
+    if not hud.lab:
+        hud.lab = Hud.Laboratory.new()
+        hud.add_child(hud.lab)
+        hud.lab.edited.connect(_save)
     var was_open := hud.lab.visible
     _close_menus()
     if not was_open:
@@ -223,7 +227,7 @@ func _install(index: int) -> void:
             hud.update_lure(ceili(lure_time))
         hud.update_modules(modules.pending)
         hud.pick.hide()
-        hud.show_status(tr("Модуль установлен • %s") % Modules.TITLES[index])
+        hud.show_status(tr("Модуль установлен • %s") % tr(Modules.TITLES[index]))
 
 
 func _award(boss: bool = false) -> void:
@@ -294,9 +298,9 @@ func _research() -> void:
 
 
 func _open_pad(index: int) -> void:
-    if state.game_over or hud.transmission.visible or hud.guide.visible or hud.research.visible or hud.lab.visible or hud.pick.visible:
+    if state.game_over or hud.transmission.visible or hud.guide.visible or hud.research.visible or (hud.lab != null and hud.lab.visible) or hud.pick.visible:
         return
-    hud.builder.open(index, arena.defenses, state.credits, state.programs)
+    hud.builder.open(index, arena.defenses, state.credits, state.programs, arena.fire_rate())
 
 
 func _calibrate(index: int, mode: int) -> void:
@@ -318,7 +322,7 @@ func _evolve(index: int, branch: int) -> void:
     if tower and tower.evolve(branch, arena.skills):
         hud.builder.hide()
         hud.update_pads(arena.defenses)
-        hud.show_status(tr("Эволюция   •   %s") % tower.title())
+        hud.show_status(tr("Эволюция   •   %s") % tr(tower.title()))
 
 
 func _build(index: int, kind: int) -> void:
@@ -336,7 +340,7 @@ func _build(index: int, kind: int) -> void:
     hud.builder.hide()
     hud.update_pads(sites)
     var tower := sites.slots[index]
-    hud.show_status(tr("%s   •   Уровень %d") % [tower.spec.title, tower.level])
+    hud.show_status(tr("%s   •   Уровень %d") % [tr(tower.spec.title), tower.level])
     if tower.can_evolve():
         _open_pad(index)
 

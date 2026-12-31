@@ -112,6 +112,9 @@ func _draw() -> void:
         if hit.critical:
             tint = Color("ff5685")
             size += 8
+            if t < 0.38:
+                var ring := hit.origin + Vector2.DOWN*21
+                draw_arc(ring,12+45*t,0,TAU,8,Color("ffe16d",1-t*2.5),3)
             point.y = maxf(point.y, ceiling + 17 + size)
             _number(font, point - Vector2(0, size), tr("КРИТ!"), tint, 15, fade)
         if t < 0.24:

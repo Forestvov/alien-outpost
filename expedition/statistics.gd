@@ -8,6 +8,8 @@ var history: Array[Dictionary] = []
 var species: Array[String] = []
 var achievements: Array[String] = []
 var samples: Array[Vector3] = []
+var ledger: Array[Dictionary] = []
+var rates: Dictionary[String,float] = {}
 var revenue := 0.0
 var kills := 0.0
 var prior_seconds := 0.0
@@ -27,31 +29,43 @@ func unlock(title: String) -> void:
         achievements.append(title)
 
 
-func tick(state: State, arena: Arena) -> void:
+func tick(state: State, arena: Arena, collected: Dictionary[String,int]) -> void:
     peak = maxi(peak,arena.enemies.size())
     if not samples.is_empty() and state.elapsed - samples.back().x < 1:
         return
     samples.append(Vector3(state.elapsed,state.earned,state.total_kills))
+    ledger.append(collected.duplicate())
     if samples.size() > 61:
         samples.pop_front()
+        ledger.pop_front()
     var start := samples[0]
     var factor := 60.0 / maxf(1, state.elapsed-start.x)
     revenue = (state.earned-start.y)*factor
+    rates["scrap"] = revenue
+    for id in collected:
+        rates[id] = (collected[id]-ledger.front().get(id,0))*factor
     kills = (state.total_kills-start.z)*factor
+    if state.total_kills >= 1000 and overloads == 0:
+        unlock("Без пробоин")
+    if arena.synergies.counts.min() > 0:
+        unlock("Пять реакций")
     if state.total_kills + prior_kills >= 100:
         unlock("Сотня")
     if peak >= 40:
         unlock("Не протолкнуться")
 
 
-func archive(state: State, cores: int) -> void:
-    history.append({"seconds":state.elapsed,"scrap":state.earned,"kills":state.total_kills,"cores":cores})
+func archive(state: State, cores: int, technology: String, blueprint: String) -> void:
+    history.append({"seconds":state.elapsed,"scrap":state.earned,"kills":state.total_kills,"cores":cores,
+        "technology":technology,"blueprint":blueprint})
     prior_seconds += state.elapsed
     prior_scrap += state.earned
     prior_kills += state.total_kills
     revenue = 0
     kills = 0
     samples.clear()
+    ledger.clear()
+    rates.clear()
 
 
 func write(file: ConfigFile, arena: Arena) -> void:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/defenses/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 8
+title = "Гравитон"
+description = "Стягивает стаю в воронку"
+price = 88
+distance = 226
+interval = 1.52
+power = 3
+tint = Color(0.7333, 0.5373, 1.0, 1)

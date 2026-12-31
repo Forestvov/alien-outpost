@@ -33,6 +33,8 @@ class Shot:
     var direction: Vector2
     var tint: Color
     var eject: bool
+    var grade: int
+    var form: int
     var age := 0.0
 
 class Scrap:
@@ -46,6 +48,7 @@ class Explosion:
     var depth: int
     var age := 0.0
 
+var scars: Array[Vector2] = []
 var flare_points := PackedVector2Array()
 var impacts: Array[Impact] = []
 var ripple := 0.0
@@ -70,6 +73,7 @@ func _ready() -> void:
 
 
 func clear() -> void:
+    scars.clear()
     impacts.clear()
     ripple = 0.0
     shielded = false
@@ -96,22 +100,28 @@ func set_motion(enabled: bool) -> void:
     offset = Vector2.ZERO
 
 
-func muzzle(origin: Vector2, axis: Vector2, kind: int, color: Color, critical: bool) -> void:
+func muzzle(origin: Vector2, axis: Vector2, kind: int, color: Color, critical: bool,
+        grade: int = 1, form: int = 0) -> void:
     if shots.size() >= MAX_SHOTS:
         shots.pop_front()
     var shot := Shot.new()
     shot.origin = origin
+    shot.grade = grade
+    shot.form = form
     shot.direction = axis.normalized()
     shot.tint = Color("ff497e") if critical else color
     shot.eject = kind in [-1, Kind.GUN, Kind.MORTAR, Kind.SNIPER]
     shots.append(shot)
-    sound.play(kind + 1)
+    sound.play(kind + 1 if kind < 8 else [Audio.Cue.MORTAR,Audio.Cue.FIRE,Audio.Cue.RAIL,Audio.Cue.DISC,Audio.Cue.CRYO,Audio.Cue.ARC][kind-8])
     if kind in [Kind.RAIL, Kind.SNIPER]:
         kick(1.7)
     queue_redraw()
 
 
 func explode(point: Vector2, depth: int = 0, radius: float = Chain.RADIUS) -> void:
+    if scars.size() >= 16:
+        scars.pop_front()
+    scars.append(point)
     if blasts.size() >= MAX_BLASTS:
         blasts.pop_front()
     var blast := Explosion.new()
@@ -200,6 +210,16 @@ func advance(delta: float) -> void:
 
 
 func _draw() -> void:
+    for p in scars:
+        draw_set_transform(p,0,Vector2(1,0.48))
+        draw_circle(Vector2.ZERO,24,Color("3c203646"))
+        draw_arc(Vector2.ZERO,23,0.2,2.4,12,Color("ee9c7652"),2)
+        for i in 4:
+            var axis := Vector2.from_angle(i*1.7+p.x)
+            var bend := axis*22+axis.orthogonal()*4
+            draw_polyline([axis*8,bend,axis*32],Color("40163991"),2)
+            draw_circle(bend+axis*16,2+i%3,Color("40163987"))
+    draw_set_transform(Vector2.ZERO)
     # Keep fresh effects detailed. Older marks use fewer primitives during a mass kill.
     for i in bursts.size():
         var burst := bursts[i]
@@ -241,7 +261,20 @@ func _shatter(b: Burst) -> void:
         var r := spread * (11 + (j * 17) % 38)
         draw_circle(d * r, (2 + j % 6) * spread, Color(ACID, alpha * 0.75))
     draw_set_transform(Vector2.ZERO)
+    if motion and b.age < 1.65:
+        # Caustic bubbles rise after the debris lands.
+        for j in 3:
+            var u := (b.age-0.18*j)/1.2
+            if u <= 0 or u >= 1:
+                continue
+            var p := b.origin + Vector2(14*sin(b.phase+j*4+u*3),-32*u*u)*b.scale
+            var r := (2.5+j)*sin(PI*u)
+            draw_circle(p,r+1,Color("3c541c",0.76*alpha))
+            draw_circle(p,r,Color(ACID,alpha))
+            draw_circle(p-Vector2.ONE*r*0.3,r*0.36,Color(Color.WHITE,alpha))
     if t >= 1:
+        if b.kind in [Species.SHELL,Species.SPITTER]:
+            draw_arc(b.origin,10*b.scale,0.5,4.4,8,Color(b.tint,alpha),5)
         return
     if b.kind == Species.BLINK:
         draw_arc(b.origin, 20 + 43 * t, 0, TAU, 30, Color(b.tint, 1 - t), 4, true)
@@ -280,6 +313,21 @@ func _report(shot: Shot) -> void:
         draw_line(point - axis * 5, point + axis * 30 * flash, shot.tint, 9 * flash)
         draw_line(point, point + axis * 26 * flash, Color.WHITE, 4 * flash)
         draw_line(point - side * 13 * flash, point + side * 13 * flash, Color.WHITE, 2 * flash)
+    if shot.grade >= 4 and t < 0.42:
+        var fade := 1.0 - t / 0.42
+        for sign_x: int in [-1, 1]:
+            var jet := point + side * sign_x * (7 + 19 * t)
+            draw_line(jet, jet + axis * 25 * fade, Color(shot.tint, fade), 3 * fade, true)
+        if shot.grade == 5:
+            var center := point + axis * t * 76
+            if shot.form % 2:
+                draw_arc(center, 8 + 50 * t, 0, TAU, 20, Color(shot.tint, fade), 3, true)
+            else:
+                _flare(center, 25 * fade, axis.angle() + 5 * t, shot.tint, fade)
+    if shot.grade == 5 and motion and t < 0.55:
+        for i in 5:
+            var v := Vector2.from_angle(1.2566*i+t*5)
+            draw_line(point+v*18,point+v*(22+55*t),Color(shot.tint,1-t/0.55),2.5)
     if shot.eject:
         for i in 3:
             var puff := point + axis * (8 + 14 * t) + Vector2(6 * sin(t * 3 + i * 2), -(16 + 9 * i) * t)
@@ -296,6 +344,8 @@ func _blast(b: Explosion) -> void:
     draw_circle(b.center, radius, Color(color, 0.14 * (1 - t)))
     draw_arc(b.center, radius, 0, TAU, 40, Color(color, 1 - t), 6 * (1 - t))
     draw_arc(b.center, radius * 0.94, 0, TAU, 40, Color("fff7aa", 1 - t), 2)
+    if motion and t < 0.45:
+        draw_arc(b.center,radius*1.32,0,TAU,28,Color("fff0b6",0.55-t),4)
     var heat := maxf(0, 1 - t * 1.65)
     draw_circle(b.center, b.radius * 0.34 * heat, Color("fff7a4", heat))
     for j in 13:
@@ -309,6 +359,11 @@ func _blast(b: Explosion) -> void:
             draw_line(b.center, core, Color("ffae39", heat), heat * (11 + (j % 3) * 4))
             draw_line(b.center, core * 0.7 + b.center * 0.3, Color("fffac7", heat), heat * 6)
     if motion:
+        for i in 5:
+            var drift := Vector2.from_angle(i*2.4+b.center.y)*radius*0.68
+            var ember := b.center+drift+Vector2.UP*(t*t*62)
+            draw_line(ember,ember+Vector2.DOWN*8,Color(color,1-t),3)
+            draw_circle(ember,2.5*(1-t),Color("fff5a2"))
         _cloud(b.center, minf(96.0, b.radius), t, color)
 
 

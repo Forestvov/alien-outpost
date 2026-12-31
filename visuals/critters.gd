@@ -13,10 +13,12 @@ var g := Geometry.new()
 var skin: Color
 
 
-func build(kind: Kind, variant: int = 0) -> ArrayMesh:
+func build(kind: Kind, variant: int = 0, rare: bool = false) -> ArrayMesh:
     skin = Models.SKIN[kind]
     if variant > 0:
         skin = Color("aeed46") if variant == 1 else Color("598ffe")
+    if rare:
+        skin = {Kind.RUNNER:Color("ff8735"), Kind.SHELL:Color("234291"), Kind.SPITTER:Color("e938ab")}[kind]
     var width := 13.0 if kind == Kind.RUNNER else 19.0
     var shell := kind in [Kind.SHELL, Kind.BOSS]
     if shell:
@@ -25,6 +27,9 @@ func build(kind: Kind, variant: int = 0) -> ArrayMesh:
     g.orb(Vector3(0, 17, 0), Vector3(width, 17, 16), skin, 14)
     for side: int in [-1, 1]:
         g.orb(Vector3(side * width * 0.6, 5, 6), Vector3(8, 5, 10), skin.darkened(0.18), 9)
+        var foot := Vector3(side*width*0.6,4,12)
+        for toe in 2:
+            g.orb(foot+Vector3(toe*5-2,0,0),Vector3(2.4,2.4,4.0),BONE,6)
         var hand := Vector3(side * width, 15, 5)
         g.orb(hand, Vector3(5, 9, 6), skin, 8)
         if shell:
@@ -35,6 +40,10 @@ func build(kind: Kind, variant: int = 0) -> ArrayMesh:
         elif kind == Kind.BLINK:
             _horn(hand - Vector3.UP * 7, Vector2(side * 15, -9), 34, MINT)
             g.orb(hand + Vector3(side * 12, 9, -5), Vector3(5, 9, 5), skin)
+    if kind == Kind.SHELL:
+        for i in 3:
+            var ridge := Vector3((i-1)*12,40-absf(i-1)*4,-7)
+            g.orb(ridge,Vector3(7,6,9),Color("cc6fdc"),8)
     if kind == Kind.BROOD:
         for i in 7:
             var a := i * TAU / 7
@@ -58,6 +67,9 @@ func build(kind: Kind, variant: int = 0) -> ArrayMesh:
     else:
         _eye(Vector3(-9, 32, 9), 11.6, 0.24, kind == Kind.BOSS and variant == 0)
         _eye(Vector3(10, 30, 11), 9.5, -0.07)
+    if kind == Kind.RUNNER:
+        for side: int in [-1,1]:
+            g.orb(Vector3(side*14,22,10),Vector3(4,2,2),Color("ffba75"),7)
     if kind == Kind.MEDIC:
         # A stitched dressing identifies the healer.
         g.box(Vector3(0, 44, -3), Vector3(34, 9, 16), BONE)
@@ -84,7 +96,34 @@ func build(kind: Kind, variant: int = 0) -> ArrayMesh:
                     g.orb(ear + Vector3.UP * 33, Vector3.ONE * 6, TONGUE)
             _:
                 _director()
+    if rare:
+        _rare(kind)
     return g.finish()
+
+
+func _rare(kind: Kind) -> void:
+    match kind:
+        Kind.RUNNER:
+            for side: int in [-1,1]:
+                for i in 3:
+                    var p := Vector3(side*(18+i*3),17+i*7,-6)
+                    g.orb(p,Vector3(8,10,9),Color("8f302a"),9)
+                    g.orb(p+Vector3(0,3,4),Vector3.ONE*6,Color("d8ff46"),9)
+            _horn(Vector3(0,35,-6),Vector2(0,-12),21,GOLD)
+        Kind.SHELL:
+            for i in 5:
+                var p := Vector3((i-2)*11,31,-7)
+                var lean := Vector2((i-2)*5,-4)
+                var h := 22.0-absf(i-2)*4
+                g.band(p,Vector2.ONE*9,Vector2.ONE*7,h,Color("22cde7"),5,true,lean)
+                g.band(p+Vector3(lean.x,h,lean.y),Vector2.ONE*7,Vector2.ZERO,9,MINT,5)
+        Kind.SPITTER:
+            for side: int in [-1,1]:
+                var p := Vector3(22*side,22,-4)
+                g.drum(p,7,5,21,INK,9)
+                g.drum(p+Vector3.UP*18,9,10,5,GOLD,9)
+                g.orb(p+Vector3.UP*27,Vector3(8,12,8),Color("ff84ee"),10)
+                _eye(p+Vector3(0,28,5),6,0.0)
 
 
 func _mouth(kind: Kind) -> void:

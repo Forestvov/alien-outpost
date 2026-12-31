@@ -52,7 +52,17 @@ static func shortcut(item: Button, color: Color, symbol: Symbol) -> void:
 
 
 static func _symbol(item: Button, symbol: Symbol) -> void:
-    item.draw_set_transform(Vector2(21, 18), -0.22)
+    item.draw_set_transform(Vector2(21, item.size.y*0.5), -0.22)
+    if symbol == Symbol.FLASK and item.has_meta("species_chart"):
+        for side: int in [-1,1]:
+            item.draw_line(Vector2(0,-2), Vector2(side*8,-10),INK,2.4,true)
+            item.draw_circle(Vector2(side*8,-10),2.5,INK)
+        item.draw_circle(Vector2.ZERO,10,INK)
+        item.draw_circle(Vector2.ZERO,7,LIME)
+        item.draw_circle(Vector2(2,-1),5,CREAM)
+        item.draw_circle(Vector2(3,-2),3,INK)
+        item.draw_set_transform(Vector2.ZERO)
+        return
     match symbol:
         Symbol.FLASK:
             var neck := PackedVector2Array([Vector2(-3, -9), Vector2(-3, -2), Vector2(-10, 8),

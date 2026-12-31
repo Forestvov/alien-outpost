@@ -1,5 +1,6 @@
 extends Button
 
+const Turret := preload("res://combat/turret.gd")
 const UI := preload("res://ui/palette.gd")
 const Ink := preload("res://visuals/ink.gd")
 const Models := preload("res://visuals/models.gd")
@@ -10,7 +11,7 @@ var action: Label
 var view: SubViewport
 var gun: MeshInstance3D
 var mount: MeshInstance3D
-var current := Evolution.Form.NONE
+var model_key := -1
 
 
 func _ready() -> void:
@@ -40,7 +41,7 @@ func _ready() -> void:
     var camera := Camera3D.new()
     view.add_child(camera)
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-    camera.size = 78
+    camera.size = 85
     camera.position = Vector3(101, 146, 174)
     camera.look_at(Vector3(7, 29, 0))
     camera.current = true
@@ -52,6 +53,7 @@ func _ready() -> void:
 
 
 func present(kind: int, branch: int) -> void:
+    disabled = false
     var form: Evolution.Form = Evolution.PAIRS[kind][branch]
     var color: Color = Evolution.COLORS[form]
     heading.text = tr(Evolution.TITLES[form])
@@ -61,8 +63,30 @@ func present(kind: int, branch: int) -> void:
     UI.paint(self, color, false)
     add_theme_stylebox_override("hover", UI.panel(UI.INK.lerp(color, 0.26), color, 12))
     add_theme_stylebox_override("pressed", UI.panel(UI.INK.lerp(color, 0.34), UI.PAPER, 12))
-    if view and form != current:
-        gun.mesh = Models.gun(kind, 3, false, form)
-        mount.mesh = Models.gun(kind, 3, true, form)
+    _model(kind, 3, form)
+
+
+func preview(tower: Turret, grade: int, rate: float) -> void:
+    disabled = true
+    var tint := tower.tint()
+    add_theme_stylebox_override("disabled", UI.panel(UI.INK.lerp(tint, 0.08), tint, 12))
+    heading.text = "%s   •   %s" % [tr(tower.title()), tower.GRADES[grade]]
+    var next := grade != tower.level
+    details.text = tr("Урон %d    /    Интервал %.2f с") % [
+        tower.power(tower.form, grade), tower.interval(grade) / (tower.haste * rate)]
+    if grade == tower.EVOLUTION_LEVEL and next:
+        details.text += "\n" + tr("Затем выбери одну из двух специализаций")
+    elif tower.form:
+        details.text += "\n" + tr("Ветка %s") % ("A" if tower.form == Evolution.PAIRS[tower.spec.kind][0] else "B")
+    action.text = tr("СЛЕДУЮЩИЙ УРОВЕНЬ") if next else tr("УСТАНОВЛЕНО")
+    action.add_theme_color_override("font_color", tint)
+    _model(tower.spec.kind, grade, tower.form)
+
+
+func _model(kind: int, grade: int, form: Evolution.Form) -> void:
+    var key := (kind + 1) * 10 + grade + 100 * form
+    if view and key != model_key:
+        gun.mesh = Models.gun(kind, grade, false, form)
+        mount.mesh = Models.gun(kind, grade, true, form)
         view.render_target_update_mode = SubViewport.UPDATE_ONCE
-    current = form
+    model_key = key

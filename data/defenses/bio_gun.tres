@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/defenses/spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 12
+title = "Чумник"
+description = "Заражает ближайших соседей"
+price = 85
+distance = 200
+interval = 1.7
+power = 2
+tint = Color(1.0, 0.4588, 0.6667, 1)

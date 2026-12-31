@@ -17,8 +17,15 @@ const DROPS := {
     "brood": {"scrap":[11,1.0],"shell":[2,1.0],"bio":[2,0.6]},
     "spitter": {"scrap":[12,1.0],"ion":[1,1.0],"bio":[2,0.5]},
     "blink": {"scrap":[15,1.0],"ion":[2,1.0],"shell":[1,0.6]},
+    "sprout": {"scrap":[45,1.0],"bio":[8,1.0]},
+    "geode": {"scrap":[75,1.0],"shell":[7,1.0],"bio":[4,1.0]},
+    "beacon": {"scrap":[110,1.0],"ion":[6,1.0],"shell":[5,1.0]},
     "boss": {"scrap":[65,1.0],"bio":[15,1.0],"shell":[8,1.0],"ion":[4,1.0]},
     "young": {"scrap":[2,1.0]}
+}
+const PRIMARY := {
+    "runner":"bio", "medic":"bio", "shell":"shell", "brood":"shell", "spitter":"ion",
+    "blink":"ion", "sprout":"bio", "geode":"shell", "beacon":"ion"
 }
 const RECOVERY := 8.0
 const STREAK_EVERY := 5

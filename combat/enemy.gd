@@ -28,6 +28,11 @@ var age := 0.0
 var size_factor := 1.0
 var rank := 0
 var extra_salvage := 0
+var vitality := 0
+var trophy := 0
+var bounty := 1
+var giant := false
+var lure_captain := false
 var hatchling := false
 var skill_timer := 3.0
 var burn_slot := -1
@@ -205,6 +210,16 @@ func _draw() -> void:
             draw_circle(marker + Vector2.RIGHT * 22, 3.5, Color("62edff"))
     if spec == null or spec.kind == Spec.Kind.BOSS:
         return
+    if bounty > 1:
+        var center := Vector2(0,-29*size_factor)
+        draw_arc(center,24*size_factor,0,TAU,20,Color("ffe53d"),3)
+        var badge := center+Vector2(-17*size_factor,-8)
+        draw_circle(badge,13,Color("26132e"))
+        draw_string(ThemeDB.fallback_font,badge+Vector2(-17,5),"×%d" % bounty,HORIZONTAL_ALIGNMENT_CENTER,34,13,Color("fff581"))
+    if spec.rare:
+        var gem := Vector2(18, -62) * size_factor
+        draw_colored_polygon([gem+Vector2.UP*10,gem+Vector2.RIGHT*8,gem+Vector2.DOWN*10,gem+Vector2.LEFT*8],Color("29173d"))
+        draw_colored_polygon([gem+Vector2.UP*7,gem+Vector2.RIGHT*5,gem+Vector2.DOWN*7,gem+Vector2.LEFT*5],Color("ffde55"))
     if elite != Elite.NONE:
         var tint: Color = [Color.WHITE, Color("ff765a"), Color("57eeff"), Color("ffdb54")][elite]
         draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.48))
@@ -214,6 +229,8 @@ func _draw() -> void:
         draw_circle(mark, 11, Color("251831"), true, -1, true)
         draw_string(ThemeDB.fallback_font, mark + Vector2(-10, 5), ["","»","◆","★"][elite],
             HORIZONTAL_ALIGNMENT_CENTER, 20, 15, tint)
+    if hp == max_hp and armor == 0:
+        return
     var y := -56.0 * size_factor
     var width := 32.0 * size_factor
     draw_rect(Rect2(-width / 2 - 1, y - 1, width + 2, 6), Color("17102f"))

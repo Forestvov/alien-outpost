@@ -81,6 +81,8 @@ func _tick(zone: Zone, enemies: Array[Enemy]) -> void:
         if zone.form == Form.NAPALM:
             enemy.ignite(1.5, zone.damage, zone.slot)
         else:
+            if zone.form == Form.SLUDGE and zone.owner_id:
+                enemy.slow = maxf(enemy.slow,0.65)
             if zone.form == Form.FIELD:
                 enemy.contact.emit(Enemy.Element.ARC)
             elif zone.form == Form.LASER:
@@ -132,6 +134,12 @@ func _draw() -> void:
                     draw_line(c, elbow, tint, 2)
                     draw_line(elbow, c + axis * r, tint, 2)
                 draw_arc(c, fmod(zone.age / zone.period, 1) * r, 0, TAU, 28, Color.WHITE, 1.7)
+            Form.SLUDGE, Form.SOLVENT:
+                for i in 12:
+                    var bubble := fmod(t*3 + i*0.17,1.0)
+                    var p := c + Vector2.from_angle(i*2.39)*r*sqrt(i/13.0)
+                    draw_circle(p,12,Color(tint,0.17))
+                    draw_arc(p+Vector2.UP*bubble*18,6*(1-bubble),0,TAU,10,Color(tint,1-bubble),2)
             Form.SAW:
                 draw_arc(c, r * 0.73, 0, TAU, 20, Color("dee4ef"), 4)
                 for i in 14:
